@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, limit, onSnapshot, orderBy } from 'firebase/firestore';
 import type { Product, SiteCategory } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link from 'next/link';
 import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
@@ -169,13 +169,14 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
                         className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary transition-colors"
                         onClick={handleResultClick}
                       >
-                        <div className="relative h-12 w-12 flex-shrink-0 rounded-lg overflow-hidden bg-secondary">
-                          <Image
+                        <div className="product-stage relative h-12 w-12 flex-shrink-0 rounded-lg overflow-hidden">
+                          <ProductImage
                             src={displayImageUrl}
                             alt={product.name}
-                            fill
+                            width={600}
                             sizes="50px"
-                            className="object-cover"
+                            className="object-contain p-1"
+                            loading="lazy"
                           />
                         </div>
                         <div className="flex-grow overflow-hidden">
