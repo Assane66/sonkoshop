@@ -32,7 +32,8 @@ const CLOUDINARY_HOST = 'res.cloudinary.com';
 const CLOUDINARY_CLOUD = 'dm6yuokre';
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-3.8-flash';
 
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -186,46 +187,51 @@ export async function POST(request: Request) {
     ? `${AI_ANALYSIS_PROMPT}\n\nIndication du vendeur (à prendre en compte, sans inventer au-delà) : « ${hint} »`
     : AI_ANALYSIS_PROMPT;
 
-  let geminiRes: Response;
-  try {
-    geminiRes = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: imageMime, data: imageBase64 } },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 1024,
-            responseMimeType: 'application/json',
-            responseSchema: AI_RESPONSE_SCHEMA,
+  const models = [...new Set([model, FALLBACK_MODEL])];
+  let geminiRes: Response | null = null;
+  let lastStatus = 0;
+  for (const candidate of models) {
+    try {
+      const res = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/${candidate}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
           },
-        }),
-      },
-      45_000,
-    );
-  } catch {
-    return jsonError(504, 'ai_timeout', "L'analyse IA a pris trop de temps, réessaie.");
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: imageMime, data: imageBase64 } },
+                ],
+              },
+            ],
+            generationConfig: {
+              maxOutputTokens: 1024,
+              responseMimeType: 'application/json',
+              responseSchema: AI_RESPONSE_SCHEMA,
+            },
+          }),
+        },
+        45_000,
+      );
+      if (res.ok) { geminiRes = res; break; }
+      lastStatus = res.status;
+      const detail = (await res.text().catch(() => '')).slice(0, 500);
+      console.error('Gemini analyze-product HTTP', candidate, res.status, detail.replace(apiKey, '[cle]'));
+      if (res.status === 401 || res.status === 403) break;
+    } catch {
+      lastStatus = 504;
+    }
   }
-
-  if (!geminiRes.ok) {
-    // Ne jamais renvoyer le détail fournisseur (peut contenir des infos de clé/quota).
-    console.error('Gemini analyze-product HTTP', geminiRes.status);
+  if (!geminiRes) {
     return jsonError(
       502,
-      'ai_unavailable',
-      "L'analyse IA est indisponible pour le moment. Dicte le produit ou écris le nom, ça marche aussi.",
+      `ai_unavailable_${lastStatus || 'reseau'}`,
+      `L'analyse IA est indisponible pour le moment (code ${lastStatus || 'réseau'}). Dicte le produit ou écris le nom, ça marche aussi.`,
     );
   }
 
