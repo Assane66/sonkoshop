@@ -172,21 +172,26 @@ body {
 .tryon-scene { perspective: 1100px; }
 .tryon-inner { transform-style: preserve-3d; will-change: transform; }
 .tryon-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* Forme maillot/t-shirt calée sur le torse du personnage : col dégagé,
-   épaules et manches courtes, côtés rentrés pour laisser voir les bras.
-   Le multiply est porté par le conteneur (pas l'image) pour se fondre
-   réellement avec la photo du personnage en dessous ; le masque adoucit
-   les bords pour éviter l'effet rectangle collé. */
+/* Forme maillot/t-shirt calée sur la silhouette du t-shirt blanc du
+   personnage : superposition OPAQUE (le multiply délavait les maillots
+   clairs en fantôme), épaules arrondies en points rapprochés, manches
+   courtes qui couvrent celles du personnage sans double manche, côtés
+   légèrement rentrés, ourlet courbe. Aucun bord droit rectangulaire. */
 .tryon-garment {
-  clip-path: polygon(36% 0%, 50% 4.5%, 64% 0%, 82% 5%, 100% 24%, 86% 33%, 84% 100%, 16% 100%, 14% 33%, 0% 24%, 18% 5%);
-  mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(115% 105% at 50% 42%, #000 72%, transparent 99%);
-  mask-image: radial-gradient(115% 105% at 50% 42%, #000 72%, transparent 99%);
+  clip-path: polygon(
+    37% 0.5%, 43% 2.5%, 50% 3.5%, 57% 2.5%, 63% 0.5%,
+    70% 2%, 76% 5%, 81% 9%, 85% 14%, 88% 20%, 89.5% 26%,
+    88% 31%, 84% 35%, 80% 37.5%,
+    79% 55%, 78.5% 75%, 78% 92%,
+    72% 97.5%, 62% 99.5%, 50% 100%, 38% 99.5%, 28% 97.5%, 22% 92%,
+    21.5% 75%, 21% 55%, 20% 37.5%,
+    16% 35%, 12% 31%, 10.5% 26%, 12% 20%, 15% 14%, 19% 9%, 24% 5%, 30% 2%
+  );
 }
 .tryon-garment-shade {
   background:
-    linear-gradient(90deg, rgba(0,0,0,0.20), transparent 18%, transparent 82%, rgba(0,0,0,0.20)),
-    linear-gradient(180deg, rgba(0,0,0,0.10), transparent 22%, transparent 82%, rgba(0,0,0,0.16));
+    linear-gradient(90deg, rgba(0,0,0,0.22), transparent 16%, transparent 84%, rgba(0,0,0,0.22)),
+    linear-gradient(180deg, rgba(0,0,0,0.08), transparent 18%, transparent 84%, rgba(0,0,0,0.14));
 }
 /* Flocage foncé par défaut (le plus courant, lisible sur maillot clair)
    avec fin contour clair pour rester visible sur maillot foncé. */

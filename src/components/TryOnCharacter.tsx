@@ -18,8 +18,10 @@ interface TryOnCharacterProps {
 
 /**
  * Essayage léger : un personnage photo (face/dos) qui « porte » l'image
- * du produit superposée sur le torse, découpée en forme de maillot et
- * fondue en mix-blend-mode: multiply pour garder les ombres du tissu.
+ * du produit superposée en opaque sur le torse, découpée au plus près de
+ * la silhouette de son t-shirt (épaules arrondies, manches courtes,
+ * ourlet courbe). De dos, jamais l'image de face : un lavis de couleur
+ * (photo fortement floutée) donne la teinte du tissu sous le flocage.
  * Rotation au glisser en CSS 3D (rotateY), aucun moteur 3D lourd.
  * Limite honnête : c'est une superposition d'image, pas un vrai modèle 3D
  * du vêtement — le rendu dépend de la photo produit (fond clair = meilleur).
@@ -64,7 +66,7 @@ export default function TryOnCharacter({
     <div
       aria-hidden
       className="tryon-garment absolute overflow-hidden"
-      style={{ left: '28.5%', top: '17%', width: '43%', height: '32.5%' }}
+      style={{ left: '27.5%', top: '16%', width: '45%', height: '34.5%' }}
     >
       <Image
         src={optimizeCloudinaryUrl(imageUrl, 600)}
@@ -72,7 +74,21 @@ export default function TryOnCharacter({
         fill
         sizes="320px"
         className="object-cover"
-        style={{ objectPosition: 'center 28%', transform: back ? 'scaleX(-1) scale(1.12)' : 'scale(1.12)', opacity: 0.97, filter: 'contrast(1.04) saturate(1.05)' }}
+        style={
+          back
+            ? {
+                // Dos : lavis de couleur seulement — flou fort pour ne
+                // garder que la teinte du tissu, aucun logo reconnaissable.
+                objectPosition: 'center 30%',
+                transform: 'scale(1.35)',
+                filter: 'blur(24px) saturate(1.3) contrast(1.05) brightness(1.03)',
+              }
+            : {
+                objectPosition: 'center 30%',
+                transform: 'scale(1.18)',
+                filter: 'contrast(1.03) saturate(1.04)',
+              }
+        }
         draggable={false}
       />
       <div aria-hidden className="tryon-garment-shade absolute inset-0" />
@@ -95,7 +111,7 @@ export default function TryOnCharacter({
       />
       {garment(back)}
       {back && flockEnabled && (flockName.trim() || flockNumber.trim()) && (
-        <div aria-hidden className="absolute inset-x-0 top-[22.5%] flex flex-col items-center">
+        <div aria-hidden className="absolute inset-x-0 top-[27%] flex flex-col items-center">
           {flockName.trim() && (
             <svg viewBox="0 0 200 42" className="w-[36%] overflow-visible">
               <defs>
