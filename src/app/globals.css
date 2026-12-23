@@ -168,35 +168,7 @@ body {
   }
 }
 
-/* --- Essayage personnage (fiche produit) --- */
-.tryon-scene { perspective: 1100px; }
-.tryon-inner { transform-style: preserve-3d; will-change: transform; }
-.tryon-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* Forme maillot/t-shirt calée sur le mannequin TORSE NU (aucun
-   vêtement de base). Le conteneur (56 % × 37,3 %, quasi carré)
-   épouse le cadrage d'une photo produit plate centrée, et la
-   découpe suit la SILHOUETTE du vêtement dans cette photo :
-   col, épaules, MANCHES COURTES entières posées sur le haut des
-   bras nus (bord de manche visible sur le bras), aisselles,
-   côtés du torse, ourlet à la ceinture. Zoom photo léger (1,15)
-   pour que le tissu remplisse la découpe sans fond blanc « cape »
-   ni manches rognées. Calibré en composite local sur la vraie
-   photo du maillot Sénégal Domicile 2026. Même découpe de dos
-   (photo derrière réelle ou lavis couleur du flocage). */
-.tryon-garment {
-  clip-path: polygon(
-    41% 15.5%, 45% 19.5%, 50% 21%, 55% 19.5%, 59% 15.5%,
-    67% 16.5%, 75% 20%, 83% 27%, 88% 36%, 82% 47%, 73% 42%,
-    70% 39%, 70.5% 88%, 61% 89.5%, 50% 90%, 39% 89.5%,
-    29.5% 88%, 30% 39%, 27% 42%, 18% 47%, 12% 36%, 17% 27%,
-    25% 20%, 33% 16.5%
-  );
-}
-.tryon-garment-shade {
-  background:
-    linear-gradient(90deg, rgba(0,0,0,0.16), transparent 9%, transparent 91%, rgba(0,0,0,0.16)),
-    linear-gradient(180deg, rgba(0,0,0,0.06), transparent 14%, transparent 88%, rgba(0,0,0,0.12));
-}
+/* --- Flocage maillot (fiche produit) --- */
 /* Flocage foncé par défaut (le plus courant, lisible sur maillot clair)
    avec fin contour clair pour rester visible sur maillot foncé. */
 .flock-text {
@@ -212,7 +184,4 @@ body {
   text-shadow: 0 1px 6px rgba(255,255,255,0.45);
   font-family: 'Arial Narrow', 'Liberation Sans Narrow', 'Inter', sans-serif;
   letter-spacing: 0.02em;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tryon-inner { transition: none !important; }
 }

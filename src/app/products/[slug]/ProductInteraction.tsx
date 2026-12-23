@@ -17,8 +17,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
-import TryOnCharacter from '@/components/TryOnCharacter';
-import { isJerseyProduct, isWearableTopProduct } from '@/lib/product-utils';
+import { isJerseyProduct } from '@/lib/product-utils';
 
 interface ProductInteractionProps {
   product: Product;
@@ -43,10 +42,8 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const basePrice = isPromo ? product.promotionPrice! : product.price;
   const originalPrice = isPromo ? product.price : null;
 
-  // Flocage réservé aux maillots (jamais les t-shirts) ; essayage pour
-  // les hauts portables uniquement (pas chaussures/ballons/équipements).
+  // Flocage réservé aux maillots (jamais les t-shirts).
   const flockable = isJerseyProduct(product);
-  const wearable = isWearableTopProduct(product);
   const customizationCost = flockable && customizationEnabled ? CUSTOMIZATION_COST : 0;
   const totalCartPrice = (basePrice * quantity) + (customizationCost * quantity);
 
@@ -98,15 +95,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
         )}
       </Card>
 
-      {wearable && (
-        <TryOnCharacter
-          product={product}
-          flockable={flockable}
-          flockEnabled={flockable && customizationEnabled}
-          flockName={customizationName}
-          flockNumber={customizationNumber}
-        />
-      )}
 
       <Card className="shadow-lg rounded-lg">
         <CardContent className="p-6 space-y-4">
@@ -163,6 +151,22 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
                   <div>
                     <Label htmlFor="flocage-numero">Numéro (centre)</Label>
                     <Input id="flocage-numero" type="number" min="0" max="99" value={customizationNumber} onChange={(e) => setCustomizationNumber(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="Ex: 10" required />
+                  </div>
+                  {/* Aperçu propre du flocage : dos de maillot stylisé, sans collage photo. */}
+                  <div className="rounded-xl bg-neutral-950 px-4 py-5 text-center" aria-live="polite">
+                    <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">Aperçu de ton flocage</p>
+                    <svg viewBox="0 0 200 170" className="mx-auto w-40 max-w-full" role="img" aria-label={`Flocage ${customizationName || 'nom'} numéro ${customizationNumber || ''}`}>
+                      <path d="M70 18 L38 30 L18 68 L44 80 L44 152 L156 152 L156 80 L182 68 L162 30 L130 18 Q100 34 70 18 Z" fill="#f8fafc" stroke="#14532d" strokeWidth="3" strokeLinejoin="round" />
+                      <path d="M44 80 L44 152 L156 152 L156 80" fill="none" stroke="#14532d" strokeWidth="1.5" opacity="0.35" />
+                      <defs><path id="flock-arc" d="M45 62 Q100 42 155 62" fill="none" /></defs>
+                      <text className="flock-text" fontSize="17" fontWeight="800" letterSpacing="2">
+                        <textPath href="#flock-arc" startOffset="50%" textAnchor="middle">{customizationName || 'TON NOM'}</textPath>
+                      </text>
+                      <text x="100" y="132" textAnchor="middle" className="flock-text" fontSize="64" fontWeight="900">{customizationNumber || '10'}</text>
+                    </svg>
+                    <p className="mt-3 text-sm font-semibold text-white">
+                      Ton flocage : {(customizationName || 'TON NOM')} — {customizationNumber || '10'}
+                    </p>
                   </div>
                 </div>
               )}

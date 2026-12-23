@@ -120,12 +120,12 @@ export function isJerseyProduct(product: Pick<Product, 'name' | 'category'>): bo
 }
 
 /**
- * Haut portable par le personnage d'essayage : maillots, t-shirts,
+ * Haut vestimentaire (section FIT de l'accueil) : maillots, t-shirts,
  * chemises, polos, sweats, blousons, hauts de survêtement, ensembles.
  * Exclus : chaussures, crampons, baskets, ballons, gants, shorts,
  * pantalons et équipements.
  */
-export function isWearableTopProduct(product: Pick<Product, 'name' | 'category'>): boolean {
+export function isClothingTopProduct(product: Pick<Product, 'name' | 'category'>): boolean {
   const text = normalizeText(`${product.category || ''} ${product.name || ''}`);
   if (/chaussure|crampon|basket|ballon|gant|short|pantalon|equipement|medaille|chaussette|casquette/.test(text)) {
     return false;

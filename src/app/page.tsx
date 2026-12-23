@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
-import { formatFCFA, getProductPricing, isProductVisible, isShoeProduct, isWearableTopProduct, prettyCategoryLabel, productHref } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isClothingTopProduct, isProductVisible, isShoeProduct, productHref } from '@/lib/product-utils';
 import type { Banner, Product } from '@/types';
 
 function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }): Product[] {
@@ -157,25 +157,15 @@ export default function HomePage() {
     [catalogue, featured],
   );
   // FIT : uniquement des vêtements portables (pas de ballon/médaille/crampons).
-  const fitCenter = heroProducts.find(isWearableTopProduct)
-    || featured.find(isWearableTopProduct)
-    || catalogue.find(isWearableTopProduct);
+  const fitCenter = heroProducts.find(isClothingTopProduct)
+    || featured.find(isClothingTopProduct)
+    || catalogue.find(isClothingTopProduct);
   const fitAround = useMemo(
     () => catalogue
-      .filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0] && isWearableTopProduct(p))
+      .filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0] && isClothingTopProduct(p))
       .slice(0, 4),
     [catalogue, fitCenter],
   );
-  // Catégories réellement présentes dans le catalogue chargé (les noms en
-  // base ont parfois des espaces en trop : on lie la valeur réelle nettoyée).
-  const realCategories = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const p of catalogue) {
-      const name = (p.category || '').trim().replace(/\s+/g, ' ');
-      if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
-    }
-    return [...seen.values()].sort((a, b) => a.localeCompare(b, 'fr'));
-  }, [catalogue]);
   // Bons plans : promos réellement valides, plus grosse réduction d'abord.
   const promoProducts = useMemo(() => {
     const pool = new Map<string, Product>();
@@ -217,7 +207,8 @@ export default function HomePage() {
             {heroProduct && heroPricing && (
               <div key={heroProduct.id} className="animate-fade-in mt-8">
                 <p className="text-sm uppercase tracking-widest text-white/60">{heroProduct.category}</p>
-                <p className="mt-1 max-w-full break-words pr-14 text-[clamp(1.2rem,5.8vw,1.5rem)] font-bold leading-snug sm:pr-0">{heroProduct.name?.trim()}</p>
+                <Link href={productHref(heroProduct)} className="block" aria-label={`Voir la fiche ${heroProduct.name?.trim() || 'du produit'}`}>
+                <p className="mt-1 max-w-full break-words pr-14 text-[clamp(1.2rem,5.8vw,1.5rem)] font-bold leading-snug underline-offset-4 hover:underline sm:pr-0">{heroProduct.name?.trim()}</p>
                 <p className="mt-2 flex items-baseline gap-3">
                   <span className="text-3xl font-black">{formatFCFA(heroPricing.displayPrice)}</span>
                   {heroPricing.isPromo && (
@@ -227,6 +218,7 @@ export default function HomePage() {
                     </>
                   )}
                 </p>
+                </Link>
               </div>
             )}
 
@@ -268,16 +260,17 @@ export default function HomePage() {
                   onDragStart={(e) => e.preventDefault()}
                   onClickCapture={(e) => { if (thumbsDragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
                 >
+                  {/* Vignettes = liens directs vers la fiche du produit
+                      (le changement de look reste via flèches/swipe/auto). */}
                   {heroProducts.map((p, i) => (
-                    <button
+                    <Link
                       key={p.id}
-                      type="button"
-                      onClick={() => setHeroIndex(i)}
-                      aria-label={`Voir ${p.name?.trim()}`}
+                      href={productHref(p)}
+                      aria-label={`Voir la fiche ${p.name?.trim()}`}
                       className={`relative h-14 w-14 shrink-0 snap-start overflow-hidden rounded-2xl border-2 transition-all ${i === heroIndex % heroProducts.length ? 'border-red-500 scale-105' : 'border-white/20 opacity-70 hover:opacity-100'}`}
                     >
-                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 160)} alt="" fill sizes="56px" className="object-cover" loading="lazy" />
-                    </button>
+                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 160)} alt="" fill sizes="56px" className="object-cover" loading="lazy" draggable={false} />
+                    </Link>
                   ))}
                 </div>
                 <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(1)} aria-label="Look suivant">
@@ -329,22 +322,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 pt-10">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">Catégories — voir la collection</p>
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] md:mx-0 md:flex-wrap md:px-0">
-          {realCategories.length > 0 ? realCategories.map((category) => (
-            <Link
-              key={category}
-              href={`/products?category=${encodeURIComponent(category)}`}
-              className="shrink-0 rounded-full border border-border bg-card px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:border-red-500 hover:text-red-600"
-            >
-              {prettyCategoryLabel(category)}
-            </Link>
-          )) : isLoading ? (
-            [...Array(5)].map((_, i) => <div key={i} className="h-11 w-28 shrink-0 animate-pulse rounded-full bg-secondary" />)
-          ) : null}
-        </div>
-      </section>
 
       <main className="container mx-auto px-4">
         {railProducts.length > 0 && (
@@ -463,8 +440,11 @@ export default function HomePage() {
               text="Parcourez nos collections spécialisées."
             />
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {categoryBanners.map((banner) => (
-                <Link key={banner.id} href={banner.link || '/products'} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
+              {categoryBanners.map((banner) => {
+                const bannerHref = banner.link || '/products';
+                const isProductLink = /^\/products\/[^/?#]+/.test(bannerHref);
+                return (
+                <div key={banner.id} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
                   <Image
                     src={optimizeCloudinaryUrl(banner.imageUrl, 1000)}
                     alt={banner.title}
@@ -480,13 +460,14 @@ export default function HomePage() {
                         Collection
                       </span>
                       <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black">
-                        Voir la collection <ArrowRight className="h-4 w-4" />
-                      </span>
+                      <Link href={bannerHref} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
+                        {isProductLink ? 'Voir le produit' : 'Voir la collection'} <ArrowRight className="h-4 w-4" />
+                      </Link>
                     </div>
                   </div>
-                </Link>
-              ))}
+                </div>
+                );
+              })}
             </div>
           </section>
         )}
