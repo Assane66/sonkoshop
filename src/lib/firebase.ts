@@ -34,4 +34,4 @@ export const getFirebaseAuth = () => {
   return authInstance;
 };
 
-export { app, db };
+export { app, db, firebaseConfig };

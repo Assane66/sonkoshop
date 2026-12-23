@@ -12,10 +12,8 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
-import { formatFCFA, getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isProductVisible, isShoeProduct, isWearableTopProduct, prettyCategoryLabel, productHref } from '@/lib/product-utils';
 import type { Banner, Product } from '@/types';
-
-const CATEGORIES = ['Maillots', 'Équipements', 'Ballons', 'Chaussures', 'Survêtements', 'Shorts'];
 
 function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }): Product[] {
   return snapshot.docs
@@ -58,7 +56,7 @@ function ProductRail({ products }: { products: Product[] }) {
     <div className="relative">
       <div
         ref={railRef}
-        className="no-scrollbar -mx-4 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] active:cursor-grabbing md:mx-0 md:gap-6 md:px-0"
+        className="no-scrollbar -mx-4 flex cursor-grab select-none snap-x snap-proximity gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] active:cursor-grabbing md:mx-0 md:gap-6 md:px-0"
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') return;
           dragRef.current = { startX: e.clientX, startScroll: railRef.current?.scrollLeft || 0, moved: false };
@@ -70,6 +68,8 @@ function ProductRail({ products }: { products: Product[] }) {
           railRef.current.scrollLeft = dragRef.current.startScroll - dx;
         }}
         onPointerUp={() => { setTimeout(() => { dragRef.current = null; }, 0); }}
+        onPointerCancel={() => { dragRef.current = null; }}
+        onDragStart={(e) => e.preventDefault()}
         onClickCapture={(e) => { if (dragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
       >
         {products.map((product) => (
@@ -78,7 +78,7 @@ function ProductRail({ products }: { products: Product[] }) {
           </div>
         ))}
       </div>
-      <div className="mt-4 hidden justify-end gap-2 md:flex">
+      <div className="mt-4 flex justify-end gap-2">
         <Button variant="outline" size="icon" className="rounded-full" onClick={() => scrollBy(-1)} aria-label="Produits précédents">
           <ChevronLeft className="h-5 w-5" />
         </Button>
@@ -142,18 +142,41 @@ export default function HomePage() {
   }, [heroPaused, heroProducts.length, nextHero]);
 
   const shoes = useMemo(
-    () => catalogue.filter((p) => /chaussure|crampon|basket/i.test(`${p.category} ${p.name}`)).slice(0, 10),
+    () => catalogue.filter(isShoeProduct).slice(0, 10),
     [catalogue],
   );
   const railProducts = useMemo(
     () => (catalogue.length > 0 ? catalogue : featured).slice(0, 12),
     [catalogue, featured],
   );
-  const fitCenter = heroProducts[0] || featured[0] || catalogue[0];
+  // FIT : uniquement des vêtements portables (pas de ballon/médaille/crampons).
+  const fitCenter = heroProducts.find(isWearableTopProduct)
+    || featured.find(isWearableTopProduct)
+    || catalogue.find(isWearableTopProduct);
   const fitAround = useMemo(
-    () => catalogue.filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0]).slice(0, 4),
+    () => catalogue
+      .filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0] && isWearableTopProduct(p))
+      .slice(0, 4),
     [catalogue, fitCenter],
   );
+  // Catégories réellement présentes dans le catalogue chargé (les noms en
+  // base ont parfois des espaces en trop : on lie la valeur réelle nettoyée).
+  const realCategories = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const p of catalogue) {
+      const name = (p.category || '').trim().replace(/\s+/g, ' ');
+      if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name);
+    }
+    return [...seen.values()].sort((a, b) => a.localeCompare(b, 'fr'));
+  }, [catalogue]);
+  // Bons plans : promos réellement valides, plus grosse réduction d'abord.
+  const promoProducts = useMemo(() => {
+    const pool = new Map<string, Product>();
+    for (const p of [...bonsPlans, ...catalogue]) pool.set(p.id, p);
+    return [...pool.values()]
+      .filter((p) => getProductPricing(p).isPromo)
+      .sort((a, b) => getProductPricing(b).discountPercent - getProductPricing(a).discountPercent);
+  }, [bonsPlans, catalogue]);
   const heroBanner = banners.find((b) => b.placement === 'top_carousel');
   const categoryBanners = banners.filter((b) => b.placement === 'category_promo').slice(0, 2);
   const heroPricing = heroProduct ? getProductPricing(heroProduct) : null;
@@ -218,7 +241,7 @@ export default function HomePage() {
                 </Button>
                 <div
                   ref={thumbsRef}
-                  className="no-scrollbar flex max-w-[62vw] cursor-grab snap-x gap-2 overflow-x-auto overscroll-x-contain py-1 [touch-action:pan-x_pan-y] active:cursor-grabbing sm:max-w-none"
+                  className="no-scrollbar flex min-w-0 flex-1 cursor-grab select-none snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain py-1 [touch-action:pan-x_pan-y] active:cursor-grabbing sm:flex-none"
                   onPointerDown={(e) => {
                     if (e.pointerType !== 'mouse') return;
                     thumbsDragRef.current = { startX: e.clientX, startScroll: thumbsRef.current?.scrollLeft || 0, moved: false };
@@ -230,6 +253,8 @@ export default function HomePage() {
                     thumbsRef.current.scrollLeft = thumbsDragRef.current.startScroll - dx;
                   }}
                   onPointerUp={() => { setTimeout(() => { thumbsDragRef.current = null; }, 0); }}
+                  onPointerCancel={() => { thumbsDragRef.current = null; }}
+                  onDragStart={(e) => e.preventDefault()}
                   onClickCapture={(e) => { if (thumbsDragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
                 >
                   {heroProducts.map((p, i) => (
@@ -296,15 +321,17 @@ export default function HomePage() {
       <section className="container mx-auto px-4 pt-10">
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">Catégories — voir la collection</p>
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] md:mx-0 md:flex-wrap md:px-0">
-          {CATEGORIES.map((category) => (
+          {realCategories.length > 0 ? realCategories.map((category) => (
             <Link
               key={category}
               href={`/products?category=${encodeURIComponent(category)}`}
               className="shrink-0 rounded-full border border-border bg-card px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:border-red-500 hover:text-red-600"
             >
-              {category}
+              {prettyCategoryLabel(category)}
             </Link>
-          ))}
+          )) : isLoading ? (
+            [...Array(5)].map((_, i) => <div key={i} className="h-11 w-28 shrink-0 animate-pulse rounded-full bg-secondary" />)
+          ) : null}
         </div>
       </section>
 
@@ -459,12 +486,16 @@ export default function HomePage() {
               kicker="Promotions"
               title="Bons Plans"
               text="Des offres exclusives et des réductions limitées, avant rupture de stock."
-              href="/products"
+              href="/products?promo=1"
               linkLabel="Voir tous les bons plans"
             />
-            {bonsPlans.length > 0 ? (
+            {isLoading && promoProducts.length === 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {bonsPlans.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+                {[...Array(4)].map((_, i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-background" />)}
+              </div>
+            ) : promoProducts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {promoProducts.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
             ) : (
               <div className="py-12 text-center">

@@ -13,6 +13,7 @@ import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { X } from 'lucide-react';
 import { debounce } from 'lodash';
+import { prettyCategoryLabel, resolveCategoryName } from '@/lib/product-utils';
 
 interface ProductFiltersProps {
   onFilterChange: (filters: any) => void;
@@ -38,9 +39,18 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
 
   useEffect(() => {
     if (initialCategory) {
-      setSelectedCategories([decodeURIComponent(initialCategory)]);
+      // Résout vers le nom réel affiché pour que la case soit cochée
+      // (données avec espaces en trop, liens au pluriel…).
+      const resolved = resolveCategoryName(
+        initialCategory,
+        displayedCategories.map((c) => c.name),
+      ) || decodeURIComponent(initialCategory);
+      setSelectedCategories((prev) =>
+        prev.length === 1 && prev[0] === resolved ? prev : [resolved],
+      );
     }
-  }, [initialCategory]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCategory, displayedCategories.length]);
 
   const debouncedFilterChange = useCallback(debounce(onFilterChange, 300), [onFilterChange]);
 
@@ -122,7 +132,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
                         htmlFor={`category-filter-${category.id}`} 
                         className="text-sm font-normal text-foreground cursor-pointer group-hover:text-primary transition-colors"
                       >
-                        {category.name}
+                        {prettyCategoryLabel(category.name)}
                       </Label>
                     </div>
                   );

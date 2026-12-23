@@ -1,13 +1,10 @@
-
-import React, { Suspense } from 'react';
-import type { Product, Review } from '@/types';
-import { collection, query, where, limit, getDocs, doc, getDoc } from 'firebase/firestore';
-import { generateSlug, isProductVisible, normalizeSlug } from '@/lib/product-utils';
-import { db } from '@/lib/firebase';
+import React, { cache } from 'react';
+import type { Product } from '@/types';
+import { getProductBySlugServer, getSuggestedProductsServer } from '@/lib/firestore-rest';
 import Link from 'next/link';
 import { Metadata, ResolvingMetadata } from 'next';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, Zap } from 'lucide-react';
+import { ArrowLeft, Zap } from 'lucide-react';
 import ProductInteraction from './ProductInteraction';
 import ProductCard from '@/components/ProductCard';
 import { Separator } from '@/components/ui/separator';
@@ -21,72 +18,23 @@ type Props = {
   params: Promise<{ slug: string }>
 }
 
-function toProduct(id: string, data: Record<string, unknown>): Product {
-  let imageUrls: string[] = [];
-  if (Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-    imageUrls = data.imageUrls as string[];
-  } else if (typeof data.imageUrl === 'string') {
-    imageUrls = [data.imageUrl];
-  }
-  return { id, ...data, imageUrls } as Product;
-}
-
-async function getProductBySlug(slug: string): Promise<Product | null> {
+// Lecture serveur via l'API REST Firestore (voir lib/firestore-rest.ts) :
+// le SDK client côté serveur Vercel ne répondait pas et toutes les fiches
+// affichaient « Produit non trouvé ». cache() déduplique metadata + page.
+const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   try {
-    const productsRef = collection(db, "products");
-    const wanted = normalizeSlug(slug);
-
-    // 1) Slug exact, puis slug normalisé, puis ancien slug avec tiret initial
-    //    (bug historique : un nom commençant par un espace donnait "-adidas-...").
-    const candidates = [...new Set([slug, wanted, `-${wanted}`].filter(Boolean))];
-    for (const candidate of candidates) {
-      const snapshot = await getDocs(query(productsRef, where("slug", "==", candidate), limit(1)));
-      if (!snapshot.empty) {
-        const product = toProduct(snapshot.docs[0].id, snapshot.docs[0].data());
-        return isProductVisible(product) ? product : null;
-      }
-    }
-
-    // 2) Repli : l'URL contient l'identifiant Firestore du produit.
-    const byId = await getDoc(doc(db, "products", slug));
-    if (byId.exists()) {
-      const product = toProduct(byId.id, byId.data());
-      return isProductVisible(product) ? product : null;
-    }
-
-    // 3) Dernier repli : produit sans slug (ou slug incohérent) retrouvé
-    //    par le slug généré depuis son nom. Liste bornée, catalogue actuel ~82.
-    const all = await getDocs(query(productsRef, limit(300)));
-    for (const docSnap of all.docs) {
-      const product = toProduct(docSnap.id, docSnap.data());
-      if (!isProductVisible(product)) continue;
-      if (normalizeSlug(product.slug || '') === wanted || generateSlug(product.name || '') === wanted) {
-        return product;
-      }
-    }
-    return null;
+    return await getProductBySlugServer(slug);
   } catch (error) {
-    console.error("Error fetching product by slug:", error);
+    console.error(`[fiche produit] Échec de lecture Firestore REST pour le slug "${slug}" :`, error);
     return null;
   }
-}
+});
 
 async function getSuggestedProducts(product: Product | null): Promise<Product[]> {
-  if (!product || !product.category) return [];
   try {
-    const productsCollection = collection(db, 'products');
-    const q = query(
-      productsCollection,
-      where('category', '==', product.category),
-      limit(12)
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(docSnap => toProduct(docSnap.id, docSnap.data()))
-      .filter(p => p.id !== product.id && isProductVisible(p))
-      .slice(0, 4);
+    return await getSuggestedProductsServer(product);
   } catch (error) {
-    console.error("Error fetching suggestions:", error);
+    console.error('[fiche produit] Échec de lecture des suggestions Firestore REST :', error);
     return [];
   }
 }

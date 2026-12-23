@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -56,6 +56,16 @@ export default function AdminProductsPage() {
     });
     return () => unsubscribe();
   }, [toast]);
+
+  // Doublons probables : même nom normalisé porté par plusieurs produits.
+  const duplicateNameKeys = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      const key = generateSlug(product.name || '');
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([key]) => key));
+  }, [products]);
 
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -214,6 +224,14 @@ export default function AdminProductsPage() {
                       <Link href={productHref(product)} target="_blank" className="hover:text-primary transition-colors flex items-center gap-1">
                         {product.name} <Eye className="h-4 w-4 opacity-50"/>
                       </Link>
+                      {duplicateNameKeys.has(generateSlug(product.name || '')) && (
+                        <span className="mt-1 block">
+                          <Badge variant="outline" className="border-amber-500 text-xs text-amber-600">Doublon probable</Badge>
+                          <span className="mt-0.5 block text-xs font-normal text-amber-600">
+                            Un autre produit porte le même nom. Vérifie prix/catégorie, puis supprime l\'ancien avec la corbeille.
+                          </span>
+                        </span>
+                      )}
                       {productIssues(product).length > 0 && (
                         <span className="mt-1 block">
                           <Badge variant="destructive" className="text-xs">À vérifier / supprimer</Badge>

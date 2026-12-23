@@ -62,7 +62,10 @@ export function getProductPricing(
 }
 
 export function formatFCFA(amount: number): string {
-  return `${Math.round(amount || 0).toLocaleString('fr-FR')} FCFA`;
+  // Groupement manuel avec une espace normale : l'espace fine insécable de
+  // toLocaleString('fr-FR') peut sembler absente selon la police (« 7000 »).
+  const grouped = String(Math.round(Math.abs(amount || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${amount < 0 ? '-' : ''}${grouped} FCFA`;
 }
 
 /** Texte normalisé sans accents, pour les détections par mots-clés. */
@@ -128,6 +131,78 @@ export function isWearableTopProduct(product: Pick<Product, 'name' | 'category'>
     return false;
   }
   return /maillot|t-?shirt|chemise|polo|sweat|hoodie|blouson|veste|survetement|ensemble|haut/.test(text);
+}
+
+/**
+ * Clé de comparaison d'une catégorie : sans accents, minuscules, espaces
+ * resserrés et pluriel simple retiré. Indispensable car les données réelles
+ * contiennent des espaces en trop (« Chaussures », « Maillot »,
+ * « trophée  ») et les liens utilisent d'autres formes (« Maillots »).
+ */
+export function normalizeCategoryKey(value: string): string {
+  return normalizeText(value || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .split(' ')
+    .map((word) => (word.length > 3 && /[sx]$/.test(word) ? word.slice(0, -1) : word))
+    .join(' ');
+}
+
+const CATEGORY_ALIASES: Record<string, string> = {
+  equipement: 'equipement sportif',
+  sport: 'equipement sportif',
+  vetement: 'mode',
+  trophee: 'trophee',
+};
+
+/** Clé canonique d'une catégorie, alias connus résolus. */
+export function canonicalCategoryKey(value: string): string {
+  const key = normalizeCategoryKey(value);
+  return CATEGORY_ALIASES[key] || key;
+}
+
+/** Deux noms de catégorie désignent-ils la même catégorie réelle ? */
+export function categoryMatches(productCategory: string, selectedCategory: string): boolean {
+  if (!productCategory || !selectedCategory) return false;
+  return canonicalCategoryKey(productCategory) === canonicalCategoryKey(selectedCategory);
+}
+
+/**
+ * Résout un nom de catégorie venu d'une URL vers le nom réel présent dans
+ * les données (ex. « Maillots » -> « Maillot », « Équipements » ->
+ * « Équipements sportifs »). Retourne null si aucune correspondance.
+ */
+export function resolveCategoryName(input: string, available: string[]): string | null {
+  if (!input) return null;
+  const wanted = canonicalCategoryKey(decodeURIComponent(input));
+  const match = available.find((name) => canonicalCategoryKey(name) === wanted);
+  return match ?? null;
+}
+
+/** Libellé propre d'une catégorie réelle, pour les chips et filtres. */
+export function prettyCategoryLabel(name: string): string {
+  const trimmed = (name || '').trim().replace(/\s+/g, ' ');
+  const labels: Record<string, string> = {
+    maillot: 'Maillots',
+    ballon: 'Ballons',
+    trophee: 'Trophées',
+    pantalon: 'Pantalons',
+    'equipement sportif': 'Équipements sportifs',
+  };
+  const mapped = labels[normalizeCategoryKey(trimmed)];
+  if (mapped) return mapped;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+/**
+ * Vraie chaussure/crampon : exclut les accessoires mal classés dans la
+ * catégorie Chaussures (sac à chaussures, ballon, médaille, gants…).
+ */
+export function isShoeProduct(product: Pick<Product, 'name' | 'category'>): boolean {
+  const name = normalizeText(product.name || '');
+  if (/sac|ballon|medaille|gant|chaussette|protege|bande|trophee/.test(name)) return false;
+  if (/crampon|basket|sneaker|chaussure/.test(name)) return true;
+  return canonicalCategoryKey(product.category || '') === 'chaussure';
 }
 
 /** Lien public d'un produit, toujours avec un slug propre (repli sur l'id). */

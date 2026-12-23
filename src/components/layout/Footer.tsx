@@ -174,7 +174,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Sonko Shop. Tous droits réservés.</p>
+          <p>&copy;{' '}{new Date().getFullYear()}{' '}Sonko Shop. Tous droits réservés.</p>
           <div className="flex gap-6">
             <span>Fait avec ❤️ pour vous</span>
           </div>

@@ -11,7 +11,7 @@ import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
-import { getProductPricing, isProductVisible } from '@/lib/product-utils';
+import { categoryMatches, getProductPricing, isProductVisible, resolveCategoryName } from '@/lib/product-utils';
 
 export default function ProductsPageContent({ initialCategories }: { initialCategories: SiteCategory[] }) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -25,6 +25,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
   });
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const promoOnly = searchParams.get('promo') === '1';
 
   // Fetch all products from Firestore
   useEffect(() => {
@@ -69,26 +70,45 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     return () => unsubscribe();
   }, [toast]);
 
-  // Handle initial category filter from URL
+  // Catégorie d'URL résolue vers le nom réel en base : les données contiennent
+  // des espaces en trop (« Chaussures », « Maillot ») et les liens utilisent
+  // d'autres formes (« Maillots », « Équipements »). Sans résolution, le
+  // filtre exact donnait « Aucun résultat ».
+  const categoryFromUrl = searchParams.get('category');
+  const resolvedCategory = categoryFromUrl
+    ? resolveCategoryName(categoryFromUrl, [
+        ...new Set(allProducts.map((p) => p.category).filter(Boolean)),
+        ...initialCategories.map((c) => c.name),
+      ]) || decodeURIComponent(categoryFromUrl)
+    : null;
+
   useEffect(() => {
-    const categoryFromUrl = searchParams.get('category');
-    if (categoryFromUrl) {
-      setActiveFilters(prev => ({
-        ...prev,
-        categories: [decodeURIComponent(categoryFromUrl)],
-      }));
+    if (resolvedCategory) {
+      setActiveFilters(prev =>
+        prev.categories.length === 1 && prev.categories[0] === resolvedCategory
+          ? prev
+          : { ...prev, categories: [resolvedCategory] },
+      );
     }
-  }, [searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedCategory]);
 
   // Apply filters and sorting
   useEffect(() => {
     let productsToFilter = [...allProducts];
 
-    // Category filter
+    // Category filter (correspondance insensible casse/accents/espaces/pluriel)
     if (activeFilters.categories.length > 0) {
       productsToFilter = productsToFilter.filter(p =>
-        p.category && activeFilters.categories.includes(p.category)
+        p.category && activeFilters.categories.some((c) => categoryMatches(p.category, c))
       );
+    }
+
+    // Bons plans : promos réellement valides uniquement
+    if (promoOnly) {
+      productsToFilter = productsToFilter
+        .filter(p => getProductPricing(p).isPromo)
+        .sort((a, b) => getProductPricing(b).discountPercent - getProductPricing(a).discountPercent);
     }
 
     // Size filter
@@ -129,7 +149,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     });
 
     setFilteredProducts(sortedProducts);
-  }, [activeFilters, allProducts, sortBy]);
+  }, [activeFilters, allProducts, sortBy, promoOnly]);
 
   const handleFilterChange = (filters: any) => {
     setActiveFilters(filters);
@@ -152,10 +172,12 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
         {/* Hero Section */}
         <div className="mb-12">
           <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-4 tracking-tight">
-            Nos Produits
+            {promoOnly ? 'Bons Plans' : resolvedCategory ? resolvedCategory.trim() : 'Nos Produits'}
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl">
-            Découvrez notre collection complète de vêtements et équipements sportifs de qualité premium.
+            {promoOnly
+              ? 'Toutes les promotions en cours, plus grosse réduction d\'abord.'
+              : 'Découvrez notre collection complète de vêtements et équipements sportifs de qualité premium.'}
           </p>
         </div>
 
@@ -165,7 +187,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
             <div className="sticky top-24">
               <ProductFilters
                 onFilterChange={handleFilterChange}
-                initialCategory={searchParams.get('category')}
+                initialCategory={resolvedCategory}
                 initialCategories={initialCategories}
                 fallbackCategories={[...new Set(allProducts.map((p) => p.category).filter(Boolean))].sort()}
               />

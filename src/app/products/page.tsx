@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
-import type { Product, SiteCategory } from '@/types';
-import { db } from '@/lib/firebase';
-import { collection, onSnapshot, query, orderBy, getDocs } from 'firebase/firestore';
+import type { SiteCategory } from '@/types';
+import { listDocuments } from '@/lib/firestore-rest';
 import { Metadata } from 'next';
 import ProductsPageContent from './ProductsPageContent';
 import { Loader2 } from 'lucide-react';
@@ -26,10 +25,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 async function getCategories(): Promise<SiteCategory[]> {
   try {
-    const categoriesCollection = collection(db, 'categories');
-    const q = query(categoriesCollection, orderBy('name', 'asc'));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SiteCategory));
+    // API REST Firestore : le SDK client côté serveur ne répond pas de
+    // façon fiable sur Vercel (cf. lib/firestore-rest.ts).
+    const docs = await listDocuments('categories', 100);
+    return docs
+      .map(doc => ({ id: doc.id, name: (doc as unknown as { name?: string }).name || '' } as SiteCategory))
+      .filter(c => c.name.trim())
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   } catch (error) {
     console.error("Error fetching categories for server component:", error);
     return [];
