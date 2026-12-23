@@ -24,6 +24,7 @@ function SuccessPageContent() {
   const invoiceRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const waveManual = searchParams.get('wave_manual') === '1';
   const { clearCart } = useCart();
   const { user } = useAuth();
 
@@ -212,6 +213,17 @@ function SuccessPageContent() {
 
   return (
     <>
+      {waveManual && order && (
+        <Card className="mb-6 border-2 border-green-500">
+          <CardHeader><CardTitle>Dernière étape : confirme ton paiement Wave</CardTitle>
+          <CardDescription>1. Paie <strong>{order.totalAmount.toLocaleString('fr-FR')} FCFA</strong> sur le lien Wave qui vient de s'ouvrir. 2. Reviens ici et envoie la confirmation sur WhatsApp avec ton numéro de commande. Ta commande part dès que le paiement est vu dans notre Wave Business.</CardDescription></CardHeader>
+          <CardContent>
+            <Button asChild className="w-full min-h-[48px] bg-green-600 hover:bg-green-700">
+              <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <Card className="glass-card mb-8 w-full max-w-lg text-center">
         <CardHeader>
           <div className="relative mx-auto mb-4 w-fit">

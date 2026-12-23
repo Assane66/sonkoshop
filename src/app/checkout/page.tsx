@@ -205,8 +205,21 @@ export default function CheckoutPage() {
           body: JSON.stringify({ orderId: docRef.id }),
         });
         const waveData = await res.json().catch(() => null);
-        if (!res.ok || !waveData?.checkout_url) throw new Error(waveData?.error || 'Impossible de générer le lien de paiement Wave.');
-        window.location.href = waveData.checkout_url;
+        if (res.ok && waveData?.checkout_url) { window.location.href = waveData.checkout_url; return; }
+        // Repli manuel sûr : lien marchand Wave + confirmation WhatsApp.
+        // La commande reste « En attente de paiement Wave » tant que Lélé
+        // n'a pas vu l'argent dans son appli Wave Business.
+        const payUrl = settings?.wavePaymentUrl;
+        if (!payUrl) throw new Error(waveData?.error || 'Paiement Wave indisponible pour le moment.');
+        sessionStorage.setItem('lastSuccessfulOrder', JSON.stringify({
+          id: docRef.id, customerInfo, items: orderItems, subtotal, shippingCost,
+          totalAmount: grandTotal, status: OrderStatus.WavePending,
+          paymentMethod: 'wave', shippingAddress, orderDate: new Date().toISOString(),
+        }));
+        const sep = payUrl.includes('?') ? '&' : '?';
+        window.open(`${payUrl}${sep}amount=${Math.round(grandTotal)}`, '_blank');
+        clearCart();
+        router.push('/checkout/success?wave_manual=1');
       } catch (error: any) {
         toast({ variant: "destructive", title: "Échec Wave", description: error.message });
         setIsProcessing(false);
