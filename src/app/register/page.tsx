@@ -175,7 +175,7 @@ export default function RegisterPage() {
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "S'inscrire"}
             </Button>
             <div className="text-sm text-center text-muted-foreground">
-              Déjà un compte ? <Link href="/login" className="font-bold text-red-600 hover:underline">Connectez-vous</Link>
+              Déjà un compte ? <Link href="/login" className="font-bold text-red-600 hover:underline">Se connecter</Link>
             </div>
           </CardFooter>
         </form>

@@ -44,7 +44,7 @@ const reassurances = [
 ];
 
 const linkClass =
-  'inline-block text-sm text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-red-400';
+  'inline-flex min-h-11 items-center text-sm text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-red-400';
 
 const headingClass =
   'mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.25em] text-white';
@@ -97,7 +97,7 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61556322727649"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
@@ -106,7 +106,7 @@ export default function Footer() {
                 href="https://www.tiktok.com/@sonkoshop24"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="TikTok"
               >
                 <TikTokIcon className="h-5 w-5" />
@@ -115,7 +115,7 @@ export default function Footer() {
                 href="https://www.instagram.com/sonko24shop/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="Instagram"
               >
                 <Instagram className="h-5 w-5" />

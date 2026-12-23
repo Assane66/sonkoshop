@@ -54,13 +54,13 @@ export default function ProductCard({ product }: ProductCardProps) {
             src={displayImageUrl}
             alt={product.name}
             width={600}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1200px) 50vw, 33vw"
             className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
             loading="lazy"
           />
 
           {/* Badges */}
-          <div className="absolute top-4 left-4 flex flex-col gap-2">
+          <div className="absolute left-2 top-2 flex flex-col gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
             {isPromo && (
               <Badge className="bg-destructive text-white border-0 font-semibold px-3 py-1 text-xs">
                 -{discountPercent}%
@@ -84,30 +84,30 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Content */}
-        <div className="flex flex-col flex-grow p-4">
+        <div className="flex flex-grow flex-col p-3 sm:p-4">
           {/* Category */}
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+          <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:mb-2 sm:text-xs sm:tracking-widest">
             {product.category}
           </p>
 
           {/* Product Name */}
-          <h3 className="font-semibold text-base leading-snug text-foreground group-hover:text-primary transition-colors mb-3 line-clamp-2 flex-grow">
+          <h3 className="text-sm font-semibold leading-snug sm:text-base text-foreground group-hover:text-primary transition-colors mb-3 line-clamp-2 flex-grow">
             {product.name}
           </h3>
 
           {/* Pricing */}
-          <div className="mt-auto mb-4">
+          <div className="mb-3 mt-auto sm:mb-4">
             {isPromo ? (
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground line-through">
                   {originalPrice?.toLocaleString('fr-FR')} FCFA
                 </p>
-                <p className="text-lg font-bold text-foreground">
+                <p className="text-base font-bold text-foreground sm:text-lg">
                   {displayPrice.toLocaleString('fr-FR')} FCFA
                 </p>
               </div>
             ) : (
-              <p className="text-lg font-bold text-foreground">
+              <p className="text-base font-bold text-foreground sm:text-lg">
                 {displayPrice.toLocaleString('fr-FR')} FCFA
               </p>
             )}
@@ -115,7 +115,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Add to Cart Button */}
           <Button
-            className="w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
             disabled={product.stock === 0}
           >

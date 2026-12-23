@@ -35,11 +35,11 @@ function SectionTitle({ kicker, title, text, href, linkLabel }: {
     <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
       <div>
         <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-red-600">{kicker}</p>
-        <h2 className="text-4xl font-black tracking-tight md:text-5xl">{title}</h2>
+        <h2 className="break-words text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">{title}</h2>
         <p className="mt-2 max-w-xl text-muted-foreground">{text}</p>
       </div>
       {href && linkLabel && (
-        <Link href={href} className="inline-flex items-center gap-2 font-semibold text-primary transition-all hover:gap-3">
+        <Link href={href} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary transition-all hover:gap-3">
           {linkLabel} <ArrowRight className="h-5 w-5" />
         </Link>
       )}
@@ -438,11 +438,11 @@ export default function HomePage() {
             linkLabel="Voir tous les produits"
           />
           {isLoading && featured.length === 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {[...Array(4)].map((_, i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-secondary" />)}
             </div>
           ) : featured.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {featured.slice(0, 8).map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
             </div>
           ) : (
@@ -491,18 +491,18 @@ export default function HomePage() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                    <div className="absolute inset-0 flex items-end p-8">
+                    <div className="absolute inset-0 flex items-end p-5 sm:p-8">
                       <div>
                         <span className="mb-3 inline-flex rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
                           Collection
                         </span>
-                        <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
+                        <h3 className="mb-3 text-2xl font-black text-white drop-shadow-lg sm:text-3xl">{banner.title}</h3>
                         {isProductLink ? (
-                          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform group-hover:scale-[1.03]">
+                          <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform group-hover:scale-[1.03]">
                             Voir le produit <ArrowRight className="h-4 w-4" />
                           </span>
                         ) : (
-                          <Link href={bannerHref} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
+                          <Link href={bannerHref} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
                             Voir la collection <ArrowRight className="h-4 w-4" />
                           </Link>
                         )}
@@ -537,11 +537,11 @@ export default function HomePage() {
               linkLabel="Voir tous les bons plans"
             />
             {isLoading && promoProducts.length === 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                 {[...Array(4)].map((_, i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-background" />)}
               </div>
             ) : promoProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                 {promoProducts.slice(0, 8).map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
               </div>
             ) : (
@@ -553,14 +553,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-4 pb-16 lg:grid-cols-4">
+        <section className="grid grid-cols-2 gap-3 pb-16 sm:gap-4 lg:grid-cols-4">
           {[
             { icon: Truck, title: 'Livraison 24h', text: 'Partout au Sénégal, rapide et suivie.' },
             { icon: Banknote, title: 'Paiement à la livraison', text: 'Tu paies quand tu reçois ton produit.' },
             { icon: Smartphone, title: 'Paiement Wave', text: 'Paie en quelques secondes avec Wave.' },
             { icon: RotateCcw, title: 'Retour 7 jours', text: 'Un souci de taille ? On échange.' },
           ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="glass-card p-5">
+            <div key={title} className="glass-card p-4 sm:p-5">
               <Icon className="mb-3 h-7 w-7 text-red-600" />
               <h3 className="font-bold">{title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>

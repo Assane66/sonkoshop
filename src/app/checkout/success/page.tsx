@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
 import { verifyWavePayment } from '@/lib/wave';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 
 
 function SuccessPageContent() {
@@ -25,6 +26,7 @@ function SuccessPageContent() {
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const { clearCart } = useCart();
+  const { user } = useAuth();
 
 
   useEffect(() => {
@@ -229,10 +231,20 @@ function SuccessPageContent() {
             {isGeneratingPdf ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
             {isGeneratingPdf ? 'Génération...' : 'Télécharger la Facture (PDF)'}
           </Button>
-          <div className="flex items-center justify-center text-muted-foreground">
-            <Package className="h-5 w-5 mr-2" />
-            <span>Vous pouvez suivre le statut de votre commande dans votre compte.</span>
-          </div>
+          {user ? (
+            <div className="flex items-center justify-center text-muted-foreground">
+              <Package className="h-5 w-5 mr-2 shrink-0" />
+              <span>Tu peux suivre le statut de ta commande dans ton compte.</span>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-red-100 bg-red-50/60 p-4 text-left">
+              <p className="font-black tracking-tight">Crée ton compte pour suivre tes commandes</p>
+              <p className="mt-1 text-sm text-muted-foreground">Optionnel, 1 minute : historique, adresses et paiement plus rapide la prochaine fois.</p>
+              <Button asChild variant="outline" className="mt-3 h-11 w-full rounded-full border-red-600/40 font-bold text-red-600 hover:bg-red-600 hover:text-white">
+                <Link href="/register">Créer un compte (optionnel)</Link>
+              </Button>
+            </div>
+          )}
           <Button asChild size="lg" className="h-12 w-full rounded-full bg-neutral-950 text-base font-bold text-white hover:bg-neutral-800">
             <Link href="/products">Continuer les achats</Link>
           </Button>
@@ -243,8 +255,8 @@ function SuccessPageContent() {
       </Card>
 
       {order && (
-        <div ref={invoiceRef} className="p-8 bg-white text-black w-full mx-auto border rounded-lg shadow-lg my-8 max-w-[800px] w-[800px]">
-          <div className="flex justify-between items-start mb-8">
+        <div ref={invoiceRef} className="mx-auto my-8 w-full max-w-[800px] rounded-lg border bg-white p-4 text-black shadow-lg sm:p-8">
+          <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div className="w-1/3">
               <Image src="https://res.cloudinary.com/dm6yuokre/image/upload/v1751785241/logo_noqoct.png" alt="Sonko Shop Logo" width={150} height={75} data-ai-hint="shop logo" className="object-contain" />
             </div>
@@ -254,14 +266,14 @@ function SuccessPageContent() {
               <p className="text-sm text-gray-600">Date: {formatDate(order.orderDate as string)}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <h3 className="font-semibold text-gray-700 mb-1">Facturé à :</h3>
               <p className="text-sm text-gray-600">{order.customerInfo.fullName}</p>
               {order.customerInfo.address && <p className="text-sm text-gray-600">{order.customerInfo.address}</p>}
               <p className="text-sm text-gray-600">{order.customerInfo.phone}</p>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <h3 className="font-semibold text-gray-700 mb-1">Sonko Shop</h3>
               <p className="text-sm text-gray-600">Tivaouane Peulh, Quartier Diawrine</p>
               <p className="text-sm text-gray-600">Dakar, Sénégal</p>
@@ -270,7 +282,7 @@ function SuccessPageContent() {
             </div>
           </div>
           <div className="mb-8 overflow-x-auto">
-            <table className="w-full text-sm text-left text-gray-600 min-w-full">
+            <table className="w-full min-w-[520px] text-left text-sm text-gray-600">
               <thead className="bg-gray-100">
                 <tr>
                   <th className="py-2 px-2 font-semibold w-[35%]">Article</th>

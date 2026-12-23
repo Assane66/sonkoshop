@@ -45,7 +45,7 @@ export default function Header() {
         ...doc.data()
       } as SiteCategory));
 
-      const customOrder = ["Maillots", "Chaussures", "Pantalons", "Modes", "SAISON 2026", "trophée", "Équipements sportifs", "Accessoires"];
+      const customOrder = ["Maillots", "Chaussures", "Équipements sportifs", "Mode", "Trophées", "Modes", "trophée"];
 
       const sortedCategories = [...fetchedCategories].sort((a, b) => {
         const indexA = customOrder.indexOf(a.name);
@@ -110,15 +110,15 @@ export default function Header() {
                 </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/account" className="cursor-pointer">Mon Compte</Link></DropdownMenuItem>
-            {userData?.role === 'admin' && <DropdownMenuItem asChild><Link href="/admin" className="cursor-pointer">Administration</Link></DropdownMenuItem>}
+            <DropdownMenuItem asChild><Link href="/account" className="min-h-11 cursor-pointer">Mon Compte</Link></DropdownMenuItem>
+            {userData?.role === 'admin' && <DropdownMenuItem asChild><Link href="/admin" className="min-h-11 cursor-pointer">Administration</Link></DropdownMenuItem>}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">Déconnexion</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout} className="min-h-11 cursor-pointer text-destructive">Déconnexion</DropdownMenuItem>
             </>
         ) : (
             <>
-            <DropdownMenuItem asChild><Link href="/login" className="cursor-pointer">Se connecter</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link href="/register" className="cursor-pointer">S'inscrire</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href="/login" className="min-h-11 cursor-pointer">Se connecter</Link></DropdownMenuItem>
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Achat possible sans compte.</DropdownMenuLabel>
             </>
         )}
       </DropdownMenuContent>
@@ -137,7 +137,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-neutral-950/10 bg-background/80 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.45)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
       <div className="container mx-auto px-4 py-0">
         {/* Main Header */}
-        <div className="flex h-16 items-center justify-between gap-4">
+        <div className="flex h-16 items-center justify-between gap-1 sm:gap-4">
           {/* Mobile Menu — plein écran immersif */}
           <Sheet open={isMenuSheetOpen} onOpenChange={setIsMenuSheetOpen}>
             <SheetTrigger asChild>
@@ -180,7 +180,7 @@ export default function Header() {
                       <span className="text-xs font-black tabular-nums text-red-500">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <span className="text-4xl font-black uppercase leading-none tracking-tight text-white transition-colors group-hover:text-red-500">
+                      <span className="min-w-0 break-words text-[1.65rem] font-black uppercase leading-none tracking-tight text-white transition-colors group-hover:text-red-500 min-[400px]:text-4xl">
                         {category.name.trim()}
                       </span>
                       <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 self-center text-white/30 transition-all group-hover:text-red-500" />
@@ -194,7 +194,7 @@ export default function Header() {
                       key={href + label}
                       href={href}
                       onClick={handleMobileLinkClick}
-                      className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-colors hover:border-red-500/60 hover:bg-red-600/15"
+                      className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-colors hover:border-red-500/60 hover:bg-red-600/15"
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0 text-red-400" />
                       {label}
@@ -206,6 +206,32 @@ export default function Header() {
                     </Link>
                   ))}
                 </nav>
+
+                {/* Compte dans le menu mobile : visible, tappable,
+                    sans forcer l'inscription (achat invité possible). */}
+                <div className="relative mt-6 rounded-3xl border border-white/15 bg-white/5 p-4">
+                  {user ? (
+                    <div className="flex flex-col gap-2">
+                      <p className="truncate text-sm font-bold text-white">{userData?.fullName || user.email}</p>
+                      <Link href="/account" onClick={handleMobileLinkClick} className="flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-black text-neutral-950">Mon compte</Link>
+                      {userData?.role === 'admin' && (
+                        <Link href="/admin" onClick={handleMobileLinkClick} className="flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 text-sm font-bold text-white">Administration</Link>
+                      )}
+                      <button type="button" onClick={() => { handleMobileLinkClick(); handleLogout(); }} className="flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-bold text-red-400">Déconnexion</button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <Link href="/login" onClick={handleMobileLinkClick} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-4 text-base font-black text-white">
+                        <User className="h-5 w-5" /> Se connecter
+                      </Link>
+                      <p className="text-center text-xs leading-relaxed text-white/60">
+                        Pas de compte ? Tu peux acheter sans compte.{' '}
+                        <Link href="/register" onClick={handleMobileLinkClick} className="font-bold text-white underline underline-offset-2">Créer un compte</Link>
+                        {' '}(optionnel)
+                      </p>
+                    </div>
+                  )}
+                </div>
 
                 <div aria-hidden className="min-h-10 flex-1" />
                 <div className="relative grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
@@ -230,8 +256,8 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="group flex flex-shrink-0 items-baseline gap-1" aria-label="Sonko Shop — accueil">
-            <span className="text-[26px] font-black leading-none tracking-tight text-neutral-950">SONKO</span>
-            <span className="text-[26px] font-black leading-none tracking-tight text-red-600">SHOP</span>
+            <span className="text-[21px] font-black leading-none tracking-tight text-neutral-950 min-[400px]:text-[26px]">SONKO</span>
+            <span className="text-[21px] font-black leading-none tracking-tight text-red-600 min-[400px]:text-[26px]">SHOP</span>
             <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-red-600 transition-transform duration-300 group-hover:scale-150" />
           </Link>
 
@@ -241,7 +267,7 @@ export default function Header() {
           </div>
 
           {/* Icons */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
             {/* Mobile Search */}
             <Sheet open={isSearchSheetOpen} onOpenChange={setIsSearchSheetOpen}>
               <SheetTrigger asChild>
@@ -274,8 +300,17 @@ export default function Header() {
               <span className="sr-only">Trouver un magasin</span>
             </Button>
 
-            {/* User Menu */}
-            <UserMenu />
+            {/* Compte : icône directe et tappable sur mobile (pas de
+                dropdown caché), menu déroulant sur desktop. */}
+            <Button variant="ghost" size="icon" asChild className={`relative md:hidden ${iconButtonClass}`}>
+              <Link href={user ? '/account' : '/login'} aria-label={user ? 'Mon compte' : 'Se connecter'}>
+                <User className="h-5 w-5" />
+                {user && <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white" />}
+              </Link>
+            </Button>
+            <div className="hidden md:block">
+              <UserMenu />
+            </div>
 
             {/* Cart */}
             <Button variant="ghost" size="icon" asChild className={`relative ${iconButtonClass}`}>

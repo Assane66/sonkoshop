@@ -16,7 +16,7 @@ export default function ContactPage() {
     return (
         <div className="page-immersive container mx-auto px-4 py-8 sm:py-12">
             <div className="mx-auto max-w-5xl space-y-6">
-                <div className="immersive-hero-band px-6 py-10 sm:px-10 sm:py-12">
+                <div className="immersive-hero-band px-5 py-8 sm:px-6 sm:py-10 sm:px-10 sm:py-12">
                     <p aria-hidden className="text-outline pointer-events-none absolute -right-2 top-2 select-none text-7xl font-black leading-none tracking-tighter sm:text-8xl">
                         CONTACT
                     </p>

@@ -123,7 +123,7 @@ export default function UserOrdersPage() {
                     </span>
                     <p className="text-lg font-black tracking-tight text-foreground">Vous n&apos;avez aucune commande.</p>
                     <p className="text-sm">Parcourez nos produits pour commencer.</p>
-                    <Button asChild size="sm" className="mt-5 h-10 rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-500">
+                    <Button asChild size="sm" className="mt-5 h-11 rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-500">
                       <Link href="/products">Voir les produits</Link>
                     </Button>
                   </TableCell>

@@ -43,7 +43,7 @@ export default function AccountLayout({
         <aside className="w-full md:w-1/4 lg:w-1/5">
           <AccountSidebar />
         </aside>
-        <main className="w-full md:w-3/4 lg:w-4/5">
+        <main className="w-full min-w-0 md:w-3/4 lg:w-4/5">
           {children}
         </main>
       </div>

@@ -91,8 +91,8 @@ export default function CartPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {cartItems.map((item, index) => (
-            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="glass-card stagger-item flex flex-col items-center gap-4 p-4 sm:flex-row sm:p-5" style={{ animationDelay: `${index * 60}ms` }}>
-              <div className="product-stage relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
+            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="glass-card stagger-item flex flex-row flex-wrap items-center gap-3 p-3 sm:flex-nowrap sm:gap-4 sm:p-5" style={{ animationDelay: `${index * 60}ms` }}>
+              <div className="product-stage relative h-24 w-24 shrink-0 sm:h-24 sm:w-24 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
                 <ProductImage
                   src={item.imageUrls?.[0] || 'https://placehold.co/100x100.png'}
                   alt={item.name}
@@ -102,7 +102,7 @@ export default function CartPage() {
                   loading="lazy"
                 />
               </div>
-              <div className="flex-grow text-center sm:text-left">
+              <div className="min-w-0 flex-1 text-left">
                 <h2 className="text-lg font-bold tracking-tight">{item.name}</h2>
                 {item.selectedSize && <p className="text-sm text-muted-foreground">Taille: {item.selectedSize}</p>}
                 {item.customization && (
@@ -125,7 +125,7 @@ export default function CartPage() {
                     type="number"
                     value={item.quantity}
                     onChange={(e) => handleUpdateQuantity(item, parseInt(e.target.value, 10))}
-                    className="h-10 w-14 rounded-xl text-center font-bold"
+                    className="h-11 w-14 rounded-xl text-center font-bold"
                     min="1"
                     max={item.stock}
                   />
@@ -141,7 +141,7 @@ export default function CartPage() {
           ))}
         </div>
         <div className="lg:col-span-1">
-          <Card className="sticky top-24 overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl"> {/* Sticky summary */}
+          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl"> {/* Sticky summary */}
             <CardHeader>
               <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de la commande</CardTitle>

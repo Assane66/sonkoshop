@@ -98,7 +98,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
       <Input
         type="search"
         placeholder="Rechercher produits, catégories..."
-        className="w-full rounded-full pl-11 pr-4 py-2.5 bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background transition-all"
+        className="min-h-11 w-full rounded-full py-2.5 pl-11 pr-4 text-base bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background transition-all"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
         onFocus={() => setIsOpen(true)}

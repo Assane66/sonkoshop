@@ -331,9 +331,11 @@ export default function CheckoutPage() {
       {!user && (
         <Card className="glass-card stagger-item mb-6 border-red-100 bg-red-50/60">
           <CardHeader>
-            <CardTitle className="font-black tracking-tight">Déjà client ?</CardTitle>
+            <CardTitle className="font-black tracking-tight">Commande sans compte</CardTitle>
             <CardDescription>
-              <Link href="/login?from=/checkout" className="font-bold text-red-600 hover:underline">Connectez-vous</Link> pour un paiement plus rapide et pour retrouver vos commandes.
+              Aucun compte requis : remplis juste tes coordonnées ci-dessous. Déjà client ?{' '}
+              <Link href="/login?from=/checkout" className="font-bold text-red-600 hover:underline">Se connecter</Link>
+              {' '}pour retrouver tes commandes.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -472,7 +474,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <Card className="sticky top-24 overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
+          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
             <CardHeader>
               <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>

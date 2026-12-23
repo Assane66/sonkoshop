@@ -8,7 +8,7 @@ import { categoryIcons, type SiteCategory } from '@/types';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { X, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { X, SlidersHorizontal, RotateCcw, ChevronDown } from 'lucide-react';
 import { debounce } from 'lodash';
 import { prettyCategoryLabel, resolveCategoryName } from '@/lib/product-utils';
 
@@ -37,6 +37,9 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
+  // Mobile : panneau replié par défaut pour voir les produits tout de
+  // suite ; desktop : toujours visible (lg:block).
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const { toast } = useToast();
 
@@ -97,7 +100,21 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
     (priceRange[0] > 0 || priceRange[1] < MAX_PRICE ? 1 : 0);
 
   return (
-    <div className="glass-card w-full p-5 lg:sticky lg:top-32">
+    <div className="glass-card w-full p-4 sm:p-5 lg:sticky lg:top-32">
+      <button
+        type="button"
+        onClick={() => setMobileOpen((o) => !o)}
+        aria-expanded={mobileOpen}
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-neutral-950 px-5 text-base font-black text-white lg:hidden"
+      >
+        <span className="flex items-center gap-2.5">
+          <SlidersHorizontal className="h-5 w-5 text-red-400" />
+          Filtres
+          {hasActiveFilters && <span className={countBadgeClass}>{activeCount}</span>}
+        </span>
+        <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${mobileOpen ? 'rotate-180' : ''}`} />
+      </button>
+      <div className={`${mobileOpen ? 'mt-4 block' : 'hidden'} lg:mt-0 lg:block`}>
       {/* En-tête + réinitialiser */}
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2.5 text-xl font-black tracking-tight text-neutral-950">
@@ -112,7 +129,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
             variant="outline"
             size="sm"
             onClick={handleResetFilters}
-            className="h-8 shrink-0 rounded-full border-red-600/40 px-3 text-xs font-bold text-red-600 transition-colors hover:bg-red-600 hover:text-white"
+            className="h-11 shrink-0 rounded-full border-red-600/40 px-3 text-xs font-bold text-red-600 transition-colors hover:bg-red-600 hover:text-white"
           >
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
             Réinitialiser
@@ -128,7 +145,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
               key={`active-${categoryName}`}
               type="button"
               onClick={() => handleCategoryChange(categoryName)}
-              className="flex items-center gap-1 rounded-full bg-neutral-950 py-1 pl-3 pr-2 text-xs font-bold text-white transition-colors hover:bg-red-600"
+              className="flex min-h-11 items-center gap-1 rounded-full bg-neutral-950 py-2 pl-3.5 pr-2.5 text-xs font-bold text-white transition-colors hover:bg-red-600"
               aria-label={`Retirer le filtre ${prettyCategoryLabel(categoryName)}`}
             >
               {prettyCategoryLabel(categoryName)}
@@ -140,7 +157,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
               key={`active-size-${size}`}
               type="button"
               onClick={() => handleSizeChange(size)}
-              className="flex items-center gap-1 rounded-full bg-red-600 py-1 pl-3 pr-2 text-xs font-bold text-white transition-colors hover:bg-neutral-950"
+              className="flex min-h-11 items-center gap-1 rounded-full bg-red-600 py-2 pl-3.5 pr-2.5 text-xs font-bold text-white transition-colors hover:bg-neutral-950"
               aria-label={`Retirer la taille ${size}`}
             >
               {size}
@@ -171,7 +188,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => handleCategoryChange(category.name)}
-                      className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold transition-all duration-300 active:scale-95 ${
+                      className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold transition-all duration-300 active:scale-95 ${
                         isActive
                           ? 'border-neutral-950 bg-neutral-950 text-white shadow-[0_10px_20px_-10px_rgba(0,0,0,0.6)]'
                           : 'border-neutral-950/15 bg-white text-neutral-700 hover:-translate-y-0.5 hover:border-neutral-950 hover:text-neutral-950'
@@ -235,7 +252,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => handleSizeChange(size)}
-                    className={`rounded-full border px-2 py-2 text-sm font-bold tabular-nums transition-all duration-300 active:scale-95 ${
+                    className={`min-h-11 rounded-full border px-2 py-2 text-sm font-bold tabular-nums transition-all duration-300 active:scale-95 ${
                       isActive
                         ? 'border-red-600 bg-red-600 text-white shadow-[0_10px_20px_-10px_rgba(220,38,38,0.7)]'
                         : 'border-neutral-950/15 bg-white text-neutral-700 hover:-translate-y-0.5 hover:border-neutral-950 hover:text-neutral-950'
@@ -249,6 +266,7 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+      </div>
     </div>
   );
 }

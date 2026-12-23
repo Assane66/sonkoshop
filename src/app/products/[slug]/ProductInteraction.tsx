@@ -111,9 +111,9 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
         </div>
         {product.imageUrls && product.imageUrls.length > 1 && (
           <div className="bg-neutral-950 p-3">
-            <div className="flex justify-center gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
-                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-red-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
+                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-red-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
                   <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
@@ -124,7 +124,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
 
       <Card className="glass-card rounded-[2rem]">
-        <CardContent className="p-6 space-y-4">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="mb-4">
             {isPromo ? (
               <>
@@ -149,7 +149,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <Label htmlFor="quantity" className="text-base font-medium">Quantité:</Label>
             <div className="flex items-center space-x-1 col-span-2">
               <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
-              <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))} className="w-16 text-center text-base h-9" min="1" max={product.stock} disabled={product.stock === 0} />
+              <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))} className="h-11 w-16 text-center text-base" min="1" max={product.stock} disabled={product.stock === 0} />
               <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
             </div>
           </div>
@@ -159,11 +159,11 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <div className="space-y-4 pt-4 border-t">
               <h3 className="text-lg font-semibold">Flocage</h3>
               <RadioGroup value={customizationEnabled ? "avec" : "sans"} onValueChange={(value) => setCustomizationEnabled(value === "avec")}>
-                <div className="flex items-center space-x-2">
+                <div className="flex min-h-11 items-center space-x-2">
                   <RadioGroupItem value="sans" id="sans-flocage" />
                   <Label htmlFor="sans-flocage">Sans flocage</Label>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex min-h-11 items-center space-x-2">
                   <RadioGroupItem value="avec" id="avec-flocage" />
                   <Label htmlFor="avec-flocage">Avec flocage (+{CUSTOMIZATION_COST.toLocaleString('fr-FR')} FCFA)</Label>
                 </div>
@@ -207,6 +207,21 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-red-600 text-lg font-bold text-white shadow-lg shadow-red-600/25 transition-transform hover:bg-red-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
         </CardContent>
       </Card>
+
+      {/* Barre d'action sticky mobile : prix + ajout toujours sous le pouce */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-950/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
+            <p className="whitespace-nowrap text-lg font-black leading-none">{totalCartPrice.toLocaleString('fr-FR')} FCFA</p>
+          </div>
+          <Button className="h-12 min-w-0 flex-1 rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" onClick={handleAddToCart} disabled={product.stock === 0}>
+            <ShoppingCart className="mr-2 h-5 w-5 shrink-0" />
+            <span className="truncate">{product.stock === 0 ? 'Épuisé' : 'Ajouter au panier'}</span>
+          </Button>
+        </div>
+      </div>
+      <div aria-hidden className="h-20 lg:hidden" />
 
       {lightboxOpen && (
         <div

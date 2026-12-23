@@ -280,3 +280,13 @@ body {
   .glass-card { transition: none; }
   .glass-card:hover { transform: none; }
 }
+
+/* --- Passe responsive mobile (360/390px) --- */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-wrap: break-word; }
+img, video, svg { max-width: 100%; }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (max-width: 767px) {
+  /* Évite le zoom automatique iOS au focus des champs */
+  input, select, textarea { font-size: 16px !important; }
+}

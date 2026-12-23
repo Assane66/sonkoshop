@@ -173,7 +173,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     <div className="page-immersive min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 md:py-10">
         {/* Bandeau titre immersif, même scène sombre que l'accueil */}
-        <div className="immersive-hero-band mb-10 px-6 py-10 md:px-12 md:py-14">
+        <div className="immersive-hero-band mb-6 px-5 py-8 sm:mb-10 sm:px-6 sm:py-10 md:px-12 md:py-14">
           <div
             aria-hidden
             className="text-outline pointer-events-none absolute -bottom-8 right-2 select-none whitespace-nowrap text-[7rem] font-black leading-none tracking-tight opacity-40 md:text-[10rem]"
@@ -185,7 +185,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
               {promoOnly && <Flame className="h-4 w-4" />}
               {pageKicker}
             </p>
-            <h1 className="mb-4 text-5xl font-black uppercase leading-[0.95] tracking-tight md:text-7xl">
+            <h1 className="mb-4 break-words text-4xl font-black uppercase leading-[0.95] tracking-tight sm:text-5xl md:text-7xl">
               {pageTitle}
             </h1>
             <p className="max-w-2xl text-base text-white/70 md:text-lg">
@@ -205,7 +205,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           </div>
         </div>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
+        <div className="flex flex-col gap-5 lg:flex-row lg:gap-8">
           {/* Sidebar Filters (sticky desktop porté par ProductFilters) */}
           <aside className="w-full flex-shrink-0 lg:w-72">
             <ProductFilters
@@ -220,16 +220,16 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           <main className="flex-1 min-w-0">
             {/* Top Bar: Results Count & Sorting */}
             {!isLoading && filteredProducts.length > 0 && (
-              <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-3xl border border-border bg-card px-5 py-4 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)] sm:flex-row sm:items-center">
+              <div className="mb-5 flex flex-col items-stretch justify-between gap-3 rounded-3xl border border-border bg-card px-4 py-4 sm:mb-8 sm:px-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)] sm:flex-row sm:items-center">
                 <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
                   <span className="text-2xl font-black leading-none tracking-tight text-neutral-950">{filteredProducts.length}</span>
                   produit{filteredProducts.length > 1 ? 's' : ''} trouvé{filteredProducts.length > 1 ? 's' : ''}
                 </p>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">Trier par</span>
+                  <span className="shrink-0 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">Trier par</span>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="h-11 w-48 rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-red-600">
+                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-red-600">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -255,7 +255,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 <p className="text-muted-foreground">La boutique sera bientôt approvisionnée</p>
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
                 {filteredProducts.map((product, i) => (
                   <div
                     key={product.id}

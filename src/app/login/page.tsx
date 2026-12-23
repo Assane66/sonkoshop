@@ -70,7 +70,7 @@ function LoginForm() {
       <CardHeader className="space-y-2 text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-red-600">Sonko Shop</p>
         <CardTitle className="text-3xl font-black tracking-tight">Connexion</CardTitle>
-        <CardDescription>Accédez à votre compte Sonko Shop.</CardDescription>
+        <CardDescription>Accédez à votre compte Sonko Shop. Pas de compte ? L'achat reste possible sans compte.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
@@ -92,7 +92,7 @@ function LoginForm() {
               <Label htmlFor="password">Mot de passe</Label>
               <Link
                 href="/forgot-password"
-                className="text-sm font-semibold text-red-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-red-600 hover:underline"
               >
                 Mot de passe oublié ?
               </Link>
@@ -114,8 +114,10 @@ function LoginForm() {
           <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Se connecter'}
           </Button>
-          <div className="text-sm text-center text-muted-foreground">
-            Pas de compte ? <Link href="/register" className="font-bold text-red-600 hover:underline">Inscrivez-vous</Link>
+          <div className="w-full rounded-2xl bg-muted/60 p-3 text-center text-sm text-muted-foreground">
+            Pas encore de compte ?{' '}
+            <Link href="/register" className="font-bold text-red-600 hover:underline">Créer un compte</Link>
+            <span className="block text-xs">Optionnel : tu peux aussi commander sans compte.</span>
           </div>
         </CardFooter>
       </form>

@@ -103,7 +103,7 @@ export default async function ProductDetailPage({ params }: Props) {
           <div className="flex justify-between items-start">
             <div>
               {product.category && <Badge variant="secondary" className="mb-2 inline-flex items-center gap-1.5 py-1 px-2.5 text-xs"><CategoryIconComponent className="h-3.5 w-3.5" />{product.category}</Badge>}
-              <h1 className="text-3xl font-black tracking-tight lg:text-[2.6rem] lg:leading-[1.05]">{product.name}</h1>
+              <h1 className="break-words text-2xl font-black tracking-tight sm:text-3xl lg:text-[2.6rem] lg:leading-[1.05]">{product.name}</h1>
             </div>
             <Badge variant={product.stock > 0 ? "default" : "destructive"} className={`text-sm py-1 px-3 ${product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}`}>{product.stock > 0 ? `En Stock (${product.stock})` : "Épuisé"}</Badge>
           </div>
@@ -122,7 +122,7 @@ export default async function ProductDetailPage({ params }: Props) {
       <section>
         <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-red-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
         {suggestedProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {suggestedProducts.map((p, i) => (
               <div key={p.id} className="stagger-item" style={{ animationDelay: `${i * 60}ms` }}><ProductCard product={p} /></div>
             ))}
