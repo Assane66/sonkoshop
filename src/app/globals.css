@@ -185,3 +185,98 @@ body {
   font-family: 'Arial Narrow', 'Liberation Sans Narrow', 'Inter', sans-serif;
   letter-spacing: 0.02em;
 }
+
+/* --- Passe immersive toutes pages (2026-12-23) --- */
+/* Langage commun : scènes sombres, halos rouge/vert, cartes douces,
+   entrées en fondu, micro-interactions légères. CSS seul, aucune librairie. */
+.page-immersive {
+  position: relative;
+  animation: page-fade-up .55s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes page-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up { animation: page-fade-up .55s cubic-bezier(.22,1,.36,1) both; }
+.stagger-item { animation: page-fade-up .5s cubic-bezier(.22,1,.36,1) both; }
+
+/* Bandeau de titre sombre, même scène que le hero d'accueil. */
+.immersive-hero-band {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  background:
+    radial-gradient(60% 90% at 85% 10%, rgba(220,38,38,.38), transparent 65%),
+    radial-gradient(50% 80% at 8% 95%, rgba(22,163,74,.30), transparent 65%),
+    #0a0a0a;
+  color: #fff;
+}
+.immersive-hero-band .band-kicker {
+  font-size: .72rem; font-weight: 800; letter-spacing: .3em;
+  text-transform: uppercase; color: #f87171;
+}
+
+/* Carte douce sur fond clair, halo au survol. */
+.glass-card {
+  border-radius: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: 0 10px 30px -18px rgba(0,0,0,.25);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+}
+@media (hover: hover) {
+  .glass-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -20px rgba(0,0,0,.35); }
+}
+
+/* Fond de scène produit : dégradé doux + ombre au sol, pensé pour les
+   photos détourées (arrière-plan supprimé via Cloudinary). */
+.product-stage {
+  background:
+    radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+    radial-gradient(55% 40% at 82% 12%, rgba(220,38,38,.14), transparent 65%),
+    radial-gradient(55% 40% at 12% 88%, rgba(22,163,74,.16), transparent 65%),
+    linear-gradient(160deg, #fafafa, #ececec);
+}
+.product-stage-dark {
+  background:
+    radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%),
+    radial-gradient(55% 40% at 82% 12%, rgba(220,38,38,.30), transparent 65%),
+    radial-gradient(55% 40% at 12% 88%, rgba(22,163,74,.24), transparent 65%),
+    #0a0a0a;
+}
+.product-shadow { filter: drop-shadow(0 28px 24px rgba(0,0,0,.35)); }
+
+/* Petit loop doux sur l'image principale de la fiche produit. */
+.zoom-loop { animation: zoom-loop 7s ease-in-out infinite; will-change: transform; }
+@keyframes zoom-loop {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.045) translateY(-8px); }
+}
+
+/* Lien de navigation : soulignement animé. */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ""; position: absolute; left: 0; right: 100%; bottom: -4px;
+  height: 2px; border-radius: 2px; background: #dc2626;
+  transition: right .3s cubic-bezier(.22,1,.36,1);
+}
+.nav-link:hover::after, .nav-link:focus-visible::after { right: 0; }
+
+/* Menu mobile plein écran : liens géants en cascade. */
+.menu-stagger > * { animation: page-fade-up .45s cubic-bezier(.22,1,.36,1) both; }
+.menu-stagger > *:nth-child(2) { animation-delay: .04s; }
+.menu-stagger > *:nth-child(3) { animation-delay: .08s; }
+.menu-stagger > *:nth-child(4) { animation-delay: .12s; }
+.menu-stagger > *:nth-child(5) { animation-delay: .16s; }
+.menu-stagger > *:nth-child(6) { animation-delay: .20s; }
+.menu-stagger > *:nth-child(7) { animation-delay: .24s; }
+.menu-stagger > *:nth-child(8) { animation-delay: .28s; }
+.menu-stagger > *:nth-child(9) { animation-delay: .32s; }
+.menu-stagger > *:nth-child(10) { animation-delay: .36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-immersive, .animate-fade-up, .stagger-item, .zoom-loop,
+  .menu-stagger > * { animation: none; }
+  .glass-card { transition: none; }
+  .glass-card:hover { transform: none; }
+}

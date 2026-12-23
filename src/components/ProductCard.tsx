@@ -2,14 +2,13 @@
 'use client';
 
 import type { Product } from '@/types';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, CheckCircle, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
-import { optimizeCloudinaryUrl } from '@/lib/utils';
+import ProductImage from '@/components/ProductImage';
 import { getProductPricing, productHref } from '@/lib/product-utils';
 
 interface ProductCardProps {
@@ -43,23 +42,20 @@ export default function ProductCard({ product }: ProductCardProps) {
     });
   };
 
-  const displayImageUrl = product.imageUrls?.[0] ? optimizeCloudinaryUrl(product.imageUrls[0], 400) : 'https://placehold.co/600x400.png';
-  const displayImageAiHint = product.imageAiHint || 'product image';
+  const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/600x400.png';
   const productLink = productHref(product);
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="tilt-card h-full flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-xl">
+      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-red-600/40 transition-all duration-300 hover:shadow-2xl">
         {/* Image Container */}
-        <div className="relative w-full aspect-square bg-secondary overflow-hidden">
-          <Image
+        <div className="product-stage relative w-full aspect-square overflow-hidden">
+          <ProductImage
             src={displayImageUrl}
             alt={product.name}
-            fill
+            width={600}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-contain transition-transform duration-500 group-hover:scale-105 p-6"
-            data-ai-hint={displayImageAiHint}
-            onError={(e) => e.currentTarget.src = 'https://placehold.co/600x400.png'}
+            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-6"
             loading="lazy"
           />
 

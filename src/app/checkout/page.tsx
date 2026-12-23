@@ -283,9 +283,9 @@ export default function CheckoutPage() {
 
   if (!hydrated || isSettingsLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="page-immersive container mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <Loader2 className="h-12 w-12 animate-spin text-red-600" />
         </div>
       </div>
     );
@@ -293,9 +293,9 @@ export default function CheckoutPage() {
 
   if (cartItems.length === 0 && grandTotal === 0 && !isProcessing) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="page-immersive container mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+          <Loader2 className="h-12 w-12 animate-spin text-red-600 mb-4" />
           <p className="text-muted-foreground">Votre panier est vide. Redirection...</p>
         </div>
       </div>
@@ -304,25 +304,50 @@ export default function CheckoutPage() {
 
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="page-immersive container mx-auto px-4 py-8 sm:py-10">
+      <div className="immersive-hero-band mb-6 px-6 py-10 sm:px-10">
+        <p aria-hidden className="text-outline pointer-events-none absolute -right-2 top-2 select-none text-7xl font-black leading-none tracking-tighter sm:text-8xl">
+          CAISSE
+        </p>
+        <div className="relative">
+          <p className="band-kicker">Dernière étape</p>
+          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Finaliser la Commande</h1>
+          <ol className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-black">1</span>
+              Informations
+            </li>
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-black">2</span>
+              Paiement &amp; livraison
+            </li>
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white/70 backdrop-blur">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs font-black text-white">3</span>
+              Confirmation
+            </li>
+          </ol>
+        </div>
+      </div>
       {!user && (
-        <Card className="mb-8 bg-primary/10 border-primary">
+        <Card className="glass-card stagger-item mb-6 border-red-100 bg-red-50/60">
           <CardHeader>
-            <CardTitle>Déjà client ?</CardTitle>
+            <CardTitle className="font-black tracking-tight">Déjà client ?</CardTitle>
             <CardDescription>
-              <Link href="/login?from=/checkout" className="text-primary font-semibold hover:underline">Connectez-vous</Link> pour un paiement plus rapide et pour retrouver vos commandes.
+              <Link href="/login?from=/checkout" className="font-bold text-red-600 hover:underline">Connectez-vous</Link> pour un paiement plus rapide et pour retrouver vos commandes.
             </CardDescription>
           </CardHeader>
         </Card>
       )}
-      <h1 className="text-3xl font-bold text-primary mb-8">Finaliser la Commande</h1>
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <Card>
+              <Card className="glass-card stagger-item">
                 <CardHeader>
-                  <CardTitle>Informations Client</CardTitle>
+                  <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">1</span>
+                    Informations Client
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <FormField
@@ -332,7 +357,7 @@ export default function CheckoutPage() {
                       <FormItem>
                         <FormLabel>Nom Complet</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ex: Assane Ba" {...field} value={field.value ?? ''} disabled={isProcessing} />
+                          <Input placeholder="Ex: Assane Ba" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -346,7 +371,7 @@ export default function CheckoutPage() {
                       <FormItem>
                         <FormLabel>Numéro de Téléphone</FormLabel>
                         <FormControl>
-                          <Input type="tel" placeholder="Ex: +221781234567" {...field} value={field.value ?? ''} disabled={isProcessing} />
+                          <Input type="tel" placeholder="Ex: +221781234567" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -361,7 +386,7 @@ export default function CheckoutPage() {
                         <FormItem>
                           <FormLabel>Adresse de Livraison</FormLabel>
                           <FormControl>
-                            <Input placeholder="Ex: Cité Keur Gorgui, Villa 22B, Dakar" {...field} value={field.value ?? ''} disabled={isProcessing} />
+                            <Input placeholder="Ex: Cité Keur Gorgui, Villa 22B, Dakar" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -371,9 +396,12 @@ export default function CheckoutPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="glass-card stagger-item" style={{ animationDelay: '60ms' }}>
                 <CardHeader>
-                  <CardTitle>Méthode de Paiement & Livraison</CardTitle>
+                  <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">2</span>
+                    Méthode de Paiement &amp; Livraison
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <FormField
@@ -385,37 +413,37 @@ export default function CheckoutPage() {
                           <RadioGroup
                             onValueChange={field.onChange}
                             defaultValue={field.value}
-                            className="flex flex-col space-y-2"
+                            className="flex flex-col space-y-3"
                             disabled={isProcessing}
                           >
                             {settings?.codEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 p-4 border rounded-md has-[:checked]:border-primary">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="cod" disabled={isProcessing} />
                                 </FormControl>
-                                <FormLabel className="font-normal flex items-center text-base cursor-pointer">
-                                  <Truck className="mr-3 h-6 w-6 text-primary" />
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
+                                  <Truck className="mr-3 h-6 w-6 text-red-600" />
                                   Payer à la livraison
                                 </FormLabel>
                               </FormItem>
                             )}
                             {settings?.pickupEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 p-4 border rounded-md has-[:checked]:border-primary">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="pickup" disabled={isProcessing} />
                                 </FormControl>
-                                <FormLabel className="font-normal flex items-center text-base cursor-pointer">
-                                  <Store className="mr-3 h-6 w-6 text-primary" />
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
+                                  <Store className="mr-3 h-6 w-6 text-red-600" />
                                   Récupérer en boutique (Paiement sur place)
                                 </FormLabel>
                               </FormItem>
                             )}
                             {settings?.waveEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 p-4 border rounded-md has-[:checked]:border-primary">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="wave" disabled={isProcessing} />
                                 </FormControl>
-                                <FormLabel className="font-normal flex items-center text-base cursor-pointer">
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
                                   <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg" className="mr-3 h-6 w-6"><path d="M13.577 109.354C8.02 109.354 3.5 104.835 3.5 99.277V10.444C3.5 4.886 8.02 0.368 13.577 0.368H95.828C101.386 0.368 105.904 4.886 105.904 10.444V99.277C105.904 104.835 101.386 109.354 95.828 109.354H13.577Z" fill="#00A9E7"></path><path d="M91.794 43.65C88.48 40.336 79.32 37.021 70.424 37.021C59.638 37.021 51.27 40.336 46.822 43.65L45.674 44.534C45.145 44.807 44.617 44.807 44.088 44.534L39.375 42.396C36.326 40.864 32.467 40.055 28.872 40.055C25.012 40.055 21.417 41.128 18.368 42.924V21.02C22.711 19.224 27.863 18.15 33.28 18.15C43.538 18.15 51.905 21.465 56.089 24.514L57.237 25.397C57.766 25.671 58.294 25.671 58.823 25.397L63.271 23.26C66.585 21.727 70.18 21.199 73.505 21.199C76.83 21.199 80.155 21.727 83.204 22.799V43.65H91.794Z" fill="#042A3A"></path><path d="M91.793 65.971C88.479 69.285 79.319 72.6 70.423 72.6C59.637 72.6 51.269 69.285 46.821 65.971L45.673 65.088C45.144 64.815 44.616 64.815 44.087 65.088L39.374 67.226C36.325 68.758 32.466 69.567 28.871 69.567C25.011 69.567 21.416 68.494 18.367 66.698V88.601C22.71 90.397 27.862 91.47 33.279 91.47C43.537 91.47 51.904 88.155 56.088 85.106L57.236 84.223C57.765 83.95 58.293 83.95 58.822 84.223L63.27 86.36C66.584 87.892 70.179 88.42 73.504 88.42C76.829 88.42 80.154 87.892 83.203 86.82V65.971H91.793Z" fill="white"></path></svg>
                                   Payer avec Wave
                                 </FormLabel>
@@ -433,7 +461,7 @@ export default function CheckoutPage() {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full bg-primary hover:bg-primary/90"
+                className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500"
                 disabled={isProcessing || cartItems.length === 0 || !form.formState.isValid || !hydrated || isSettingsLoading}
               >
                 {isProcessing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : ''}
@@ -444,40 +472,41 @@ export default function CheckoutPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <Card className="shadow-lg sticky top-24">
+          <Card className="sticky top-24 overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
             <CardHeader>
-              <CardTitle className="text-xl">Résumé de votre commande</CardTitle>
+              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
+              <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {cartItems.map((item, index) => (
                 <div key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="flex justify-between items-start text-sm">
                   <div className="flex-grow">
-                    <p className="font-medium">{item.name} (x{item.quantity})</p>
-                    {item.selectedSize && <p className="text-xs text-muted-foreground">Taille: {item.selectedSize}</p>}
+                    <p className="font-semibold">{item.name} (x{item.quantity})</p>
+                    {item.selectedSize && <p className="text-xs text-white/60">Taille: {item.selectedSize}</p>}
                     {item.customization && (
-                      <p className="text-xs text-blue-600 flex items-center gap-1">
+                      <p className="flex items-center gap-1 text-xs text-sky-300">
                         <Tag className="h-3 w-3" /> Flocage: {item.customization.name}, {item.customization.number}
                       </p>
                     )}
                   </div>
-                  <p className="flex-shrink-0 ml-4">{((item.priceInCart + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</p>
+                  <p className="ml-4 shrink-0 font-semibold">{((item.priceInCart + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</p>
                 </div>
               ))}
-              <Separator />
-              <div className="flex justify-between">
+              <Separator className="bg-white/15" />
+              <div className="flex justify-between text-white/70">
                 <span>Sous-total</span>
-                <span>{subtotal.toLocaleString('fr-FR')} FCFA</span>
+                <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-white/70">
                 <span>Livraison</span>
-                <span className={shippingCost === 0 ? "text-primary" : ""}>
+                <span className={shippingCost === 0 ? "font-semibold text-green-400" : "font-semibold text-white"}>
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>
               </div>
-              <Separator />
-              <div className="flex justify-between font-bold text-lg">
-                <span>Total Général</span>
-                <span>{grandTotal.toLocaleString('fr-FR')} FCFA</span>
+              <Separator className="bg-white/15" />
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-bold">Total Général</span>
+                <span className="text-2xl font-black tracking-tight text-red-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </CardContent>
           </Card>

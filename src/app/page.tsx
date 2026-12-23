@@ -9,6 +9,7 @@ import {
   PackageOpen, RotateCcw, Smartphone, Truck,
 } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
+import ProductImage from '@/components/ProductImage';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
@@ -103,6 +104,13 @@ export default function HomePage() {
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const heroResumeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Pause temporaire (toucher / choix de vignette) puis reprise auto.
+  const pauseHeroTemporarily = useCallback(() => {
+    setHeroPaused(true);
+    if (heroResumeRef.current) clearTimeout(heroResumeRef.current);
+    heroResumeRef.current = setTimeout(() => setHeroPaused(false), 8000);
+  }, []);
   const heroTouchRef = useRef<{ startX: number; swiped: boolean } | null>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const thumbsDragRef = useRef<{ startX: number; startScroll: number; moved: boolean; pointerId: number } | null>(null);
@@ -184,33 +192,36 @@ export default function HomePage() {
         className="scene-3d relative overflow-hidden bg-neutral-950 text-white"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        onTouchStart={() => setHeroPaused(true)}
+        onTouchStart={pauseHeroTemporarily}
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_35%,rgba(220,38,38,0.35),transparent_65%),radial-gradient(50%_40%_at_15%_85%,rgba(22,163,74,0.28),transparent_65%)]" />
         <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap text-[22vw] font-black leading-none tracking-tighter md:text-[13rem]">
           SONKO
         </p>
 
-        <div className="container relative mx-auto grid items-center gap-6 px-4 pb-20 pt-24 md:min-h-[92svh] md:grid-cols-2 md:gap-10 md:pb-16 md:pt-20">
-          <div className="order-2 min-w-0 max-w-full md:order-1">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em]">
+        <div className="container relative mx-auto grid h-[calc(100svh-4rem)] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 pb-5 pt-5 md:h-auto md:min-h-[92svh] md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-4 md:pb-16 md:pt-20">
+          <div className="order-1 min-w-0 max-w-full md:order-none md:self-end">
+            <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] md:mb-4 md:px-4 md:py-1.5 md:text-xs">
               <BadgeCheck className="h-4 w-4 text-green-400" /> Livraison 24h au Sénégal
             </p>
-            <h1 className="max-w-full break-words text-[clamp(2.5rem,12.5vw,3.75rem)] font-black leading-[0.95] tracking-tight lg:text-7xl">
-              Try the<br />Look<span className="text-red-500">.</span>
+            <h1 className="max-w-full break-words text-[clamp(2.1rem,10vw,3.75rem)] font-black leading-[0.95] tracking-tight lg:text-7xl">
+              Try the <br className="hidden md:block" />Look<span className="text-red-500">.</span>
             </h1>
-            <p className="mt-5 max-w-md break-words pr-2 text-base text-white/75 sm:text-lg">
+            <p className="mt-5 hidden max-w-md break-words pr-2 text-base text-white/75 sm:text-lg md:block">
               Maillots, crampons et équipements sportifs — choisis ton style,
               paie à la livraison ou via Wave, on te livre en 24h.
             </p>
+          </div>
+
+          <div className="order-3 min-w-0 max-w-full md:order-none md:col-start-1 md:self-start">
 
             {heroProduct && heroPricing && (
-              <div key={heroProduct.id} className="animate-fade-in mt-8">
-                <p className="text-sm uppercase tracking-widest text-white/60">{heroProduct.category}</p>
+              <div key={heroProduct.id} className="animate-fade-in mt-1 md:mt-6">
+                <p className="text-[11px] uppercase tracking-widest text-white/60 md:text-sm">{heroProduct.category}</p>
                 <Link href={productHref(heroProduct)} className="block" aria-label={`Voir la fiche ${heroProduct.name?.trim() || 'du produit'}`}>
-                <p className="mt-1 max-w-full break-words pr-14 text-[clamp(1.2rem,5.8vw,1.5rem)] font-bold leading-snug underline-offset-4 hover:underline sm:pr-0">{heroProduct.name?.trim()}</p>
+                <p className="mt-0.5 max-w-full truncate pr-2 text-[clamp(1.05rem,5vw,1.5rem)] font-bold leading-snug underline-offset-4 hover:underline md:mt-1 md:whitespace-normal">{heroProduct.name?.trim()}</p>
                 <p className="mt-2 flex items-baseline gap-3">
-                  <span className="text-3xl font-black">{formatFCFA(heroPricing.displayPrice)}</span>
+                  <span className="text-2xl font-black md:text-3xl">{formatFCFA(heroPricing.displayPrice)}</span>
                   {heroPricing.isPromo && (
                     <>
                       <span className="text-white/50 line-through">{formatFCFA(heroPricing.originalPrice!)}</span>
@@ -222,19 +233,19 @@ export default function HomePage() {
               </div>
             )}
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-3 flex flex-wrap gap-2 md:mt-8 md:gap-3">
               {heroProduct && (
-                <Button asChild size="lg" className="rounded-full bg-red-600 font-bold text-white hover:bg-red-500">
+                <Button asChild size="lg" className="h-11 rounded-full bg-red-600 px-5 text-sm font-bold text-white hover:bg-red-500 md:h-12 md:px-8 md:text-base">
                   <Link href={productHref(heroProduct)}>Je veux ce look <ArrowRight className="ml-2 h-5 w-5" /></Link>
                 </Button>
               )}
-              <Button asChild size="lg" variant="outline" className="rounded-full border-white/40 bg-transparent font-bold text-white hover:bg-white hover:text-black">
+              <Button asChild size="lg" variant="outline" className="hidden h-11 rounded-full border-white/40 bg-transparent px-5 text-sm font-bold text-white hover:bg-white hover:text-black min-[430px]:inline-flex md:h-12 md:px-8 md:text-base">
                 <Link href="/products">Voir toute la boutique</Link>
               </Button>
             </div>
 
             {heroProducts.length > 1 && (
-              <div className="mt-10 flex items-center gap-3">
+              <div className="mt-3 flex items-center gap-2 md:mt-10 md:gap-3">
                 <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(-1)} aria-label="Look précédent">
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
@@ -260,18 +271,25 @@ export default function HomePage() {
                   onDragStart={(e) => e.preventDefault()}
                   onClickCapture={(e) => { if (thumbsDragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
                 >
-                  {/* Vignettes = liens directs vers la fiche du produit
-                      (le changement de look reste via flèches/swipe/auto). */}
-                  {heroProducts.map((p, i) => (
-                    <Link
-                      key={p.id}
-                      href={productHref(p)}
-                      aria-label={`Voir la fiche ${p.name?.trim()}`}
-                      className={`relative h-14 w-14 shrink-0 snap-start overflow-hidden rounded-2xl border-2 transition-all ${i === heroIndex % heroProducts.length ? 'border-red-500 scale-105' : 'border-white/20 opacity-70 hover:opacity-100'}`}
-                    >
-                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 160)} alt="" fill sizes="56px" className="object-cover" loading="lazy" draggable={false} />
-                    </Link>
-                  ))}
+                  {/* Vignettes = sélection du look : le grand produit
+                      change immédiatement, visible sans scroll (hero
+                      mobile compact). La fiche s'ouvre via le grand
+                      produit, le nom/prix ou « Je veux ce look ». */}
+                  {heroProducts.map((p, i) => {
+                    const active = i === heroIndex % heroProducts.length;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => { setHeroIndex(i); pauseHeroTemporarily(); }}
+                        aria-label={`Afficher ce look : ${p.name?.trim()}`}
+                        aria-pressed={active}
+                        className={`relative h-12 w-12 shrink-0 snap-start overflow-hidden rounded-2xl border-2 bg-white/10 transition-all md:h-14 md:w-14 ${active ? 'border-red-500 scale-105 shadow-[0_0_0_3px_rgba(220,38,38,0.35)]' : 'border-white/20 opacity-70 hover:opacity-100'}`}
+                      >
+                        <ProductImage src={p.imageUrls[0]} alt="" width={600} sizes="56px" className="object-contain p-1" loading="lazy" draggable={false} />
+                      </button>
+                    );
+                  })}
                 </div>
                 <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(1)} aria-label="Look suivant">
                   <ChevronRight className="h-5 w-5" />
@@ -280,15 +298,15 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="relative order-1 flex min-w-0 items-center justify-center md:order-2">
+          <div className="relative order-2 flex min-h-0 min-w-0 items-center justify-center self-stretch md:order-none md:col-start-2 md:row-span-2 md:row-start-1">
             <div className="absolute h-[70%] w-[70%] rounded-full bg-white/10 blur-3xl" aria-hidden />
             {isLoading && !heroProduct ? (
-              <div className="aspect-square w-full max-w-[520px] animate-pulse rounded-[2.5rem] bg-white/10" />
+              <div className="h-full max-h-[520px] w-full max-w-[520px] animate-pulse rounded-[2.5rem] bg-white/10 md:aspect-square md:h-auto" />
             ) : heroProduct ? (
               <Link
                 key={heroProduct.id}
                 href={productHref(heroProduct)}
-                className="hero-product-3d relative block aspect-square w-full max-w-[440px] [touch-action:pan-y] md:max-w-[560px]"
+                className="hero-product-3d relative block h-full max-h-full w-full max-w-[440px] [touch-action:pan-y] md:aspect-square md:h-auto md:max-w-[560px]"
                 aria-label={`Voir ${heroProduct.name?.trim() || 'ce produit'}`}
                 onTouchStart={(e) => {
                   heroTouchRef.current = { startX: e.touches[0].clientX, swiped: false };
@@ -298,23 +316,23 @@ export default function HomePage() {
                   const dx = e.touches[0].clientX - heroTouchRef.current.startX;
                   if (Math.abs(dx) > 48 && !heroTouchRef.current.swiped) {
                     heroTouchRef.current.swiped = true;
-                    setHeroPaused(true);
+                    pauseHeroTemporarily();
                     nextHero(dx < 0 ? 1 : -1);
                   }
                 }}
                 onClick={(e) => { if (heroTouchRef.current?.swiped) e.preventDefault(); }}
               >
-                <Image
-                  src={optimizeCloudinaryUrl(heroProduct.imageUrls[0], 1000)}
+                <ProductImage
+                  src={heroProduct.imageUrls[0]}
                   alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
-                  fill
+                  width={1000}
                   priority
                   sizes="(max-width: 768px) 92vw, 560px"
-                  className="rounded-[2.5rem] object-contain drop-shadow-[0_45px_45px_rgba(0,0,0,0.55)]"
+                  className="product-shadow object-contain"
                 />
               </Link>
             ) : heroBanner ? (
-              <div className="relative aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-[2.5rem]">
+              <div className="relative h-full max-h-[420px] w-full max-w-[560px] overflow-hidden rounded-[2.5rem] md:aspect-[4/3] md:h-auto">
                 <Image src={optimizeCloudinaryUrl(heroBanner.imageUrl, 1000)} alt={heroBanner.title} fill priority sizes="(max-width: 768px) 92vw, 560px" className="object-cover" />
               </div>
             ) : null}
@@ -354,8 +372,8 @@ export default function HomePage() {
               <div className="order-2 flex flex-col gap-4 md:order-1">
                 {fitAround.slice(0, 2).map((p) => (
                   <Link key={p.id} href={productHref(p)} className="orbit-card group rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
-                    <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
-                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
+                    <span className="product-stage-dark relative block aspect-square overflow-hidden rounded-2xl">
+                      <ProductImage src={p.imageUrls[0]} alt={p.name?.trim() || ''} width={600} sizes="220px" className="product-shadow object-contain p-2" loading="lazy" />
                     </span>
                     <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
                     <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
@@ -365,12 +383,12 @@ export default function HomePage() {
 
               <Link href={productHref(fitCenter)} className="order-1 col-span-2 mx-auto block w-full max-w-[420px] md:order-2 md:col-span-1">
                 <span className="hero-product-3d relative block aspect-square">
-                  <Image
-                    src={optimizeCloudinaryUrl(fitCenter.imageUrls[0], 800)}
+                  <ProductImage
+                    src={fitCenter.imageUrls[0]}
                     alt={fitCenter.name?.trim() || 'Produit vedette'}
-                    fill
+                    width={1000}
                     sizes="(max-width: 768px) 80vw, 420px"
-                    className="object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.6)]"
+                    className="product-shadow object-contain"
                     loading="lazy"
                   />
                 </span>
@@ -383,8 +401,8 @@ export default function HomePage() {
               <div className="order-3 flex flex-col gap-4">
                 {fitAround.slice(2, 4).map((p) => (
                   <Link key={p.id} href={productHref(p)} className="orbit-card group rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
-                    <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
-                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
+                    <span className="product-stage-dark relative block aspect-square overflow-hidden rounded-2xl">
+                      <ProductImage src={p.imageUrls[0]} alt={p.name?.trim() || ''} width={600} sizes="220px" className="product-shadow object-contain p-2" loading="lazy" />
                     </span>
                     <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
                     <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
@@ -422,7 +440,7 @@ export default function HomePage() {
             </div>
           ) : featured.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {featured.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+              {featured.slice(0, 8).map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
             </div>
           ) : (
             <div className="py-16 text-center">
@@ -521,7 +539,7 @@ export default function HomePage() {
               </div>
             ) : promoProducts.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {promoProducts.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+                {promoProducts.slice(0, 8).map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
               </div>
             ) : (
               <div className="py-12 text-center">
@@ -539,7 +557,7 @@ export default function HomePage() {
             { icon: Smartphone, title: 'Paiement Wave', text: 'Paie en quelques secondes avec Wave.' },
             { icon: RotateCcw, title: 'Retour 7 jours', text: 'Un souci de taille ? On échange.' },
           ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-3xl border border-border bg-card p-5 transition-transform duration-300 hover:-translate-y-1">
+            <div key={title} className="glass-card p-5">
               <Icon className="mb-3 h-7 w-7 text-red-600" />
               <h3 className="font-bold">{title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>

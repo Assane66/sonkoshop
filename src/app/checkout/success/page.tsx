@@ -145,25 +145,28 @@ function SuccessPageContent() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col justify-center items-center py-4">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="ml-2 text-xl mt-4 text-muted-foreground">Vérification du paiement en cours...</p>
+      <div className="page-immersive flex flex-col items-center justify-center py-4">
+        <Loader2 className="h-12 w-12 animate-spin text-red-600" />
+        <p className="ml-2 mt-4 text-xl font-semibold text-muted-foreground">Vérification du paiement en cours...</p>
       </div>
     );
   }
 
   if (verificationStatus === 'failed') {
     return (
-      <Card className="w-full max-w-lg text-center shadow-xl">
+      <Card className="glass-card w-full max-w-lg text-center">
         <CardHeader>
-          <div className="mx-auto bg-red-100 rounded-full p-3 w-fit mb-4">
-            <XCircle className="h-12 w-12 text-red-600" />
+          <div className="relative mx-auto mb-4 w-fit">
+            <span aria-hidden className="absolute inset-0 rounded-full bg-red-500/25 blur-xl" />
+            <span className="relative flex rounded-full bg-red-100 p-4 ring-8 ring-red-500/10">
+              <XCircle className="h-12 w-12 text-red-600" />
+            </span>
           </div>
-          <CardTitle className="text-2xl font-bold text-destructive">Échec de la Transaction</CardTitle>
+          <CardTitle className="text-2xl font-black tracking-tight text-red-600">Échec de la Transaction</CardTitle>
           <CardDescription>{errorMessage || "Une erreur est survenue."}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild className="h-11 rounded-full bg-red-600 px-8 font-bold text-white hover:bg-red-500">
             <Link href="/cart">Retour au panier</Link>
           </Button>
         </CardContent>
@@ -173,13 +176,13 @@ function SuccessPageContent() {
 
   if (!order) {
     return (
-      <Card className="w-full max-w-lg text-center shadow-xl">
+      <Card className="glass-card w-full max-w-lg text-center">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-destructive">Commande non trouvée</CardTitle>
+          <CardTitle className="text-2xl font-black tracking-tight text-red-600">Commande non trouvée</CardTitle>
           <CardDescription>Aucun détail de commande n'a été trouvé. Cela peut se produire si vous accédez directement à cette page ou après un long moment. Veuillez vérifier votre historique de commandes ou nous contacter.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild className="h-11 rounded-full bg-red-600 px-8 font-bold text-white hover:bg-red-500">
             <Link href="/">Retour à l'accueil</Link>
           </Button>
         </CardContent>
@@ -191,7 +194,7 @@ function SuccessPageContent() {
   let title = "Merci pour votre commande!";
   let description = "Votre commande a été enregistrée avec succès. Nous préparons votre colis.";
   let icon = <CheckCircle className="h-12 w-12 text-green-600" />;
-  let iconBg = "bg-green-100";
+  let iconBg = "bg-green-100 ring-8 ring-green-500/10";
 
   if (verificationStatus === 'success' && order.paymentMethod === 'wave') {
     title = "Paiement confirmé !";
@@ -207,19 +210,22 @@ function SuccessPageContent() {
 
   return (
     <>
-      <Card className="w-full max-w-lg text-center shadow-xl mb-8">
+      <Card className="glass-card mb-8 w-full max-w-lg text-center">
         <CardHeader>
-          <div className={`mx-auto ${iconBg} rounded-full p-3 w-fit mb-4`}>
-            {icon}
+          <div className="relative mx-auto mb-4 w-fit">
+            <span aria-hidden className="absolute inset-0 rounded-full bg-green-500/25 blur-xl" />
+            <span className={`relative flex rounded-full p-4 ${iconBg}`}>
+              {icon}
+            </span>
           </div>
-          <CardTitle className="text-3xl font-bold text-primary">{title}</CardTitle>
+          <CardTitle className="text-3xl font-black tracking-tight">{title}</CardTitle>
           <CardDescription className="text-muted-foreground text-base pt-2">
             {description}
             {order.id && <p className="mt-2">Votre numéro de commande est : <strong>{order.id.substring(0, 8)}...</strong></p>}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf || !invoiceRef.current} className="w-full bg-primary hover:bg-primary/90">
+          <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf || !invoiceRef.current} className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500">
             {isGeneratingPdf ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
             {isGeneratingPdf ? 'Génération...' : 'Télécharger la Facture (PDF)'}
           </Button>
@@ -227,10 +233,10 @@ function SuccessPageContent() {
             <Package className="h-5 w-5 mr-2" />
             <span>Vous pouvez suivre le statut de votre commande dans votre compte.</span>
           </div>
-          <Button asChild size="lg" className="w-full">
+          <Button asChild size="lg" className="h-12 w-full rounded-full bg-neutral-950 text-base font-bold text-white hover:bg-neutral-800">
             <Link href="/products">Continuer les achats</Link>
           </Button>
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="outline" className="h-11 w-full rounded-full font-semibold">
             <Link href="/">Retour à l'accueil</Link>
           </Button>
         </CardContent>
@@ -323,11 +329,13 @@ function SuccessPageContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <div className="container mx-auto px-4 py-12 flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
+    <div className="page-immersive relative container mx-auto flex min-h-[calc(100vh-200px)] flex-col items-center justify-center px-4 py-12">
+      <span aria-hidden className="pointer-events-none absolute left-[8%] top-8 h-44 w-44 rounded-full bg-green-500/20 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute bottom-8 right-[8%] h-44 w-44 rounded-full bg-red-500/20 blur-3xl" />
       <Suspense fallback={
-        <div className="flex flex-col justify-center items-center py-4">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <p className="ml-2 text-xl mt-4 text-muted-foreground">Chargement...</p>
+        <div className="relative flex flex-col items-center justify-center py-4">
+          <Loader2 className="h-12 w-12 animate-spin text-red-600" />
+          <p className="ml-2 mt-4 text-xl font-semibold text-muted-foreground">Chargement...</p>
         </div>
       }>
         <SuccessPageContent />

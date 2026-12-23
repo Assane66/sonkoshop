@@ -81,10 +81,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">Créer un compte</CardTitle>
+    <div className="page-immersive flex min-h-screen items-center justify-center bg-neutral-950 bg-[radial-gradient(55%_45%_at_85%_8%,rgba(220,38,38,0.38),transparent_65%),radial-gradient(55%_45%_at_8%_95%,rgba(22,163,74,0.30),transparent_65%)] p-4 py-10">
+      <Card className="glass-card w-full max-w-md">
+        <CardHeader className="space-y-2 text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-red-600">Sonko Shop</p>
+          <CardTitle className="text-3xl font-black tracking-tight">Créer un compte</CardTitle>
           <CardDescription>Rejoignez Sonko Shop pour une meilleure expérience.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -99,6 +100,7 @@ export default function RegisterPage() {
                 onChange={(e) => setFullName(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -111,6 +113,7 @@ export default function RegisterPage() {
                 onChange={(e) => setPhone(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -123,6 +126,7 @@ export default function RegisterPage() {
                 onChange={(e) => setAddress(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -135,6 +139,7 @@ export default function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -147,6 +152,7 @@ export default function RegisterPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -159,16 +165,17 @@ export default function RegisterPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 disabled={isLoading}
+                className="h-11 rounded-xl"
               />
             </div>
-            {error && <p className="text-sm text-destructive text-center">{error}</p>}
+            {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-sm font-medium text-red-700">{error}</p>}
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={isLoading}>
+            <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "S'inscrire"}
             </Button>
             <div className="text-sm text-center text-muted-foreground">
-              Déjà un compte ? <Link href="/login" className="text-primary hover:underline">Connectez-vous</Link>
+              Déjà un compte ? <Link href="/login" className="font-bold text-red-600 hover:underline">Connectez-vous</Link>
             </div>
           </CardFooter>
         </form>

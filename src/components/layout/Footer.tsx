@@ -1,6 +1,4 @@
-
-import { Button } from "@/components/ui/button";
-import { Facebook, Instagram, Truck, CreditCard, ShieldCheck, Mail } from "lucide-react";
+import { Facebook, Instagram, Truck, CreditCard, ShieldCheck, BadgeCheck } from "lucide-react";
 import Link from 'next/link';
 
 const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -18,81 +16,106 @@ const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+const reassurances = [
+  {
+    icon: Truck,
+    title: 'Livraison Rapide',
+    text: 'Livraison partout au Sénégal en 24h',
+    tint: 'bg-red-600/15 text-red-400',
+  },
+  {
+    icon: CreditCard,
+    title: 'Paiement Sécurisé',
+    text: 'À la livraison ou via Wave',
+    tint: 'bg-green-600/15 text-green-400',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Satisfaction Garantie',
+    text: 'Retour facile sous 7 jours',
+    tint: 'bg-red-600/15 text-red-400',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Service Client',
+    text: 'Support disponible 24/7',
+    tint: 'bg-green-600/15 text-green-400',
+  },
+];
+
+const linkClass =
+  'inline-block text-sm text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-red-400';
+
+const headingClass =
+  'mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.25em] text-white';
+
 export default function Footer() {
   return (
-    <footer className="bg-background border-t border-border">
-      <div className="container mx-auto px-4 py-12 md:py-16">
-        
-        {/* Features Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12 pb-12 border-b border-border">
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <Truck className="h-6 w-6 text-primary" />
-            </div>
-            <h4 className="font-semibold text-foreground mb-1">Livraison Rapide</h4>
-            <p className="text-sm text-muted-foreground">Livraison partout au Sénégal en 24h</p>
-          </div>
+    <footer className="relative overflow-hidden bg-neutral-950 text-white">
+      {/* Halos discrets, même scène que le hero d'accueil */}
+      <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-red-600/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-green-600/15 blur-3xl" />
+      {/* Signature géante en fond */}
+      <div
+        aria-hidden
+        className="text-outline pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 select-none whitespace-nowrap text-[19vw] font-black leading-none tracking-tight opacity-50 md:-bottom-10"
+      >
+        SONKO
+      </div>
 
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <CreditCard className="h-6 w-6 text-primary" />
+      <div className="container relative mx-auto px-4 pb-28 pt-14 md:pb-36 md:pt-20">
+        {/* Réassurances */}
+        <div className="mb-14 grid grid-cols-1 gap-4 border-b border-white/10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
+          {reassurances.map(({ icon: Icon, title, text, tint }) => (
+            <div
+              key={title}
+              className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-white/25 hover:bg-white/10"
+            >
+              <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-full ${tint}`}>
+                <Icon className="h-6 w-6" />
+              </div>
+              <h4 className="mb-1 font-black tracking-tight text-white">{title}</h4>
+              <p className="text-sm text-white/60">{text}</p>
             </div>
-            <h4 className="font-semibold text-foreground mb-1">Paiement Sécurisé</h4>
-            <p className="text-sm text-muted-foreground">À la livraison ou via Wave</p>
-          </div>
-
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <ShieldCheck className="h-6 w-6 text-primary" />
-            </div>
-            <h4 className="font-semibold text-foreground mb-1">Satisfaction Garantie</h4>
-            <p className="text-sm text-muted-foreground">Retour facile sous 7 jours</p>
-          </div>
-
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <span className="text-lg font-bold text-primary">✓</span>
-            </div>
-            <h4 className="font-semibold text-foreground mb-1">Service Client</h4>
-            <p className="text-sm text-muted-foreground">Support disponible 24/7</p>
-          </div>
+          ))}
         </div>
 
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          {/* Brand */}
+        {/* Contenu principal */}
+        <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-4">
+          {/* Marque */}
           <div className="md:col-span-1">
-            <Link href="/" className="flex items-center gap-1 mb-6">
-              <span className="text-xl font-bold text-foreground">SONKO</span>
-              <span className="text-xl font-bold text-primary">SHOP</span>
+            <Link href="/" className="group mb-6 flex items-baseline gap-1" aria-label="Sonko Shop — accueil">
+              <span className="text-2xl font-black leading-none tracking-tight text-white">SONKO</span>
+              <span className="text-2xl font-black leading-none tracking-tight text-red-500">SHOP</span>
+              <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-red-500 transition-transform duration-300 group-hover:scale-150" />
             </Link>
-            <p className="text-sm text-muted-foreground mb-6">
+            <p className="mb-6 max-w-xs text-sm leading-relaxed text-white/60">
               Votre destination pour les vêtements et équipements sportifs de qualité premium.
             </p>
             <div className="flex gap-3">
-              <Link 
-                href="https://www.facebook.com/profile.php?id=61556322727649" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+              <Link
+                href="https://www.facebook.com/profile.php?id=61556322727649"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
               </Link>
-              <Link 
-                href="https://www.tiktok.com/@sonkoshop24" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+              <Link
+                href="https://www.tiktok.com/@sonkoshop24"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="TikTok"
               >
                 <TikTokIcon className="h-5 w-5" />
               </Link>
-              <Link 
-                href="https://www.instagram.com/sonko24shop/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+              <Link
+                href="https://www.instagram.com/sonko24shop/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
                 aria-label="Instagram"
               >
                 <Instagram className="h-5 w-5" />
@@ -100,71 +123,80 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Help */}
+          {/* Aide */}
           <div>
-            <h3 className="font-semibold text-foreground mb-4">Aide</h3>
+            <h3 className={headingClass}>
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              Aide
+            </h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/contact" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/contact" className={linkClass}>
                   Contactez-nous
                 </Link>
               </li>
               <li>
-                <Link href="/politique-de-retour" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/politique-de-retour" className={linkClass}>
                   Retours et échanges
                 </Link>
               </li>
               <li>
-                <Link href="/termes-et-conditions" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/termes-et-conditions" className={linkClass}>
                   Modes de paiement
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/faq" className={linkClass}>
                   FAQ
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Stores */}
+          {/* Boutiques */}
           <div>
-            <h3 className="font-semibold text-foreground mb-4">Nos Boutiques</h3>
+            <h3 className={headingClass}>
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              Nos Boutiques
+            </h3>
             <ul className="space-y-3">
               <li>
-                <Link 
-                  href="https://maps.app.goo.gl/vb67yYM6BqKWq6jh7" 
-                  target="_blank" 
+                <Link
+                  href="https://maps.app.goo.gl/vb67yYM6BqKWq6jh7"
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  className={linkClass}
                 >
                   Tivaouane Peulh
                 </Link>
               </li>
               <li>
-                <Link href="/stores" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/stores" className={linkClass}>
                   Toutes les boutiques
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Legal */}
+          {/* Légal */}
           <div>
-            <h3 className="font-semibold text-foreground mb-4">Légal</h3>
+            <h3 className={headingClass}>
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              Légal
+            </h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/termes-et-conditions" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/termes-et-conditions" className={linkClass}>
                   Conditions de vente
                 </Link>
               </li>
               <li>
-                <Link href="/politique-de-retour" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/politique-de-retour" className={linkClass}>
                   Mentions légales
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/privacy" className={linkClass}>
                   Politique de confidentialité
                 </Link>
               </li>
@@ -172,8 +204,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
+        {/* Barre du bas */}
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 md:flex-row">
           <p>© {new Date().getFullYear()} Sonko Shop. Tous droits réservés.</p>
           <div className="flex gap-6">
             <span>Fait avec ❤️ pour vous</span>
