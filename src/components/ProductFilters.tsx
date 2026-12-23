@@ -18,12 +18,18 @@ interface ProductFiltersProps {
   onFilterChange: (filters: any) => void;
   initialCategory?: string | null;
   initialCategories: SiteCategory[];
+  /** Catégories présentes dans les produits, utilisées si la collection
+   *  "categories" est vide (repli pour ne jamais afficher un filtre vide). */
+  fallbackCategories?: string[];
 }
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL', '38', '39', '40', '41', '42', '43', '44', '45'];
 const MAX_PRICE = 100000; 
 
-export default function ProductFilters({ onFilterChange, initialCategory, initialCategories = [] }: ProductFiltersProps) {
+export default function ProductFilters({ onFilterChange, initialCategory, initialCategories = [], fallbackCategories = [] }: ProductFiltersProps) {
+  const displayedCategories: SiteCategory[] = initialCategories.length > 0
+    ? initialCategories
+    : fallbackCategories.map((name) => ({ id: `fallback-${name}`, name }));
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
@@ -100,8 +106,8 @@ export default function ProductFilters({ onFilterChange, initialCategory, initia
               Catégories
             </AccordionTrigger>
             <AccordionContent className="space-y-3 pt-2 pb-4 px-0">
-              {initialCategories.length > 0 ? (
-                initialCategories.map(category => {
+              {displayedCategories.length > 0 ? (
+                displayedCategories.map(category => {
                   const IconComponent = category.iconName ? categoryIcons[category.iconName] : categoryIcons["Default"];
                   return (
                     <div key={category.id} className="flex items-center space-x-3 group">

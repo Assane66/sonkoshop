@@ -1,229 +1,442 @@
-
 'use client';
 
-import { useState, useEffect } from 'react';
-import ProductCard from '@/components/ProductCard';
-import type { Banner, Product } from '@/types';
-import { useToast } from '@/hooks/use-toast';
-import { PackageOpen, ArrowRight } from 'lucide-react';
-import { db } from '@/lib/firebase';
-import { collection, query, where, limit, onSnapshot, orderBy } from 'firebase/firestore';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import {
+  ArrowRight, BadgeCheck, Banknote, ChevronLeft, ChevronRight,
+  PackageOpen, RotateCcw, Smartphone, Truck,
+} from 'lucide-react';
+import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
-import BannerCarousel from '@/components/BannerCarousel';
+import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
+import { formatFCFA, getProductPricing, isProductActive, productHref } from '@/lib/product-utils';
+import type { Banner, Product } from '@/types';
 
-const ProductCarousel = ({ products }: { products: Product[] }) => {
-  if (!products || products.length === 0) return null;
+const CATEGORIES = ['Maillots', 'Équipements', 'Ballons', 'Chaussures', 'Survêtements', 'Shorts'];
 
+function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }): Product[] {
+  return snapshot.docs
+    .map((docSnap) => {
+      const data = docSnap.data();
+      const imageUrls = Array.isArray(data.imageUrls) && data.imageUrls.length > 0
+        ? (data.imageUrls as string[])
+        : typeof data.imageUrl === 'string' ? [data.imageUrl] : [];
+      return { id: docSnap.id, ...data, imageUrls } as Product;
+    })
+    .filter(isProductActive);
+}
+
+function SectionTitle({ kicker, title, text, href, linkLabel }: {
+  kicker: string; title: string; text: string; href?: string; linkLabel?: string;
+}) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {products.map((product, idx) => (
-        <div key={product.id} className="animate-fade-in" style={{ animationDelay: `${idx * 50}ms` }}>
-          <ProductCard product={product} />
-        </div>
-      ))}
+    <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-red-600">{kicker}</p>
+        <h2 className="text-4xl font-black tracking-tight md:text-5xl">{title}</h2>
+        <p className="mt-2 max-w-xl text-muted-foreground">{text}</p>
+      </div>
+      {href && linkLabel && (
+        <Link href={href} className="inline-flex items-center gap-2 font-semibold text-primary transition-all hover:gap-3">
+          {linkLabel} <ArrowRight className="h-5 w-5" />
+        </Link>
+      )}
     </div>
   );
-};
+}
+
+function ProductRail({ products }: { products: Product[] }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const scrollBy = (direction: number) => {
+    railRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' });
+  };
+  return (
+    <div className="relative">
+      <div
+        ref={railRef}
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:gap-6 md:px-0"
+      >
+        {products.map((product) => (
+          <div key={product.id} className="w-[72vw] max-w-[300px] shrink-0 snap-start sm:w-[300px]">
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 hidden justify-end gap-2 md:flex">
+        <Button variant="outline" size="icon" className="rounded-full" onClick={() => scrollBy(-1)} aria-label="Produits précédents">
+          <ChevronLeft className="h-5 w-5" />
+        </Button>
+        <Button variant="outline" size="icon" className="rounded-full" onClick={() => scrollBy(1)} aria-label="Produits suivants">
+          <ChevronRight className="h-5 w-5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
-  const [topCarouselBanners, setTopCarouselBanners] = useState<Banner[]>([]);
-  const [categoryPromoBanners, setCategoryPromoBanners] = useState<Banner[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [bonsPlansProducts, setBonsPlansProducts] = useState<Product[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [featured, setFeatured] = useState<Product[]>([]);
+  const [bonsPlans, setBonsPlans] = useState<Product[]>([]);
+  const [catalogue, setCatalogue] = useState<Product[]>([]);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
-    setIsLoading(true);
+    const productsRef = collection(db, 'products');
+    const unsubscribes = [
+      onSnapshot(query(collection(db, 'banners'), orderBy('title', 'asc')), (snap) => {
+        setBanners(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Banner)));
+      }, (error) => console.error('Error fetching banners:', error)),
+      onSnapshot(query(productsRef, where('featured', '==', true), limit(12)), (snap) => {
+        setFeatured(toProducts(snap));
+        setIsLoading(false);
+      }, (error) => { console.error('Error fetching featured:', error); setIsLoading(false); }),
+      onSnapshot(query(productsRef, where('isBonPlan', '==', true), limit(12)), (snap) => {
+        setBonsPlans(toProducts(snap));
+      }, (error) => console.error('Error fetching bons plans:', error)),
+      onSnapshot(query(productsRef, orderBy('name', 'asc'), limit(100)), (snap) => {
+        setCatalogue(toProducts(snap));
+      }, (error) => console.error('Error fetching catalogue:', error)),
+    ];
+    const timer = setTimeout(() => setIsLoading(false), 2500);
+    return () => { unsubscribes.forEach((u) => u()); clearTimeout(timer); };
+  }, []);
 
-    // Fetch Banners
-    const bannersCollection = collection(db, 'banners');
-    const bannersQuery = query(bannersCollection, orderBy('title', 'asc'));
-    const unsubBanners = onSnapshot(bannersQuery, (snapshot) => {
-      const fetchedBanners: Banner[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Banner));
-      setTopCarouselBanners(fetchedBanners.filter(b => b.placement === 'top_carousel'));
-      setCategoryPromoBanners(fetchedBanners.filter(b => b.placement === 'category_promo'));
-    }, (error) => {
-      console.error("Error fetching banners:", error);
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de charger les bannières." });
-    });
+  const heroProducts = useMemo(() => {
+    const pool = featured.length > 0 ? featured : catalogue;
+    return pool.filter((p) => p.imageUrls?.[0] && p.stock > 0).slice(0, 5);
+  }, [featured, catalogue]);
 
-    // Fetch Products
-    const productsCollection = collection(db, 'products');
-    const featuredQuery = query(productsCollection, where('featured', '==', true), limit(8));
-    const bonsPlansQuery = query(productsCollection, where('isBonPlan', '==', true), limit(8));
+  const heroProduct = heroProducts[heroIndex % Math.max(heroProducts.length, 1)];
 
-    const unsubFeatured = onSnapshot(featuredQuery, (snapshot) => {
-      const fetchedProducts: Product[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
-      setFeaturedProducts(fetchedProducts);
-    }, (error) => {
-      console.error("Error fetching featured products:", error);
-      toast({ variant: "destructive", title: "Erreur", description: `Impossible de charger les produits en vedette.` });
-    });
+  const nextHero = useCallback((direction: number) => {
+    setHeroIndex((i) => (i + direction + heroProducts.length) % Math.max(heroProducts.length, 1));
+  }, [heroProducts.length]);
 
-    const unsubBonsPlans = onSnapshot(bonsPlansQuery, (snapshot) => {
-      const fetchedProducts: Product[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
-      setBonsPlansProducts(fetchedProducts);
-    }, (error) => {
-      console.error("Error fetching bons plans products:", error);
-      toast({ variant: "destructive", title: "Erreur", description: `Impossible de charger les bons plans.` });
-    });
+  useEffect(() => {
+    if (heroPaused || heroProducts.length < 2) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => nextHero(1), 5000);
+    return () => clearInterval(id);
+  }, [heroPaused, heroProducts.length, nextHero]);
 
-    const timer = setTimeout(() => setIsLoading(false), 1200);
-
-    return () => {
-      unsubBanners();
-      unsubFeatured();
-      unsubBonsPlans();
-      clearTimeout(timer);
-    };
-  }, [toast]);
+  const shoes = useMemo(
+    () => catalogue.filter((p) => /chaussure|crampon|basket/i.test(`${p.category} ${p.name}`)).slice(0, 10),
+    [catalogue],
+  );
+  const railProducts = useMemo(
+    () => (catalogue.length > 0 ? catalogue : featured).slice(0, 12),
+    [catalogue, featured],
+  );
+  const fitCenter = heroProducts[0] || featured[0] || catalogue[0];
+  const fitAround = useMemo(
+    () => catalogue.filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0]).slice(0, 4),
+    [catalogue, fitCenter],
+  );
+  const heroBanner = banners.find((b) => b.placement === 'top_carousel');
+  const categoryBanners = banners.filter((b) => b.placement === 'category_promo').slice(0, 2);
+  const heroPricing = heroProduct ? getProductPricing(heroProduct) : null;
 
   return (
     <div className="bg-background text-foreground">
-      <main className="container mx-auto px-4 py-8 md:py-12">
+      <section
+        className="scene-3d relative overflow-hidden bg-neutral-950 text-white"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onTouchStart={() => setHeroPaused(true)}
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_35%,rgba(220,38,38,0.35),transparent_65%),radial-gradient(50%_40%_at_15%_85%,rgba(22,163,74,0.28),transparent_65%)]" />
+        <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap text-[22vw] font-black leading-none tracking-tighter md:text-[13rem]">
+          SONKO
+        </p>
 
-        {/* Hero Banner */}
-        <section className="mb-16 md:mb-20 animate-fade-in">
-          {isLoading ? (
-            <div className="w-full h-80 md:h-96 lg:h-[500px] bg-secondary animate-pulse rounded-3xl" />
-          ) : topCarouselBanners.length > 0 ? (
-            <div className="rounded-3xl overflow-hidden">
-              <BannerCarousel banners={topCarouselBanners} priority={true} />
-            </div>
-          ) : null}
-        </section>
+        <div className="container relative mx-auto grid min-h-[92svh] items-center gap-10 px-4 pb-16 pt-28 md:grid-cols-2 md:pt-20">
+          <div className="order-2 md:order-1">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em]">
+              <BadgeCheck className="h-4 w-4 text-green-400" /> Livraison 24h au Sénégal
+            </p>
+            <h1 className="text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+              Try the<br />Look<span className="text-red-500">.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-lg text-white/75">
+              Maillots, crampons et équipements sportifs — choisis ton style,
+              paie à la livraison ou via Wave, on te livre en 24h.
+            </p>
 
-        {/* Featured Products Section */}
-        <section className="mb-16 md:mb-20">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-3 tracking-tight">
-                Nos Meilleures Ventes
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Découvrez les produits les plus populaires de notre collection
-              </p>
+            {heroProduct && heroPricing && (
+              <div key={heroProduct.id} className="animate-fade-in mt-8">
+                <p className="text-sm uppercase tracking-widest text-white/60">{heroProduct.category}</p>
+                <p className="mt-1 text-2xl font-bold">{heroProduct.name?.trim()}</p>
+                <p className="mt-2 flex items-baseline gap-3">
+                  <span className="text-3xl font-black">{formatFCFA(heroPricing.displayPrice)}</span>
+                  {heroPricing.isPromo && (
+                    <>
+                      <span className="text-white/50 line-through">{formatFCFA(heroPricing.originalPrice!)}</span>
+                      <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold">-{heroPricing.discountPercent}%</span>
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              {heroProduct && (
+                <Button asChild size="lg" className="rounded-full bg-red-600 font-bold text-white hover:bg-red-500">
+                  <Link href={productHref(heroProduct)}>Je veux ce look <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                </Button>
+              )}
+              <Button asChild size="lg" variant="outline" className="rounded-full border-white/40 bg-transparent font-bold text-white hover:bg-white hover:text-black">
+                <Link href="/products">Voir toute la boutique</Link>
+              </Button>
             </div>
-            <Link 
-              href="/products" 
-              className="inline-flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all duration-300"
-            >
-              Voir tous les produits
-              <ArrowRight className="h-5 w-5" />
-            </Link>
+
+            {heroProducts.length > 1 && (
+              <div className="mt-10 flex items-center gap-3">
+                <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(-1)} aria-label="Look précédent">
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <div className="flex gap-2">
+                  {heroProducts.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setHeroIndex(i)}
+                      aria-label={`Voir ${p.name?.trim()}`}
+                      className={`relative h-14 w-14 overflow-hidden rounded-2xl border-2 transition-all ${i === heroIndex % heroProducts.length ? 'border-red-500 scale-105' : 'border-white/20 opacity-70 hover:opacity-100'}`}
+                    >
+                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 160)} alt="" fill sizes="56px" className="object-cover" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+                <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(1)} aria-label="Look suivant">
+                  <ChevronRight className="h-5 w-5" />
+                </Button>
+              </div>
+            )}
           </div>
 
-          {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-96 bg-secondary rounded-2xl animate-pulse" />
-              ))}
+          <div className="relative order-1 flex items-center justify-center md:order-2">
+            <div className="absolute h-[70%] w-[70%] rounded-full bg-white/10 blur-3xl" aria-hidden />
+            {isLoading && !heroProduct ? (
+              <div className="aspect-square w-full max-w-[520px] animate-pulse rounded-[2.5rem] bg-white/10" />
+            ) : heroProduct ? (
+              <Link key={heroProduct.id} href={productHref(heroProduct)} className="hero-product-3d relative block aspect-square w-full max-w-[560px]">
+                <Image
+                  src={optimizeCloudinaryUrl(heroProduct.imageUrls[0], 1000)}
+                  alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 92vw, 560px"
+                  className="rounded-[2.5rem] object-contain drop-shadow-[0_45px_45px_rgba(0,0,0,0.55)]"
+                />
+              </Link>
+            ) : heroBanner ? (
+              <div className="relative aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-[2.5rem]">
+                <Image src={optimizeCloudinaryUrl(heroBanner.imageUrl, 1000)} alt={heroBanner.title} fill priority sizes="(max-width: 768px) 92vw, 560px" className="object-cover" />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="container mx-auto px-4 pt-10">
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0">
+          {CATEGORIES.map((category) => (
+            <Link
+              key={category}
+              href={`/products?category=${encodeURIComponent(category)}`}
+              className="shrink-0 rounded-full border border-border bg-card px-5 py-2.5 font-semibold transition-all hover:-translate-y-0.5 hover:border-red-500 hover:text-red-600"
+            >
+              {category}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <main className="container mx-auto px-4">
+        {railProducts.length > 0 && (
+          <section className="py-14 md:py-20">
+            <SectionTitle
+              kicker="Le rail Sonko"
+              title="Fais défiler ton style"
+              text="Glisse de gauche à droite, comme dans une vraie boutique. Touche un produit pour le voir en grand."
+              href="/products"
+              linkLabel="Voir tous les produits"
+            />
+            <ProductRail products={railProducts} />
+          </section>
+        )}
+
+        {fitCenter && fitAround.length >= 2 && (
+          <section className="scene-3d relative overflow-hidden rounded-[2.5rem] bg-neutral-950 px-4 py-16 text-white md:px-10 md:py-20">
+            <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap text-[26vw] font-black leading-none md:text-[11rem]">
+              FIT
+            </p>
+            <div className="relative text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-red-500">Le look du moment</p>
+              <h2 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">Compose ton fit</h2>
+              <p className="mx-auto mt-3 max-w-md text-white/70">
+                Un produit vedette au centre, les pièces qui vont avec autour. Tout est en stock, livraison 24h.
+              </p>
             </div>
-          ) : featuredProducts.length > 0 ? (
-            <ProductCarousel products={featuredProducts.slice(0, 4)} />
+
+            <div className="relative mx-auto mt-12 grid max-w-5xl grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.4fr_1fr]">
+              <div className="order-2 flex flex-col gap-4 md:order-1">
+                {fitAround.slice(0, 2).map((p) => (
+                  <Link key={p.id} href={productHref(p)} className="orbit-card group rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
+                    <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
+                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
+                    </span>
+                    <span className="mt-2 block truncate text-sm font-semibold">{p.name?.trim()}</span>
+                    <span className="text-sm text-white/60">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                  </Link>
+                ))}
+              </div>
+
+              <Link href={productHref(fitCenter)} className="order-1 col-span-2 mx-auto block w-full max-w-[420px] md:order-2 md:col-span-1">
+                <span className="hero-product-3d relative block aspect-square">
+                  <Image
+                    src={optimizeCloudinaryUrl(fitCenter.imageUrls[0], 800)}
+                    alt={fitCenter.name?.trim() || 'Produit vedette'}
+                    fill
+                    sizes="(max-width: 768px) 80vw, 420px"
+                    className="object-contain drop-shadow-[0_40px_40px_rgba(0,0,0,0.6)]"
+                    loading="lazy"
+                  />
+                </span>
+                <span className="mt-2 block text-center text-xl font-bold">{fitCenter.name?.trim()}</span>
+                <span className="block text-center text-lg font-black text-red-500">
+                  {formatFCFA(getProductPricing(fitCenter).displayPrice)}
+                </span>
+              </Link>
+
+              <div className="order-3 flex flex-col gap-4">
+                {fitAround.slice(2, 4).map((p) => (
+                  <Link key={p.id} href={productHref(p)} className="orbit-card group rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
+                    <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
+                      <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
+                    </span>
+                    <span className="mt-2 block truncate text-sm font-semibold">{p.name?.trim()}</span>
+                    <span className="text-sm text-white/60">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {shoes.length > 0 && (
+          <section className="py-14 md:py-20">
+            <SectionTitle
+              kicker="Aux pieds"
+              title="Chaussures & crampons"
+              text="Prêt pour le terrain : crampons et baskets des grandes marques, aux meilleurs prix."
+              href={`/products?category=${encodeURIComponent('Chaussures')}`}
+              linkLabel="Toutes les chaussures"
+            />
+            <ProductRail products={shoes} />
+          </section>
+        )}
+
+        <section className="py-6 md:py-10">
+          <SectionTitle
+            kicker="Top produits"
+            title="Nos Meilleures Ventes"
+            text="Les produits que les clients commandent le plus en ce moment."
+            href="/products"
+            linkLabel="Voir tous les produits"
+          />
+          {isLoading && featured.length === 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[...Array(4)].map((_, i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-secondary" />)}
+            </div>
+          ) : featured.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+            </div>
           ) : (
-            <div className="text-center py-16">
-              <PackageOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4 opacity-50" />
-              <p className="text-muted-foreground text-lg">Aucun produit en vedette pour le moment.</p>
+            <div className="py-16 text-center">
+              <PackageOpen className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-50" />
+              <p className="text-lg text-muted-foreground">Aucun produit en vedette pour le moment.</p>
             </div>
           )}
         </section>
 
-        {/* Category Promotions */}
-        <section className="mb-16 md:mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-3 tracking-tight">
-              Explorez nos Catégories
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              Parcourez nos collections spécialisées
-            </p>
-          </div>
-
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[...Array(2)].map((_, i) => (
-                <div key={i} className="h-80 bg-secondary rounded-3xl animate-pulse" />
-              ))}
-            </div>
-          ) : categoryPromoBanners.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {categoryPromoBanners.slice(0, 2).map(banner => (
-                <Link 
-                  key={banner.id} 
-                  href={banner.link} 
-                  className="group relative h-80 md:h-96 rounded-3xl overflow-hidden"
-                >
-                  <Image 
-                    src={optimizeCloudinaryUrl(banner.imageUrl)} 
-                    alt={banner.title} 
-                    fill 
-                    sizes="(max-width: 768px) 100vw, 50vw" 
-                    className="object-cover transition-transform duration-500 group-hover:scale-105" 
-                    data-ai-hint={banner.imageAiHint || 'category promotion'} 
-                    loading="lazy" 
+        {categoryBanners.length > 0 && (
+          <section className="py-14 md:py-20">
+            <SectionTitle
+              kicker="Collections"
+              title="Explorez nos Catégories"
+              text="Parcourez nos collections spécialisées."
+            />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {categoryBanners.map((banner) => (
+                <Link key={banner.id} href={banner.link || '/products'} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
+                  <Image
+                    src={optimizeCloudinaryUrl(banner.imageUrl, 1000)}
+                    alt={banner.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent group-hover:from-black/50 transition-all duration-300" />
-                  <div className="absolute inset-0 flex items-end p-8 md:p-10">
-                    <div className="transform transition-transform duration-300 group-hover:translate-y-[-4px]">
-                      <h3 className="text-3xl md:text-4xl font-bold text-white mb-4 drop-shadow-lg">
-                        {banner.title}
-                      </h3>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 flex items-end p-8">
+                    <div>
+                      <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
                       {banner.subtitle && (
-                        <Button 
-                          className="bg-white text-foreground hover:bg-white/90 font-semibold rounded-full"
-                        >
+                        <span className="inline-flex rounded-full bg-white px-4 py-2 font-semibold text-black">
                           {banner.subtitle}
-                        </Button>
+                        </span>
                       )}
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
-          ) : null}
-        </section>
+          </section>
+        )}
 
-        {/* Special Offers Section */}
-        <section className="mb-16 md:mb-20">
-          <div className="bg-secondary rounded-3xl p-8 md:p-12 lg:p-16">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-              <div>
-                <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-3 tracking-tight">
-                  Bons Plans
-                </h2>
-                <p className="text-lg text-muted-foreground">
-                  Découvrez nos offres exclusives et réductions limitées
-                </p>
+        <section className="pb-14 md:pb-20">
+          <div className="rounded-[2.5rem] bg-secondary p-6 md:p-12">
+            <SectionTitle
+              kicker="Promotions"
+              title="Bons Plans"
+              text="Des offres exclusives et des réductions limitées, avant rupture de stock."
+              href="/products"
+              linkLabel="Voir tous les bons plans"
+            />
+            {bonsPlans.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {bonsPlans.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
-              <Link 
-                href="/products" 
-                className="inline-flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all duration-300"
-              >
-                Voir tous les bons plans
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </div>
-
-            {isLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-96 bg-muted rounded-2xl animate-pulse" />
-                ))}
-              </div>
-            ) : bonsPlansProducts.length > 0 ? (
-              <ProductCarousel products={bonsPlansProducts.slice(0, 4)} />
             ) : (
-              <div className="text-center py-16">
-                <PackageOpen className="mx-auto h-12 w-12 text-muted-foreground mb-4 opacity-50" />
-                <p className="text-muted-foreground text-lg">Aucun bon plan pour le moment.</p>
+              <div className="py-12 text-center">
+                <PackageOpen className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-50" />
+                <p className="text-lg text-muted-foreground">Aucun bon plan pour le moment.</p>
               </div>
             )}
           </div>
+        </section>
+
+        <section className="grid grid-cols-2 gap-4 pb-16 lg:grid-cols-4">
+          {[
+            { icon: Truck, title: 'Livraison 24h', text: 'Partout au Sénégal, rapide et suivie.' },
+            { icon: Banknote, title: 'Paiement à la livraison', text: 'Tu paies quand tu reçois ton produit.' },
+            { icon: Smartphone, title: 'Paiement Wave', text: 'Paie en quelques secondes avec Wave.' },
+            { icon: RotateCcw, title: 'Retour 7 jours', text: 'Un souci de taille ? On échange.' },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-3xl border border-border bg-card p-5 transition-transform duration-300 hover:-translate-y-1">
+              <Icon className="mb-3 h-7 w-7 text-red-600" />
+              <h3 className="font-bold">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+            </div>
+          ))}
         </section>
       </main>
     </div>

@@ -1,7 +1,8 @@
 
 import React, { Suspense } from 'react';
 import type { Product, Review } from '@/types';
-import { collection, query, where, limit, getDocs, orderBy } from 'firebase/firestore';
+import { collection, query, where, limit, getDocs, doc, getDoc } from 'firebase/firestore';
+import { generateSlug, isProductActive, normalizeSlug } from '@/lib/product-utils';
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
 import { Metadata, ResolvingMetadata } from 'next';
@@ -20,22 +21,48 @@ type Props = {
   params: Promise<{ slug: string }>
 }
 
+function toProduct(id: string, data: Record<string, unknown>): Product {
+  let imageUrls: string[] = [];
+  if (Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
+    imageUrls = data.imageUrls as string[];
+  } else if (typeof data.imageUrl === 'string') {
+    imageUrls = [data.imageUrl];
+  }
+  return { id, ...data, imageUrls } as Product;
+}
+
 async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const productsRef = collection(db, "products");
-    const q = query(productsRef, where("slug", "==", slug), limit(1));
-    const querySnapshot = await getDocs(q);
+    const wanted = normalizeSlug(slug);
 
-    if (!querySnapshot.empty) {
-      const docSnap = querySnapshot.docs[0];
-      const data = docSnap.data();
-      let imageUrls: string[] = [];
-      if (data.imageUrls && Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-        imageUrls = data.imageUrls;
-      } else if (data.imageUrl && typeof data.imageUrl === 'string') {
-        imageUrls = [data.imageUrl];
+    // 1) Slug exact, puis slug normalisé, puis ancien slug avec tiret initial
+    //    (bug historique : un nom commençant par un espace donnait "-adidas-...").
+    const candidates = [...new Set([slug, wanted, `-${wanted}`].filter(Boolean))];
+    for (const candidate of candidates) {
+      const snapshot = await getDocs(query(productsRef, where("slug", "==", candidate), limit(1)));
+      if (!snapshot.empty) {
+        const product = toProduct(snapshot.docs[0].id, snapshot.docs[0].data());
+        return isProductActive(product) ? product : null;
       }
-      return { id: docSnap.id, ...data, imageUrls } as Product;
+    }
+
+    // 2) Repli : l'URL contient l'identifiant Firestore du produit.
+    const byId = await getDoc(doc(db, "products", slug));
+    if (byId.exists()) {
+      const product = toProduct(byId.id, byId.data());
+      return isProductActive(product) ? product : null;
+    }
+
+    // 3) Dernier repli : produit sans slug (ou slug incohérent) retrouvé
+    //    par le slug généré depuis son nom. Liste bornée, catalogue actuel ~82.
+    const all = await getDocs(query(productsRef, limit(300)));
+    for (const docSnap of all.docs) {
+      const product = toProduct(docSnap.id, docSnap.data());
+      if (!isProductActive(product)) continue;
+      if (normalizeSlug(product.slug || '') === wanted || generateSlug(product.name || '') === wanted) {
+        return product;
+      }
     }
     return null;
   } catch (error) {
@@ -51,21 +78,12 @@ async function getSuggestedProducts(product: Product | null): Promise<Product[]>
     const q = query(
       productsCollection,
       where('category', '==', product.category),
-      limit(5)
+      limit(12)
     );
     const snapshot = await getDocs(q);
     return snapshot.docs
-      .map(doc => {
-        const data = doc.data();
-        let imageUrls: string[] = [];
-        if (data.imageUrls && Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-          imageUrls = data.imageUrls;
-        } else if (data.imageUrl && typeof data.imageUrl === 'string') {
-          imageUrls = [data.imageUrl];
-        }
-        return { id: doc.id, ...data, imageUrls } as Product;
-      })
-      .filter(p => p.id !== product.id)
+      .map(docSnap => toProduct(docSnap.id, docSnap.data()))
+      .filter(p => p.id !== product.id && isProductActive(p))
       .slice(0, 4);
   } catch (error) {
     console.error("Error fetching suggestions:", error);
@@ -93,7 +111,7 @@ export async function generateMetadata(
 
   return {
     title: `${product.name} - Sonko Shop`,
-    description: product.description.substring(0, 155),
+    description: (product.description || '').substring(0, 155),
     openGraph: {
       title: `${product.name} | Sonko Shop`,
       description: product.description,
@@ -111,7 +129,7 @@ export default async function ProductDetailPage({ params }: Props) {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
         <Zap className="mx-auto h-24 w-24 text-destructive mb-4" />
-        <h1 className="text-2xl font-semibold text-destructive">Produit Non Trouvé</h1>
+        <h1 className="text-2xl font-semibold text-destructive">Produit non trouvé</h1>
         <p className="text-muted-foreground mt-2">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
         <Button asChild className="mt-6 bg-primary hover:bg-primary/90">
           <Link href="/products" className="flex items-center"><ArrowLeft className="mr-2 h-4 w-4" />Retour aux produits</Link>

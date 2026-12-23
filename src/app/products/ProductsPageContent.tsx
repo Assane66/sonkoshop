@@ -11,6 +11,7 @@ import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
+import { getProductPricing, isProductActive } from '@/lib/product-utils';
 
 export default function ProductsPageContent({ initialCategories }: { initialCategories: SiteCategory[] }) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -52,10 +53,12 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           featured: data.featured || false,
           imageAiHint: data.imageAiHint || '',
           promotionPrice: data.promotionPrice || null,
+          isActive: data.isActive,
+          isBonPlan: data.isBonPlan || false,
           slug: data.slug || '',
         } as Product;
       });
-      setAllProducts(fetchedProducts);
+      setAllProducts(fetchedProducts.filter(isProductActive));
       setIsLoading(false);
     }, (error) => {
       console.error("ProductsPage: Error fetching products:", error);
@@ -98,15 +101,15 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     // Price range filter
     if (activeFilters.priceRange) {
       productsToFilter = productsToFilter.filter(p => {
-        const currentPrice = (p.promotionPrice && p.promotionPrice > 0) ? p.promotionPrice : p.price;
+        const currentPrice = getProductPricing(p).displayPrice;
         return currentPrice >= activeFilters.priceRange[0] && currentPrice <= activeFilters.priceRange[1];
       });
     }
 
     // Apply sorting
     const sortedProducts = [...productsToFilter].sort((a, b) => {
-      const priceA = (a.promotionPrice && a.promotionPrice > 0) ? a.promotionPrice : a.price;
-      const priceB = (b.promotionPrice && b.promotionPrice > 0) ? b.promotionPrice : b.price;
+      const priceA = getProductPricing(a).displayPrice;
+      const priceB = getProductPricing(b).displayPrice;
 
       switch (sortBy) {
         case 'price-asc':
@@ -164,6 +167,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 onFilterChange={handleFilterChange}
                 initialCategory={searchParams.get('category')}
                 initialCategories={initialCategories}
+                fallbackCategories={[...new Set(allProducts.map((p) => p.category).filter(Boolean))].sort()}
               />
             </div>
           </aside>

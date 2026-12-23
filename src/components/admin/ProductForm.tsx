@@ -18,16 +18,9 @@ import { Loader2, X, Tag, Star } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 
-// Cloudinary configuration
-const CLOUDINARY_CLOUD_NAME = 'dm6yuokre';
-const CLOUDINARY_UPLOAD_PRESET = 'sonko_shop';
-
-const generateSlug = (name: string) => {
-  return name
-    .toLowerCase()
-    .replace(/ /g, '-')
-    .replace(/[^\w-]+/g, '');
-};
+import { generateSlug } from '@/lib/product-utils';
+import { uploadProductImages } from '@/lib/cloudinary';
+import { ASSISTANT_CATEGORIES } from '@/lib/product-assistant';
 
 const productFormSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères."),
@@ -42,6 +35,7 @@ const productFormSchema = z.object({
   sizes: z.array(z.string()).optional(),
   featured: z.boolean().optional(),
   isBonPlan: z.boolean().optional(),
+  isActive: z.boolean().optional(),
   originalPrice: z.coerce.number().optional().nullable(),
 }).refine(data => {
     if (data.promotionPrice && data.promotionPrice >= data.price) {
@@ -87,6 +81,7 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
       sizes: [],
       featured: false,
       isBonPlan: false,
+      isActive: true,
     },
   });
 
@@ -99,7 +94,11 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
         id: doc.id,
         ...doc.data()
       } as SiteCategory));
-      setCategories(fetchedCategories);
+      // Repli : si la collection "categories" est vide, proposer les
+      // catégories du menu pour ne jamais bloquer l'ajout de produit.
+      setCategories(fetchedCategories.length > 0
+        ? fetchedCategories
+        : ASSISTANT_CATEGORIES.map((name) => ({ id: `fallback-${name}`, name })));
       setIsLoadingCategories(false);
       if (!product && fetchedCategories.length > 0 && !watch('category')) {
         setValue('category', fetchedCategories[0].name);
@@ -122,6 +121,7 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
         sizes: product.sizes || [],
         featured: product.featured || false,
         isBonPlan: product.isBonPlan || false,
+        isActive: product.isActive !== false,
         category: product.category || (categories.length > 0 ? categories[0].name : ''),
         imageUrls: product.imageUrls || [],
         imageAiHint: product.imageAiHint || '',
@@ -133,7 +133,7 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
        const defaultValues = {
         name: '', description: '', price: 0, promotionPrice: null,
         category: categories.length > 0 ? categories[0].name : '',
-        stock: 0, imageUrls: [], imageAiHint: '', sizes: [], featured: false, isBonPlan: false,
+        stock: 0, imageUrls: [], imageAiHint: '', sizes: [], featured: false, isBonPlan: false, isActive: true,
       };
       reset(defaultValues);
       setImagePreviews([]);
@@ -184,31 +184,15 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
   const processSubmit: SubmitHandler<ProductFormValues> = async (data) => {
     setIsUploading(true);
     try {
-      const uploadPromises = imageFiles.map(file => {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-  
-        return fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-          method: 'POST',
-          body: formData,
-        }).then(response => response.json());
-      });
-
-      const uploadedImages = await Promise.all(uploadPromises);
-      const newImageUrls = uploadedImages.map(result => {
-        if (result.secure_url) {
-          return result.secure_url;
-        }
-        throw new Error(result.error?.message || 'Cloudinary upload failed');
-      });
+      const newImageUrls = await uploadProductImages(imageFiles);
 
       const existingUrls = imagePreviews.filter(url => !url.startsWith('blob:'));
       const finalImageUrls = [...existingUrls, ...newImageUrls];
       
       const finalProductData = {
         ...data,
-        slug: data.slug ? data.slug : generateSlug(data.name),
+        name: data.name.trim(),
+        slug: generateSlug(data.slug || data.name) || generateSlug(data.name),
         imageUrls: finalImageUrls,
       };
       
@@ -387,6 +371,23 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
                 />
                 <Label htmlFor="isBonPlan" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Afficher dans "BONS PLANS"
+                </Label>
+            </div>
+            <div className="flex items-center space-x-2">
+                <Controller
+                name="isActive"
+                control={control}
+                render={({ field }) => (
+                    <Checkbox
+                    id="isActive"
+                    checked={field.value !== false}
+                    onCheckedChange={field.onChange}
+                    disabled={isUploading || isLoadingCategories}
+                    />
+                )}
+                />
+                <Label htmlFor="isActive" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                Produit actif (visible sur le site)
                 </Label>
             </div>
        </div>

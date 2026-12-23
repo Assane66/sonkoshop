@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Archive, LayoutGrid, ImageIcon, ShoppingCart, Settings, LogOut, Megaphone, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Archive, LayoutGrid, ImageIcon, ShoppingCart, Settings, LogOut, Menu, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 const sidebarNavItems = [
   { href: '/admin', label: 'Tableau de bord', icon: LayoutDashboard },
   { href: '/admin/products', label: 'Produits', icon: Archive },
+  { href: '/admin/assistant', label: 'Assistant produits', icon: Sparkles },
   { href: '/admin/categories', label: 'Catégories', icon: LayoutGrid },
   { href: '/admin/banners', label: 'Bannières', icon: ImageIcon },
   { href: '/admin/orders', label: 'Commandes', icon: ShoppingCart },

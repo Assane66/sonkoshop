@@ -43,3 +43,12 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+# --- Secrets : ne jamais committer ---
+# Clés d'administration Firebase / comptes de service
+*firebase-adminsdk*.json
+*service-account*.json
+serviceAccountKey*.json
+# Variables d'environnement (garder seulement l'exemple sans secrets)
+.env
+.env.*
+!.env.example

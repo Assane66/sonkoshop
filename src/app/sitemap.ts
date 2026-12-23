@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
+import { generateSlug } from '@/lib/product-utils';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
@@ -48,9 +49,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     // Fetch all products
     const productsSnapshot = await getDocs(collection(db, 'products'));
-    const productPages: MetadataRoute.Sitemap = productsSnapshot.docs.map((doc) => {
+    const productPages: MetadataRoute.Sitemap = productsSnapshot.docs
+      .filter((doc) => doc.data().isActive !== false)
+      .map((doc) => {
       const data = doc.data();
-      const slug = data.slug || doc.id;
+      const slug = generateSlug(data.slug || data.name || '') || doc.id;
 
       // Boost priority for Senegal jerseys to help with Google sitelinks
       const isSenegalJersey = data.name?.toLowerCase().includes('sénégal') ||

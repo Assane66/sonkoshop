@@ -10,6 +10,7 @@ import { ShoppingCart, CheckCircle, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
+import { getProductPricing, productHref } from '@/lib/product-utils';
 
 interface ProductCardProps {
   product: Product;
@@ -19,10 +20,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
 
-  const isPromo = product.promotionPrice && product.promotionPrice > 0 && product.promotionPrice < product.price;
-  const displayPrice = isPromo ? product.promotionPrice! : product.price;
-  const originalPrice = isPromo ? product.price : null;
-  const discountPercent = isPromo ? Math.round(((originalPrice! - displayPrice) / originalPrice!) * 100) : 0;
+  const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -47,11 +45,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const displayImageUrl = product.imageUrls?.[0] ? optimizeCloudinaryUrl(product.imageUrls[0], 400) : 'https://placehold.co/600x400.png';
   const displayImageAiHint = product.imageAiHint || 'product image';
-  const productLink = `/products/${product.slug || product.id}`;
+  const productLink = productHref(product);
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="h-full flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
+      <div className="tilt-card h-full flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-xl">
         {/* Image Container */}
         <div className="relative w-full aspect-square bg-secondary overflow-hidden">
           <Image

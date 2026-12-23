@@ -26,12 +26,8 @@ import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from 'firebase/firestore';
 
-const generateSlug = (name: string) => {
-  return name
-    .toLowerCase()
-    .replace(/ /g, '-')
-    .replace(/[^\w-]+/g, '');
-};
+import { generateSlug, getProductPricing, isProductActive, productHref } from '@/lib/product-utils';
+import { Switch } from '@/components/ui/switch';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -87,15 +83,32 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleToggleActive = async (product: Product, nextActive: boolean) => {
+    // Retour visuel immédiat, annulé si l'écriture échoue.
+    setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: nextActive } : p));
+    try {
+      await updateDoc(doc(db, 'products', product.id), { isActive: nextActive });
+      toast({
+        title: nextActive ? 'Produit activé' : 'Produit désactivé',
+        description: nextActive
+          ? `"${product.name}" est visible sur le site.`
+          : `"${product.name}" est masqué du site (il reste dans l'admin).`,
+      });
+    } catch (error) {
+      console.error('Error toggling product:', error);
+      setProducts(prev => prev.map(p => p.id === product.id ? { ...p, isActive: product.isActive } : p));
+      toast({ variant: 'destructive', title: 'Erreur', description: "Impossible de changer la visibilité du produit." });
+    }
+  };
+
   const handleFormSubmit = async (productData: Omit<Product, 'id'> | Product) => {
     try {
       // Ensure slug exists, generate if it doesn't
-      if (!productData.slug) {
-        productData.slug = generateSlug(productData.name);
-      }
+      productData.slug = generateSlug(productData.slug || productData.name) || generateSlug(productData.name);
+      productData.name = productData.name.trim();
       
       // Clean up empty promotion fields to avoid storing nulls in Firestore
-      if (productData.promotionPrice === null || productData.promotionPrice === undefined || productData.promotionPrice === 0) {
+      if (!productData.promotionPrice || productData.promotionPrice <= 0 || productData.promotionPrice >= productData.price) {
         delete productData.promotionPrice;
         delete productData.originalPrice;
       } else if (productData.price) {
@@ -180,6 +193,7 @@ export default function AdminProductsPage() {
                 <TableHead>Catégorie</TableHead>
                 <TableHead className="text-right">Prix (FCFA)</TableHead>
                 <TableHead className="text-center">Stock</TableHead>
+                <TableHead className="text-center">Visible</TableHead>
                 <TableHead className="text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -190,14 +204,14 @@ export default function AdminProductsPage() {
                 const displayImageAiHint = product.imageAiHint || "product thumbnail";
 
                 return (
-                  <TableRow key={product.id}>
+                  <TableRow key={product.id} className={isProductActive(product) ? undefined : 'opacity-55'}>
                     <TableCell>
                       <div className="relative h-12 w-12 rounded-md overflow-hidden border">
                         <Image src={displayImageUrl} alt={product.name} fill sizes="50px" className="object-cover" data-ai-hint={displayImageAiHint} onError={(e) => e.currentTarget.src = 'https://placehold.co/100x100.png'}/>
                       </div>
                     </TableCell>
                     <TableCell className="font-medium">
-                      <Link href={`/products/${product.slug}`} target="_blank" className="hover:text-primary transition-colors flex items-center gap-1">
+                      <Link href={productHref(product)} target="_blank" className="hover:text-primary transition-colors flex items-center gap-1">
                         {product.name} <Eye className="h-4 w-4 opacity-50"/>
                       </Link>
                     </TableCell>
@@ -210,21 +224,31 @@ export default function AdminProductsPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      {product.promotionPrice ? (
+                      {(() => { const pricing = getProductPricing(product); return pricing.isPromo ? (
                         <div className="flex flex-col items-end">
-                          <span className="text-destructive font-semibold">{product.promotionPrice.toLocaleString('fr-FR')}</span>
-                          <span className="text-xs text-muted-foreground line-through">{product.price.toLocaleString('fr-FR')}</span>
+                          <span className="text-destructive font-semibold">{pricing.displayPrice.toLocaleString('fr-FR')} (-{pricing.discountPercent}%)</span>
+                          <span className="text-xs text-muted-foreground line-through">{pricing.originalPrice?.toLocaleString('fr-FR')}</span>
                         </div>
                       ) : (
-                        product.price.toLocaleString('fr-FR')
-                      )}
+                        pricing.displayPrice.toLocaleString('fr-FR')
+                      ); })()}
                     </TableCell>
                     <TableCell className="text-center">
                       <Badge variant={product.stock > 0 ? 'default' : 'destructive'} className={product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}>
                         {product.stock > 0 ? product.stock : 'Épuisé'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-center space-x-1"> 
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center gap-1">
+                        <Switch
+                          checked={isProductActive(product)}
+                          onCheckedChange={(checked) => handleToggleActive(product, checked)}
+                          aria-label={isProductActive(product) ? `Désactiver ${product.name}` : `Activer ${product.name}`}
+                        />
+                        <span className="text-xs text-muted-foreground">{isProductActive(product) ? 'Actif' : 'Masqué'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center space-x-1">
                       <Button variant="ghost" size="icon" onClick={() => handleEditProduct(product)} title="Modifier">
                         <Edit3 className="h-4 w-4" />
                       </Button>
@@ -256,7 +280,7 @@ export default function AdminProductsPage() {
                 );
               }) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                     Aucun produit trouvé. Commencez par en ajouter un !
                   </TableCell>
                 </TableRow>
