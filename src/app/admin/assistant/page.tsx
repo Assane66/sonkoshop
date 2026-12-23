@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { addDoc, collection, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
 import {
-  Camera, CheckCircle2, Loader2, Mic, MicOff, Sparkles, Trash2, Wand2,
+  ArrowDown, ArrowUp, Camera, CheckCircle2, Loader2, Mic, MicOff,
+  Plus, RefreshCw, Sparkles, Trash2, Wand2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,11 +15,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import ProductImage from '@/components/ProductImage';
 import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
-import { uploadProductImages } from '@/lib/cloudinary';
-import { ASSISTANT_CATEGORIES, parseProductDescription } from '@/lib/product-assistant';
+import { uploadProductImage } from '@/lib/cloudinary';
+import {
+  ASSISTANT_CATEGORIES, buildDescription, parseProductDescription,
+} from '@/lib/product-assistant';
 import { formatFCFA, generateSlug } from '@/lib/product-utils';
+
+const MAX_PHOTOS = 6;
+const SIZE_CHIPS = ['S', 'M', 'L', 'XL', 'XXL'] as const;
+const DEFAULT_SIZES = 'M, L, XL, XXL';
+
+interface PhotoItem {
+  id: string;
+  file: File;
+  localUrl: string;
+  /** URL Cloudinary une fois envoyée : permet l'aperçu détouré avant publication. */
+  cloudUrl: string | null;
+  uploading: boolean;
+  failed: boolean;
+}
 
 interface Draft {
   name: string;
@@ -31,10 +49,11 @@ interface Draft {
   isBonPlan: boolean;
 }
 
-const EMPTY_DRAFT: Draft = {
-  name: '', category: 'Maillots', description: '', price: '', stock: '',
-  sizes: '', featured: false, isBonPlan: false,
-};
+function photoLabel(index: number): string {
+  if (index === 0) return 'Devant';
+  if (index === 1) return 'Dos';
+  return `Détail ${index - 1}`;
+}
 
 // Types minimaux pour la reconnaissance vocale du navigateur (Web Speech API).
 interface SpeechRecognitionLike {
@@ -61,8 +80,7 @@ function getSpeechRecognition(): (new () => SpeechRecognitionLike) | null {
 
 export default function AdminAssistantPage() {
   const { toast } = useToast();
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [dictation, setDictation] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
@@ -94,17 +112,67 @@ export default function AdminAssistantPage() {
     };
   }, []);
 
-  const handlePhotos = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length === 0) return;
-    setPhotos((prev) => [...prev, ...files]);
-    setPreviews((prev) => [...prev, ...files.map((f) => URL.createObjectURL(f))]);
-    setPublishedSlug(null);
+  const uploadPhoto = async (item: PhotoItem) => {
+    try {
+      const cloudUrl = await uploadProductImage(item.file);
+      setPhotos((prev) => prev.map((p) => (
+        p.id === item.id ? { ...p, cloudUrl, uploading: false, failed: false } : p
+      )));
+    } catch {
+      setPhotos((prev) => prev.map((p) => (
+        p.id === item.id ? { ...p, uploading: false, failed: true } : p
+      )));
+    }
   };
 
-  const removePhoto = (index: number) => {
-    setPhotos((prev) => prev.filter((_, i) => i !== index));
-    setPreviews((prev) => prev.filter((_, i) => i !== index));
+  const handlePhotos = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (files.length === 0) return;
+    const room = MAX_PHOTOS - photos.length;
+    if (room <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Maximum atteint',
+        description: `${MAX_PHOTOS} photos maximum par produit. Retire une photo pour en ajouter une autre.`,
+      });
+      return;
+    }
+    const accepted = files.slice(0, room);
+    if (files.length > room) {
+      toast({ title: 'Photos limitées', description: `Seules les ${room} premières ont été ajoutées (${MAX_PHOTOS} maximum).` });
+    }
+    // Envoi immédiat vers Cloudinary : l'aperçu détouré (arrière-plan
+    // supprimé) est visible avant publication, comme sur la fiche client.
+    const items: PhotoItem[] = accepted.map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      file,
+      localUrl: URL.createObjectURL(file),
+      cloudUrl: null,
+      uploading: true,
+      failed: false,
+    }));
+    setPhotos((prev) => [...prev, ...items]);
+    setPublishedSlug(null);
+    items.forEach((item) => { void uploadPhoto(item); });
+  };
+
+  const removePhoto = (id: string) => {
+    setPhotos((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) URL.revokeObjectURL(target.localUrl);
+      return prev.filter((p) => p.id !== id);
+    });
+  };
+
+  const movePhoto = (index: number, direction: -1 | 1) => {
+    setPhotos((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   };
 
   const toggleVoice = () => {
@@ -141,7 +209,7 @@ export default function AdminAssistantPage() {
         'not-allowed': "Le micro est bloqué. Autorise le micro dans le navigateur, ou écris la description.",
         'no-speech': "Je n'ai rien entendu. Réessaie en parlant près du téléphone.",
         'audio-capture': 'Aucun micro trouvé sur cet appareil.',
-        network: 'La reconnaissance vocale a besoin d\'internet. Vérifie ta connexion.',
+        network: "La reconnaissance vocale a besoin d'internet. Vérifie ta connexion.",
       };
       toast({
         variant: 'destructive',
@@ -164,21 +232,24 @@ export default function AdminAssistantPage() {
       toast({
         variant: 'destructive',
         title: 'Description vide',
-        description: 'Dicte ou écris le produit, par exemple : « Maillot Sénégal blanc 2026, 8 000 francs, stock 20, tailles M, L, XL ».',
+        description: 'Dicte ou écris le produit, par exemple : « Maillot Barcelone domicile 2026, 5 000 francs, tailles de M à XXL, stock 50 ».',
       });
       return;
     }
     const parsed = parseProductDescription(dictation);
-    setDraft({
+    setDraft((prev) => ({
       name: parsed.name,
       category: parsed.category,
       description: parsed.description,
-      price: parsed.price !== null ? String(parsed.price) : '',
-      stock: parsed.stock !== null ? String(parsed.stock) : '',
-      sizes: parsed.sizes.join(', '),
+      // Prix/tailles déjà saisis (enchaînement) conservés si non redictés.
+      price: parsed.price !== null ? String(parsed.price) : (prev?.price ?? ''),
+      stock: parsed.stock !== null ? String(parsed.stock) : (prev?.stock ?? ''),
+      sizes: parsed.sizes.length > 0
+        ? parsed.sizes.join(', ')
+        : (prev?.sizes || (parsed.category === 'Maillots' ? DEFAULT_SIZES : '')),
       featured: false,
       isBonPlan: false,
-    });
+    }));
     setMissing(parsed.missing);
     setPublishedSlug(null);
     toast({
@@ -187,6 +258,21 @@ export default function AdminAssistantPage() {
         ? `Vérifie l'aperçu et complète : ${parsed.missing.join(', ')}.`
         : "Vérifie l'aperçu, corrige si besoin, puis touche Publier.",
     });
+  };
+
+  const toggleSizeChip = (size: string) => {
+    if (!draft) return;
+    const current = draft.sizes.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+    const next = current.includes(size)
+      ? current.filter((s) => s !== size)
+      : SIZE_CHIPS.filter((s) => [...current, size].includes(s));
+    setDraft({ ...draft, sizes: next.join(', ') });
+  };
+
+  const regenerateDescription = () => {
+    if (!draft) return;
+    const sizes = draft.sizes.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+    setDraft({ ...draft, description: buildDescription(draft.name.trim(), draft.category, sizes) });
   };
 
   const publish = async () => {
@@ -203,10 +289,10 @@ export default function AdminAssistantPage() {
       return;
     }
     if (!Number.isFinite(price) || price <= 0) {
-      toast({ variant: 'destructive', title: 'Prix manquant', description: 'Indique le prix en FCFA, par exemple 8000.' });
+      toast({ variant: 'destructive', title: 'Prix manquant', description: 'Indique le prix en FCFA, par exemple 5000.' });
       return;
     }
-    if (!Number.isFinite(stock) || stock < 0) {
+    if (!Number.isFinite(stock) || stock < 0 || draft.stock === '') {
       toast({ variant: 'destructive', title: 'Stock manquant', description: 'Indique combien il en reste (0 si rupture).' });
       return;
     }
@@ -217,12 +303,16 @@ export default function AdminAssistantPage() {
 
     setIsPublishing(true);
     try {
-      const imageUrls = await uploadProductImages(photos);
+      // Photos déjà envoyées à l'ajout ; on réessaie celles en échec.
+      const imageUrls: string[] = [];
+      for (const photo of photos) {
+        imageUrls.push(photo.cloudUrl ?? (await uploadProductImage(photo.file)));
+      }
       const slug = generateSlug(name);
       await addDoc(collection(db, 'products'), {
         name,
         slug,
-        description: draft.description.trim() || `${name} — disponible chez Sonko Shop.`,
+        description: draft.description.trim() || buildDescription(name, draft.category, []),
         price,
         category: draft.category,
         stock,
@@ -247,60 +337,134 @@ export default function AdminAssistantPage() {
     }
   };
 
-  const resetAll = () => {
+  /** Enchaîner vite : nouveau produit, prix/tailles/catégorie conservés. */
+  const addAnother = () => {
+    photos.forEach((p) => URL.revokeObjectURL(p.localUrl));
     setPhotos([]);
-    setPreviews([]);
     setDictation('');
-    setDraft(null);
     setMissing([]);
     setPublishedSlug(null);
+    setDraft((prev) => (prev ? {
+      name: '',
+      category: prev.category,
+      description: '',
+      price: prev.price,
+      stock: '',
+      sizes: prev.sizes || DEFAULT_SIZES,
+      featured: false,
+      isBonPlan: false,
+    } : null));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const draftPrice = draft ? Number(draft.price) : NaN;
+  const draftSizes = draft
+    ? draft.sizes.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+    : [];
+  const mainPhoto = photos[0];
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Sparkles className="h-6 w-6 text-red-600" /> Assistant produits
+          <Sparkles className="h-6 w-6 text-red-600" /> Assistant rapide
         </h1>
-        <p className="mt-1 text-muted-foreground">
-          Photo + voix = produit prêt à publier. Exemple : « Maillot Sénégal blanc 2026,
-          8 000 francs, stock 20, tailles M, L, XL ». Tu vérifies toujours l&apos;aperçu
-          avant publication.
+        <p className="mt-2 rounded-2xl bg-neutral-900 p-4 font-medium text-white">
+          Parle ou écris : nom, prix, tailles, stock. Ajoute tes photos devant et dos.
         </p>
-        <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-          Analyse locale en français, sans clé IA pour le moment : la photo n&apos;est pas
-          encore analysée automatiquement. Le branchement Gemini (photo + voix) viendra
-          ensuite, avec une clé serveur dans Vercel.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Exemple : « Maillot Barcelone domicile 2026, 5 000 francs, tailles de M à XXL,
+          stock 50 ». L&apos;arrière-plan des photos est supprimé automatiquement.
+          Tu vérifies toujours l&apos;aperçu avant publication.
         </p>
       </div>
 
       <Card>
-        <CardHeader><CardTitle>1. Photo du produit</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>1. Photos du produit ({photos.length}/{MAX_PHOTOS})</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
           <Label
             htmlFor="assistant-photo"
-            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-8 text-center transition-colors hover:border-red-500"
+            className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center transition-colors hover:border-red-500"
           >
             <Camera className="h-10 w-10 text-muted-foreground" />
-            <span className="font-semibold">Ajouter une photo</span>
-            <span className="text-sm text-muted-foreground">1re photo = devant du produit, 2e photo = derrière. Elles s&apos;afficheront dans la galerie de la fiche produit, dans cet ordre.</span>
+            <span className="font-semibold">Ajouter des photos</span>
+            <span className="text-sm text-muted-foreground">
+              1re photo = devant, 2e = dos, suivantes = détails. Réordonne avec les flèches.
+            </span>
           </Label>
           <Input id="assistant-photo" type="file" accept="image/*" multiple className="hidden" onChange={handlePhotos} />
-          {previews.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              {previews.map((src, i) => (
-                <div key={src} className="group relative aspect-square overflow-hidden rounded-2xl border">
-                  <Image src={src} alt={`Photo ${i + 1}`} fill sizes="160px" className="object-cover" unoptimized />
-                  <Button
-                    type="button" variant="destructive" size="icon"
-                    className="absolute right-1 top-1 h-7 w-7 rounded-full"
-                    onClick={() => removePhoto(i)}
-                    aria-label="Retirer cette photo"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+          {photos.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {photos.map((photo, i) => (
+                <div key={photo.id} className="overflow-hidden rounded-2xl border">
+                  <div className="product-stage-dark relative aspect-square">
+                    {photo.cloudUrl ? (
+                      <ProductImage
+                        src={photo.cloudUrl}
+                        alt={`Photo ${photoLabel(i)}`}
+                        width={600}
+                        sizes="240px"
+                        className="object-contain p-2"
+                        loading="eager"
+                      />
+                    ) : (
+                      <Image
+                        src={photo.localUrl}
+                        alt={`Photo ${photoLabel(i)}`}
+                        fill
+                        sizes="240px"
+                        className="object-contain p-2"
+                        unoptimized
+                      />
+                    )}
+                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white">
+                      {photoLabel(i)}
+                    </span>
+                    {photo.uploading && (
+                      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs text-white">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Envoi + détourage…
+                      </span>
+                    )}
+                    {photo.failed && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPhotos((prev) => prev.map((p) => (
+                            p.id === photo.id ? { ...p, uploading: true, failed: false } : p
+                          )));
+                          void uploadPhoto(photo);
+                        }}
+                        className="absolute bottom-2 left-2 flex min-h-9 items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" /> Réessayer l&apos;envoi
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-1 p-1.5">
+                    <Button
+                      type="button" variant="outline" size="icon" className="h-11 w-11 rounded-full"
+                      onClick={() => movePhoto(i, -1)} disabled={i === 0}
+                      aria-label="Monter cette photo"
+                    >
+                      <ArrowUp className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      type="button" variant="outline" size="icon" className="h-11 w-11 rounded-full"
+                      onClick={() => movePhoto(i, 1)} disabled={i === photos.length - 1}
+                      aria-label="Descendre cette photo"
+                    >
+                      <ArrowDown className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      type="button" variant="destructive" size="icon" className="h-11 w-11 rounded-full"
+                      onClick={() => removePhoto(photo.id)}
+                      aria-label="Retirer cette photo"
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -315,19 +479,26 @@ export default function AdminAssistantPage() {
             value={dictation}
             onChange={(e) => setDictation(e.target.value)}
             rows={3}
-            placeholder="Ex. : Crampon Nike jaune et noir, quinze mille francs, pointures 40 à 44, il en reste 12"
+            className="text-base"
+            placeholder="Ex. : Maillot Arsenal extérieur 2025/26, cinq mille francs, M jusqu'à double XL, stock 30"
           />
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Button
               type="button"
               variant={isListening ? 'destructive' : 'outline'}
               onClick={toggleVoice}
-              className="rounded-full"
+              size="lg"
+              className="min-h-14 flex-1 rounded-full text-base"
             >
               {isListening ? <MicOff className="mr-2 h-5 w-5" /> : <Mic className="mr-2 h-5 w-5" />}
               {isListening ? 'Arrêter le micro' : 'Dicter avec le micro'}
             </Button>
-            <Button type="button" onClick={analyze} className="rounded-full bg-red-600 font-bold text-white hover:bg-red-500">
+            <Button
+              type="button"
+              onClick={analyze}
+              size="lg"
+              className="min-h-14 flex-1 rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500"
+            >
               <Wand2 className="mr-2 h-5 w-5" /> Préparer l&apos;aperçu
             </Button>
           </div>
@@ -350,33 +521,71 @@ export default function AdminAssistantPage() {
               </p>
             )}
 
-            <div className="flex gap-4 rounded-2xl border p-4">
-              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-secondary">
-                {previews[0] ? (
-                  <Image src={previews[0]} alt="Aperçu du produit" fill sizes="112px" className="object-cover" unoptimized />
+            {/* Aperçu type fiche client : photo détourée sur scène sombre. */}
+            <div className="overflow-hidden rounded-3xl bg-neutral-950 text-white">
+              <div className="product-stage-dark relative aspect-[4/3] sm:aspect-[16/9]">
+                {mainPhoto?.cloudUrl ? (
+                  <ProductImage
+                    src={mainPhoto.cloudUrl}
+                    alt={draft.name || 'Aperçu du produit'}
+                    width={1000}
+                    sizes="(max-width: 640px) 100vw, 720px"
+                    className="product-shadow object-contain p-4"
+                    loading="eager"
+                  />
+                ) : mainPhoto ? (
+                  <Image
+                    src={mainPhoto.localUrl}
+                    alt={draft.name || 'Aperçu du produit'}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 720px"
+                    className="object-contain p-4"
+                    unoptimized
+                  />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Sans photo</div>
+                  <div className="flex h-full items-center justify-center text-sm text-white/60">
+                    Ajoute une photo pour voir le rendu client
+                  </div>
+                )}
+                {photos.length > 1 && (
+                  <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold">
+                    {photos.length} photos
+                  </span>
                 )}
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{draft.category}</p>
-                <p className="truncate text-lg font-bold">{draft.name || 'Nom du produit'}</p>
-                <p className="text-xl font-black">{Number.isFinite(draftPrice) && draftPrice > 0 ? formatFCFA(draftPrice) : 'Prix à indiquer'}</p>
-                <p className="text-sm text-muted-foreground">
-                  Stock : {draft.stock || '—'}{draft.sizes ? ` · Tailles : ${draft.sizes}` : ''}
+              <div className="space-y-2 p-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-white/60">{draft.category}</p>
+                <p className="text-xl font-bold leading-tight">{draft.name || 'Nom du produit'}</p>
+                <p className="text-2xl font-black text-red-500">
+                  {Number.isFinite(draftPrice) && draftPrice > 0 ? formatFCFA(draftPrice) : 'Prix à indiquer'}
                 </p>
+                {draftSizes.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {draftSizes.map((size) => (
+                      <span key={size} className="rounded-full border border-white/30 px-3 py-1 text-sm font-semibold">
+                        {size}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p className="text-sm text-white/60">Stock : {draft.stock || '—'}</p>
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label htmlFor="draft-name">Nom du produit</Label>
-                <Input id="draft-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                <Input
+                  id="draft-name"
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  className="min-h-12 text-base"
+                />
               </div>
               <div>
                 <Label>Catégorie</Label>
                 <Select value={draft.category} onValueChange={(v) => setDraft({ ...draft, category: v })}>
-                  <SelectTrigger><SelectValue placeholder="Choisir une catégorie" /></SelectTrigger>
+                  <SelectTrigger className="min-h-12"><SelectValue placeholder="Choisir une catégorie" /></SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
@@ -384,28 +593,83 @@ export default function AdminAssistantPage() {
               </div>
               <div>
                 <Label htmlFor="draft-price">Prix (FCFA)</Label>
-                <Input id="draft-price" type="number" min={0} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} />
+                <Input
+                  id="draft-price"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={draft.price}
+                  onChange={(e) => setDraft({ ...draft, price: e.target.value })}
+                  className="min-h-14 text-xl font-bold"
+                  placeholder="5000"
+                />
               </div>
               <div>
                 <Label htmlFor="draft-stock">Stock</Label>
-                <Input id="draft-stock" type="number" min={0} value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: e.target.value })} />
+                <Input
+                  id="draft-stock"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={draft.stock}
+                  onChange={(e) => setDraft({ ...draft, stock: e.target.value })}
+                  className="min-h-14 text-xl font-bold"
+                  placeholder="50"
+                />
               </div>
               <div>
-                <Label htmlFor="draft-sizes">Tailles (séparées par des virgules)</Label>
-                <Input id="draft-sizes" value={draft.sizes} onChange={(e) => setDraft({ ...draft, sizes: e.target.value })} placeholder="M, L, XL ou 40, 41, 42" />
+                <Label>Tailles (touche pour cocher)</Label>
+                <div className="flex flex-wrap gap-2">
+                  {SIZE_CHIPS.map((size) => {
+                    const active = draftSizes.includes(size);
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => toggleSizeChip(size)}
+                        aria-pressed={active}
+                        className={`min-h-12 min-w-14 rounded-full border-2 px-4 text-base font-bold transition-colors ${
+                          active
+                            ? 'border-red-600 bg-red-600 text-white'
+                            : 'border-border bg-background text-foreground'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Input
+                  id="draft-sizes"
+                  value={draft.sizes}
+                  onChange={(e) => setDraft({ ...draft, sizes: e.target.value })}
+                  placeholder="Ou écris : M, L, XL — ou pointures 40, 41, 42"
+                  className="mt-2 min-h-12 text-base"
+                />
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="draft-description">Description</Label>
-                <Textarea id="draft-description" rows={3} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="draft-description">Description (générée, modifiable)</Label>
+                  <Button type="button" variant="ghost" size="sm" className="min-h-11 rounded-full" onClick={regenerateDescription}>
+                    <RefreshCw className="mr-1 h-4 w-4" /> Régénérer
+                  </Button>
+                </div>
+                <Textarea
+                  id="draft-description"
+                  rows={4}
+                  value={draft.description}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                  className="text-base"
+                />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-6">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
                 <Checkbox checked={draft.featured} onCheckedChange={(v) => setDraft({ ...draft, featured: v === true })} />
                 Meilleures ventes (accueil)
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
                 <Checkbox checked={draft.isBonPlan} onCheckedChange={(v) => setDraft({ ...draft, isBonPlan: v === true })} />
                 Bons plans (accueil)
               </label>
@@ -416,12 +680,20 @@ export default function AdminAssistantPage() {
                 <p className="flex items-center gap-2 font-bold">
                   <CheckCircle2 className="h-5 w-5" /> Produit publié et visible sur le site.
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <Button asChild variant="outline" className="rounded-full">
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button asChild variant="outline" size="lg" className="min-h-14 flex-1 rounded-full">
                     <Link href={`/products/${publishedSlug}`} target="_blank">Voir la fiche produit</Link>
                   </Button>
-                  <Button type="button" onClick={resetAll} className="rounded-full">Ajouter un autre produit</Button>
+                  <Button
+                    type="button"
+                    onClick={addAnother}
+                    size="lg"
+                    className="min-h-14 flex-1 rounded-full bg-red-600 font-bold text-white hover:bg-red-500"
+                  >
+                    <Plus className="mr-2 h-5 w-5" /> Ajouter un autre produit
+                  </Button>
                 </div>
+                <p className="text-sm">Prix, tailles et catégorie sont gardés pour enchaîner vite.</p>
               </div>
             ) : (
               <Button
@@ -429,7 +701,7 @@ export default function AdminAssistantPage() {
                 onClick={publish}
                 disabled={isPublishing}
                 size="lg"
-                className="w-full rounded-full bg-red-600 font-bold text-white hover:bg-red-500"
+                className="min-h-16 w-full rounded-full bg-red-600 text-lg font-bold text-white hover:bg-red-500"
               >
                 {isPublishing ? (
                   <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Publication en cours…</>
