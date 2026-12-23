@@ -247,10 +247,10 @@ body {
 .product-shadow { filter: drop-shadow(0 28px 24px rgba(0,0,0,.35)); }
 
 /* Petit loop doux sur l'image principale de la fiche produit. */
-.zoom-loop { animation: zoom-loop 7s ease-in-out infinite; will-change: transform; }
+.zoom-loop { animation: zoom-loop 6s ease-in-out infinite; will-change: transform; }
 @keyframes zoom-loop {
   0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.045) translateY(-8px); }
+  50% { transform: scale(1.075) translateY(-10px); }
 }
 
 /* Lien de navigation : soulignement animé. */

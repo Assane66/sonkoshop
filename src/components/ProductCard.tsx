@@ -55,7 +55,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.name}
             width={600}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-6"
+            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
             loading="lazy"
           />
 

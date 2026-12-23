@@ -245,7 +245,7 @@ export default function HomePage() {
             </div>
 
             {heroProducts.length > 1 && (
-              <div className="mt-3 flex items-center gap-2 md:mt-10 md:gap-3">
+              <div className="relative z-20 mt-3 flex items-center gap-2 md:mt-10 md:gap-3">
                 <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(-1)} aria-label="Look précédent">
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
@@ -281,7 +281,7 @@ export default function HomePage() {
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => { setHeroIndex(i); pauseHeroTemporarily(); }}
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setHeroIndex(i); pauseHeroTemporarily(); }}
                         aria-label={`Afficher ce look : ${p.name?.trim()}`}
                         aria-pressed={active}
                         className={`relative h-12 w-12 shrink-0 snap-start overflow-hidden rounded-2xl border-2 bg-white/10 transition-all md:h-14 md:w-14 ${active ? 'border-red-500 scale-105 shadow-[0_0_0_3px_rgba(220,38,38,0.35)]' : 'border-white/20 opacity-70 hover:opacity-100'}`}
@@ -306,7 +306,7 @@ export default function HomePage() {
               <Link
                 key={heroProduct.id}
                 href={productHref(heroProduct)}
-                className="hero-product-3d relative block h-full max-h-full w-full max-w-[440px] [touch-action:pan-y] md:aspect-square md:h-auto md:max-w-[560px]"
+                className="hero-product-3d relative z-0 block h-full max-h-full w-full max-w-[440px] [touch-action:pan-y] md:aspect-square md:h-auto md:max-w-[560px]"
                 aria-label={`Voir ${heroProduct.name?.trim() || 'ce produit'}`}
                 onTouchStart={(e) => {
                   heroTouchRef.current = { startX: e.touches[0].clientX, swiped: false };
@@ -322,13 +322,16 @@ export default function HomePage() {
                 }}
                 onClick={(e) => { if (heroTouchRef.current?.swiped) e.preventDefault(); }}
               >
+                {/* Scène sombre : le produit détouré flotte dessus, halo + ombre au sol. */}
+                <span aria-hidden className="product-stage-dark absolute inset-x-2 inset-y-4 rounded-[2.5rem] ring-1 ring-white/10 md:inset-4" />
+                <span aria-hidden className="absolute bottom-[7%] left-1/2 h-8 w-[62%] -translate-x-1/2 rounded-[100%] bg-black/60 blur-xl" />
                 <ProductImage
                   src={heroProduct.imageUrls[0]}
                   alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
                   width={1000}
                   priority
                   sizes="(max-width: 768px) 92vw, 560px"
-                  className="product-shadow object-contain"
+                  className="product-shadow object-contain p-3 md:p-8"
                 />
               </Link>
             ) : heroBanner ? (

@@ -100,7 +100,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
               className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.55]"
               style={{ transformOrigin: zoomOrigin }}
             >
-              <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-4" />
+              <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-2" />
             </div>
           </div>
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
@@ -210,7 +210,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex h-[100dvh] items-center justify-center overflow-hidden bg-black/95 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={`Photo agrandie : ${product.name}`}
@@ -225,12 +225,14 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <X className="h-6 w-6" />
           </button>
           <div
-            className={`relative h-full max-h-[86svh] w-full max-w-3xl ${lightboxZoom ? 'cursor-zoom-out overflow-auto' : 'cursor-zoom-in overflow-hidden'}`}
+            className={`relative h-[100dvh] w-full max-w-4xl ${lightboxZoom ? 'cursor-zoom-out overflow-auto' : 'cursor-zoom-in overflow-hidden'}`}
             onClick={(e) => { e.stopPropagation(); setLightboxZoom((z) => !z); }}
             onDoubleClick={(e) => e.stopPropagation()}
           >
-            <div className={`relative h-full w-full transition-transform duration-500 ${lightboxZoom ? 'scale-[2.1]' : 'scale-100'}`}>
-              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="product-shadow object-contain" />
+            {/* Non zoomé : produit entier visible, object-contain dans 100dvh.
+                Zoomé : zone 200% déplaçable au doigt/souris (pan par scroll). */}
+            <div className={`relative ${lightboxZoom ? 'h-[200dvh] w-[200%]' : 'h-full w-full'}`}>
+              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="product-shadow object-contain p-4" />
             </div>
           </div>
           <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white">
