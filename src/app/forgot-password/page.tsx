@@ -41,10 +41,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
-      <Card className="w-full max-w-sm shadow-xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">Mot de passe oublié</CardTitle>
+    <div className="page-immersive flex min-h-screen items-center justify-center bg-neutral-950 bg-[radial-gradient(55%_45%_at_85%_8%,rgba(220,38,38,0.38),transparent_65%),radial-gradient(55%_45%_at_8%_95%,rgba(22,163,74,0.30),transparent_65%)] p-4">
+      <Card className="glass-card w-full max-w-sm">
+        <CardHeader className="space-y-2 text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-red-600">Sonko Shop</p>
+          <CardTitle className="text-3xl font-black tracking-tight">Mot de passe oublié</CardTitle>
           <CardDescription>
             {emailSent
               ? "Vérifiez votre boîte de réception pour les instructions."
@@ -53,7 +54,12 @@ export default function ForgotPasswordPage() {
         </CardHeader>
         {emailSent ? (
           <CardContent className="text-center">
-            <MailCheck className="mx-auto h-16 w-16 text-green-500 mb-4" />
+            <span className="relative mx-auto mb-5 flex w-fit">
+              <span aria-hidden className="absolute inset-0 rounded-full bg-green-500/25 blur-xl" />
+              <span className="relative flex rounded-full bg-green-100 p-4 ring-8 ring-green-500/10">
+                <MailCheck className="h-10 w-10 text-green-600" />
+              </span>
+            </span>
             <p className="text-muted-foreground">
               Si un compte est associé à <strong>{email}</strong>, un email a été envoyé. Pensez à vérifier votre dossier de courrier indésirable.
             </p>
@@ -71,11 +77,12 @@ export default function ForgotPasswordPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={isLoading}
+                  className="h-11 rounded-xl"
                 />
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={isLoading || !email}>
+              <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" disabled={isLoading || !email}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Envoyer le lien'}
               </Button>
             </CardFooter>
@@ -83,7 +90,7 @@ export default function ForgotPasswordPage() {
         )}
         <CardFooter className="flex flex-col gap-4 border-t pt-6 mt-2">
           <div className="text-sm text-center text-muted-foreground">
-            <Link href="/login" className="text-primary hover:underline">Retour à la page de connexion</Link>
+            <Link href="/login" className="font-bold text-red-600 hover:underline">Retour à la page de connexion</Link>
           </div>
         </CardFooter>
       </Card>

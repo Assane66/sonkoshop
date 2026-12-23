@@ -1,12 +1,10 @@
-
-import React, { Suspense } from 'react';
-import type { Product, Review } from '@/types';
-import { collection, query, where, limit, getDocs, orderBy } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import React, { cache } from 'react';
+import type { Product } from '@/types';
+import { getProductBySlugServer, getSuggestedProductsServer } from '@/lib/firestore-rest';
 import Link from 'next/link';
 import { Metadata, ResolvingMetadata } from 'next';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, Zap } from 'lucide-react';
+import { ArrowLeft, Zap } from 'lucide-react';
 import ProductInteraction from './ProductInteraction';
 import ProductCard from '@/components/ProductCard';
 import { Separator } from '@/components/ui/separator';
@@ -20,55 +18,23 @@ type Props = {
   params: Promise<{ slug: string }>
 }
 
-async function getProductBySlug(slug: string): Promise<Product | null> {
+// Lecture serveur via l'API REST Firestore (voir lib/firestore-rest.ts) :
+// le SDK client côté serveur Vercel ne répondait pas et toutes les fiches
+// affichaient « Produit non trouvé ». cache() déduplique metadata + page.
+const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   try {
-    const productsRef = collection(db, "products");
-    const q = query(productsRef, where("slug", "==", slug), limit(1));
-    const querySnapshot = await getDocs(q);
-
-    if (!querySnapshot.empty) {
-      const docSnap = querySnapshot.docs[0];
-      const data = docSnap.data();
-      let imageUrls: string[] = [];
-      if (data.imageUrls && Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-        imageUrls = data.imageUrls;
-      } else if (data.imageUrl && typeof data.imageUrl === 'string') {
-        imageUrls = [data.imageUrl];
-      }
-      return { id: docSnap.id, ...data, imageUrls } as Product;
-    }
-    return null;
+    return await getProductBySlugServer(slug);
   } catch (error) {
-    console.error("Error fetching product by slug:", error);
+    console.error(`[fiche produit] Échec de lecture Firestore REST pour le slug "${slug}" :`, error);
     return null;
   }
-}
+});
 
 async function getSuggestedProducts(product: Product | null): Promise<Product[]> {
-  if (!product || !product.category) return [];
   try {
-    const productsCollection = collection(db, 'products');
-    const q = query(
-      productsCollection,
-      where('category', '==', product.category),
-      limit(5)
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs
-      .map(doc => {
-        const data = doc.data();
-        let imageUrls: string[] = [];
-        if (data.imageUrls && Array.isArray(data.imageUrls) && data.imageUrls.length > 0) {
-          imageUrls = data.imageUrls;
-        } else if (data.imageUrl && typeof data.imageUrl === 'string') {
-          imageUrls = [data.imageUrl];
-        }
-        return { id: doc.id, ...data, imageUrls } as Product;
-      })
-      .filter(p => p.id !== product.id)
-      .slice(0, 4);
+    return await getSuggestedProductsServer(product);
   } catch (error) {
-    console.error("Error fetching suggestions:", error);
+    console.error('[fiche produit] Échec de lecture des suggestions Firestore REST :', error);
     return [];
   }
 }
@@ -93,7 +59,7 @@ export async function generateMetadata(
 
   return {
     title: `${product.name} - Sonko Shop`,
-    description: product.description.substring(0, 155),
+    description: (product.description || '').substring(0, 155),
     openGraph: {
       title: `${product.name} | Sonko Shop`,
       description: product.description,
@@ -109,14 +75,14 @@ export default async function ProductDetailPage({ params }: Props) {
 
   if (!product) {
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
+      <div className="page-immersive container mx-auto px-4 py-12"><div className="immersive-hero-band mx-auto max-w-2xl px-6 py-14 text-center">
         <Zap className="mx-auto h-24 w-24 text-destructive mb-4" />
-        <h1 className="text-2xl font-semibold text-destructive">Produit Non Trouvé</h1>
-        <p className="text-muted-foreground mt-2">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
-        <Button asChild className="mt-6 bg-primary hover:bg-primary/90">
+        <h1 className="text-3xl font-black text-white">Produit non trouvé</h1>
+        <p className="mt-2 text-white/70">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
+        <Button asChild className="mt-6 rounded-full bg-red-600 font-bold text-white hover:bg-red-500">
           <Link href="/products" className="flex items-center"><ArrowLeft className="mr-2 h-4 w-4" />Retour aux produits</Link>
         </Button>
-      </div>
+      </div></div>
     );
   }
 
@@ -125,8 +91,8 @@ export default async function ProductDetailPage({ params }: Props) {
   const CategoryIconComponent = categoryIcons[product.category as keyof typeof categoryIcons] || categoryIcons["Default"];
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
-      <Button variant="outline" asChild className="mb-6">
+    <div className="page-immersive container mx-auto px-4 py-6 md:py-12">
+      <Button variant="outline" asChild className="mb-5 rounded-full font-semibold">
         <Link href="/products" className="flex items-center text-sm"><ArrowLeft className="mr-2 h-4 w-4" />Tous les produits</Link>
       </Button>
       <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-start">
@@ -137,12 +103,12 @@ export default async function ProductDetailPage({ params }: Props) {
           <div className="flex justify-between items-start">
             <div>
               {product.category && <Badge variant="secondary" className="mb-2 inline-flex items-center gap-1.5 py-1 px-2.5 text-xs"><CategoryIconComponent className="h-3.5 w-3.5" />{product.category}</Badge>}
-              <h1 className="text-3xl lg:text-4xl font-bold text-primary">{product.name}</h1>
+              <h1 className="break-words text-2xl font-black tracking-tight sm:text-3xl lg:text-[2.6rem] lg:leading-[1.05]">{product.name}</h1>
             </div>
             <Badge variant={product.stock > 0 ? "default" : "destructive"} className={`text-sm py-1 px-3 ${product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}`}>{product.stock > 0 ? `En Stock (${product.stock})` : "Épuisé"}</Badge>
           </div>
           <p className="text-base text-foreground/80 leading-relaxed">{product.description}</p>
-          <Card className="rounded-lg">
+          <Card className="glass-card rounded-[1.75rem]">
             <CardContent className="p-6 space-y-3">
               <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-green-500" /><span>Produit authentique garanti</span></div>
               <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-blue-500" /><span>Paiement sécurisé</span></div>
@@ -154,11 +120,11 @@ export default async function ProductDetailPage({ params }: Props) {
 
       <Separator className="my-12" />
       <section>
-        <h2 className="text-3xl font-bold text-center mb-8 text-primary">Vous aimerez aussi</h2>
+        <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-red-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
         {suggestedProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {suggestedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+            {suggestedProducts.map((p, i) => (
+              <div key={p.id} className="stagger-item" style={{ animationDelay: `${i * 60}ms` }}><ProductCard product={p} /></div>
             ))}
           </div>
         ) : (

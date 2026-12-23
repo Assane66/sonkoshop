@@ -7,8 +7,9 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, limit, onSnapshot, orderBy } from 'firebase/firestore';
 import type { Product, SiteCategory } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link from 'next/link';
+import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
 
 interface SearchBarProps {
@@ -49,11 +50,11 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
       
-      const searchResults = allProducts.filter(product => 
+      const searchResults = allProducts.filter(product => isProductVisible(product) && (
         product.name.toLowerCase().includes(searchTermLower) || 
         (product.category && product.category.toLowerCase().includes(searchTermLower)) ||
         (product.description && product.description.toLowerCase().includes(searchTermLower))
-      ).slice(0, 8);
+      )).slice(0, 8);
 
       // Filter categories
       const filteredCategories = categories.filter(cat =>
@@ -97,7 +98,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
       <Input
         type="search"
         placeholder="Rechercher produits, catégories..."
-        className="w-full rounded-full pl-11 pr-4 py-2.5 bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background transition-all"
+        className="min-h-11 w-full rounded-full py-2.5 pl-11 pr-4 text-base bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background transition-all"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
         onFocus={() => setIsOpen(true)}
@@ -158,9 +159,8 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
                 <div className="space-y-1">
                   {results.map((product) => {
                     const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/100x100.png';
-                    const isPromo = product.promotionPrice && product.promotionPrice < product.price;
-                    const displayPrice = isPromo ? product.promotionPrice : product.price;
-                    const productLink = `/products/${product.slug || product.id}`;
+                    const { displayPrice } = getProductPricing(product);
+                    const productLink = productHref(product);
 
                     return (
                       <Link
@@ -169,13 +169,14 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
                         className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary transition-colors"
                         onClick={handleResultClick}
                       >
-                        <div className="relative h-12 w-12 flex-shrink-0 rounded-lg overflow-hidden bg-secondary">
-                          <Image
+                        <div className="product-stage relative h-12 w-12 flex-shrink-0 rounded-lg overflow-hidden">
+                          <ProductImage
                             src={displayImageUrl}
                             alt={product.name}
-                            fill
+                            width={600}
                             sizes="50px"
-                            className="object-cover"
+                            className="object-contain p-1"
+                            loading="lazy"
                           />
                         </div>
                         <div className="flex-grow overflow-hidden">

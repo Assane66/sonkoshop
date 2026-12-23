@@ -1,7 +1,8 @@
 {
   "projects": {
     "sonko": "sonko-storefront",
-    "shop": "sonko-storefront"
+    "shop": "sonko-storefront",
+    "default": "lele-c3d7a"
   },
   "targets": {},
   "etags": {}

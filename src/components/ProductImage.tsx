@@ -1,0 +1,154 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { productImageFallbackUrl, productImageUrl } from '@/lib/cloudinary';
+
+interface ProductImageProps {
+  src: string;
+  alt: string;
+  /** Largeur cible : 600 (cartes/rails) ou 1000 (hero/fiche). */
+  width?: number;
+  sizes?: string;
+  className?: string;
+  priority?: boolean;
+  loading?: 'lazy' | 'eager';
+  draggable?: boolean;
+}
+
+// Cache de session : une version détourée déjà générée par Cloudinary
+// s'affiche immédiatement aux remontages (hero qui tourne, plein écran),
+// et un échec durable n'est pas retenté à chaque carte pendant 5 minutes.
+const cutoutReadyCache = new Set<string>();
+const cutoutFailedAt = new Map<string, number>();
+const FAILED_RETRY_AFTER_MS = 5 * 60 * 1000;
+// Réessais patients : la génération Cloudinary peut prendre bien plus
+// que quelques secondes. Délais cumulés ≈ 0 / 2 / 4,5 / 8 / 12,5 /
+// 18 / 24,5 / 32 s avant d'abandonner (l'originale reste affichée).
+const RETRY_DELAYS_MS = [2000, 2500, 3500, 4500, 5500, 6500, 7500];
+
+/**
+ * Photo produit détourée automatiquement (arrière-plan supprimé par
+ * Cloudinary), en PROGRESSIF :
+ * 1. la photo originale s'affiche immédiatement (jamais de vide, jamais
+ *    d'image cassée ni de texte alt pendant la génération) ;
+ * 2. la version détourée est préchargée en arrière-plan — la première
+ *    demande Cloudinary répond 423 le temps de générer, on réessaie
+ *    avec backoff jusqu'à ~30 s ;
+ * 3. dès qu'elle est prête, bascule en fondu par-dessus l'originale.
+ * Si Cloudinary échoue durablement, l'originale propre reste affichée.
+ * `unoptimized` : URLs Cloudinary déjà en f_webp/f_auto,q_auto, et le
+ * navigateur doit parler directement à Cloudinary (l'optimiseur Next
+ * mettrait l'erreur 423 en cache).
+ * Le parent doit être `relative` (les deux couches sont en fill).
+ */
+export default function ProductImage({
+  src, alt, width = 600, sizes, className, priority, loading, draggable,
+}: ProductImageProps) {
+  const cutoutUrl = productImageUrl(src, width);
+  const originalUrl = productImageFallbackUrl(src, width);
+  const hasCutout = cutoutUrl !== originalUrl && cutoutUrl !== src;
+
+  const [cutoutReady, setCutoutReady] = useState(
+    () => hasCutout && cutoutReadyCache.has(cutoutUrl),
+  );
+  const [originalFailed, setOriginalFailed] = useState(false);
+  // Évite le conflit transition-transform (hover cartes) / opacity (fondu).
+  const baseClass = (className || '').replace('transition-transform', 'transition-[opacity,transform]');
+  const wrapRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setOriginalFailed(false);
+    if (!hasCutout) {
+      setCutoutReady(false);
+      return;
+    }
+    if (cutoutReadyCache.has(cutoutUrl)) {
+      setCutoutReady(true);
+      return;
+    }
+    setCutoutReady(false);
+    const failedAt = cutoutFailedAt.get(cutoutUrl);
+    if (failedAt && Date.now() - failedAt < FAILED_RETRY_AFTER_MS) return;
+
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const tryLoad = (attempt: number) => {
+      if (cancelled) return;
+      const img = new window.Image();
+      img.onload = () => {
+        if (cancelled) return;
+        cutoutReadyCache.add(cutoutUrl);
+        cutoutFailedAt.delete(cutoutUrl);
+        setCutoutReady(true);
+      };
+      img.onerror = () => {
+        if (cancelled) return;
+        if (attempt < RETRY_DELAYS_MS.length) {
+          timer = setTimeout(() => tryLoad(attempt + 1), RETRY_DELAYS_MS[attempt]);
+        } else {
+          // Échec durable : l'originale reste, on retentera plus tard.
+          cutoutFailedAt.set(cutoutUrl, Date.now());
+        }
+      };
+      // Cache-buster léger sur les réessais : certains navigateurs
+      // mettent l'erreur 423 en cache pour la même URL.
+      img.src = attempt === 0 ? cutoutUrl : `${cutoutUrl}${cutoutUrl.includes('?') ? '&' : '?'}r=${attempt}`;
+    };
+
+    // Démarrage immédiat pour les images prioritaires/eager, sinon
+    // quand la carte approche du viewport (évite 80 générations d'un coup).
+    if (priority || loading === 'eager' || typeof IntersectionObserver === 'undefined' || !wrapRef.current) {
+      tryLoad(0);
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            tryLoad(0);
+          }
+        },
+        { rootMargin: '400px' },
+      );
+      observer.observe(wrapRef.current);
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [cutoutUrl, hasCutout, priority, loading]);
+
+  return (
+    <span ref={wrapRef} className="absolute inset-0 block">
+      <Image
+        src={originalFailed ? src : originalUrl}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className={`${baseClass} ${baseClass.includes('transition-[') ? '' : 'transition-opacity'} duration-500 ${cutoutReady ? 'opacity-0' : 'opacity-100'}`}
+        priority={priority}
+        loading={priority ? undefined : loading}
+        draggable={draggable}
+        unoptimized
+        onError={() => { if (!originalFailed) setOriginalFailed(true); }}
+      />
+      {hasCutout && cutoutReady && (
+        <Image
+          src={cutoutUrl}
+          alt=""
+          aria-hidden
+          fill
+          sizes={sizes}
+          className={`${baseClass} animate-fade-in`}
+          loading="eager"
+          draggable={draggable}
+          unoptimized
+        />
+      )}
+    </span>
+  );
+}

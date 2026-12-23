@@ -1,58 +1,153 @@
-
 rules_version = '2';
+
+// Sonko Shop — règles Firestore durcies (refonte 2026, phase 1).
+// Principe : lecture publique du catalogue, écriture réservée à l'admin,
+// aucun utilisateur ne peut changer son propre rôle.
+// IMPORTANT : tester ces règles (émulateur ou projet de test) avant déploiement.
+// Voir docs/SECURITY-REFONTE.md.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    function isSignedIn() {
+      return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isNonEmptyString(value, maxSize) {
+      return value is string && value.size() > 0 && value.size() <= maxSize;
+    }
+
+    // ---------- Utilisateurs ----------
     match /users/{userId} {
-      allow create: if isOwner(userId);
+      // Inscription : uniquement son propre document, toujours en "customer".
+      // Personne ne peut créer directement un compte admin.
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'fullName', 'email', 'phone', 'address', 'role', 'createdAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'customer'
+        && isNonEmptyString(request.resource.data.fullName, 120)
+        && isNonEmptyString(request.resource.data.email, 200);
+
       allow read: if isOwner(userId) || isAdmin();
-      allow update: if isOwner(userId);
+
+      // Un utilisateur peut modifier son profil, jamais son rôle ni son uid.
+      // Seul un admin peut changer un rôle (promotion manuelle).
+      allow update: if isAdmin()
+        || (isOwner(userId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['fullName', 'phone', 'address'])
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.uid == resource.data.uid);
+
       allow delete: if false;
     }
 
-    match /orders/{orderId} {
-      allow create: if true;
-      allow read: if (isOwner(resource.data.userId)) || isAdmin();
-      allow update, delete: if isAdmin();
-    }
-    
-    match /reviews/{reviewId} {
-      allow create: if isOwner(request.resource.data.userId);
-      allow read: if true;
-      allow update, delete: if false;
+    // ---------- Commandes ----------
+    // Le checkout invité (sans compte) doit continuer de fonctionner :
+    // la création reste ouverte, mais la forme de la commande est validée
+    // au minimum (champs connus, montants bornés, statuts initiaux seulement).
+    function isValidOrderCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+               'customerInfo', 'items', 'subtotal', 'shippingCost', 'totalAmount',
+               'status', 'paymentMethod', 'shippingAddress', 'userId',
+               'orderDate', 'waveSessionId'])
+        && d.keys().hasAll([
+               'customerInfo', 'items', 'totalAmount', 'status',
+               'paymentMethod', 'shippingAddress', 'orderDate'])
+        && d.customerInfo is map
+        && d.customerInfo.keys().hasOnly(['fullName', 'address', 'phone', 'email'])
+        && isNonEmptyString(d.customerInfo.fullName, 120)
+        && isNonEmptyString(d.customerInfo.phone, 30)
+        && d.items is list
+        && d.items.size() >= 1
+        && d.items.size() <= 50
+        && d.totalAmount is number
+        && d.totalAmount >= 0
+        && d.totalAmount <= 10000000
+        && (!('subtotal' in d) || (d.subtotal is number && d.subtotal >= 0 && d.subtotal <= 10000000))
+        && (!('shippingCost' in d) || (d.shippingCost is number && d.shippingCost >= 0 && d.shippingCost <= 1000000))
+        && d.status in ['En attente', 'En attente de paiement Wave']
+        && d.paymentMethod in ['cod', 'wave', 'pickup']
+        && d.shippingAddress is string
+        && d.shippingAddress.size() <= 400
+        && d.orderDate is timestamp
+        // Si un userId est fourni, il doit être celui du compte connecté.
+        && (!('userId' in d) || (isSignedIn() && d.userId == request.auth.uid));
     }
 
+    match /orders/{orderId} {
+      allow create: if isValidOrderCreate();
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.get('userId', '') == request.auth.uid);
+      // Seul l'admin modifie/supprime une commande.
+      // Note : le flux Wave actuel (src/lib/wave.ts) écrit côté serveur avec le
+      // SDK client non authentifié ; ses mises à jour (waveSessionId, statut)
+      // sont donc refusées par ces règles, comme avec les anciennes.
+      // Phase 2 : passer Wave par Firebase Admin SDK côté serveur.
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- Avis ----------
+    match /reviews/{reviewId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && isNonEmptyString(request.resource.data.comment, 2000);
+      allow read: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- Catalogue public, écriture admin ----------
+    // Lecture produits : publique pour compatibilité. Les anciens produits
+    // n'ont pas de champ isActive (undefined = actif) et les requêtes
+    // publiques actuelles ne filtrent pas sur isActive : restreindre la
+    // lecture ici casserait toute la liste dès qu'un produit est désactivé
+    // (les règles ne sont pas des filtres). Le masquage des produits
+    // désactivés est donc fait côté client en phase 1. Après migration
+    // (isActive=true sur tous les anciens produits) et adaptation des
+    // requêtes, on pourra restreindre : allow read: if isAdmin()
+    //   || resource.data.get('isActive', true) == true;
     match /products/{productId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /categories/{categoryId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /banners/{bannerId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
-    
+
     match /promotions/{promotionId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /site_settings/{settingId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Tout le reste est refusé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

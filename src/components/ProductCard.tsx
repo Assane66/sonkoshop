@@ -2,14 +2,14 @@
 'use client';
 
 import type { Product } from '@/types';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShoppingCart, CheckCircle, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
-import { optimizeCloudinaryUrl } from '@/lib/utils';
+import ProductImage from '@/components/ProductImage';
+import { getProductPricing, productHref } from '@/lib/product-utils';
 
 interface ProductCardProps {
   product: Product;
@@ -19,10 +19,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
 
-  const isPromo = product.promotionPrice && product.promotionPrice > 0 && product.promotionPrice < product.price;
-  const displayPrice = isPromo ? product.promotionPrice! : product.price;
-  const originalPrice = isPromo ? product.price : null;
-  const discountPercent = isPromo ? Math.round(((originalPrice! - displayPrice) / originalPrice!) * 100) : 0;
+  const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -45,28 +42,25 @@ export default function ProductCard({ product }: ProductCardProps) {
     });
   };
 
-  const displayImageUrl = product.imageUrls?.[0] ? optimizeCloudinaryUrl(product.imageUrls[0], 400) : 'https://placehold.co/600x400.png';
-  const displayImageAiHint = product.imageAiHint || 'product image';
-  const productLink = `/products/${product.slug || product.id}`;
+  const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/600x400.png';
+  const productLink = productHref(product);
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="h-full flex flex-col rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
+      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-red-600/40 transition-all duration-300 hover:shadow-2xl">
         {/* Image Container */}
-        <div className="relative w-full aspect-square bg-secondary overflow-hidden">
-          <Image
+        <div className="product-stage relative w-full aspect-square overflow-hidden">
+          <ProductImage
             src={displayImageUrl}
             alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-contain transition-transform duration-500 group-hover:scale-105 p-6"
-            data-ai-hint={displayImageAiHint}
-            onError={(e) => e.currentTarget.src = 'https://placehold.co/600x400.png'}
+            width={600}
+            sizes="(max-width: 640px) 50vw, (max-width: 1200px) 50vw, 33vw"
+            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
             loading="lazy"
           />
 
           {/* Badges */}
-          <div className="absolute top-4 left-4 flex flex-col gap-2">
+          <div className="absolute left-2 top-2 flex flex-col gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
             {isPromo && (
               <Badge className="bg-destructive text-white border-0 font-semibold px-3 py-1 text-xs">
                 -{discountPercent}%
@@ -90,30 +84,30 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Content */}
-        <div className="flex flex-col flex-grow p-4">
+        <div className="flex flex-grow flex-col p-3 sm:p-4">
           {/* Category */}
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+          <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:mb-2 sm:text-xs sm:tracking-widest">
             {product.category}
           </p>
 
           {/* Product Name */}
-          <h3 className="font-semibold text-base leading-snug text-foreground group-hover:text-primary transition-colors mb-3 line-clamp-2 flex-grow">
+          <h3 className="text-sm font-semibold leading-snug sm:text-base text-foreground group-hover:text-primary transition-colors mb-3 line-clamp-2 flex-grow">
             {product.name}
           </h3>
 
           {/* Pricing */}
-          <div className="mt-auto mb-4">
+          <div className="mb-3 mt-auto sm:mb-4">
             {isPromo ? (
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground line-through">
                   {originalPrice?.toLocaleString('fr-FR')} FCFA
                 </p>
-                <p className="text-lg font-bold text-foreground">
+                <p className="text-base font-bold text-foreground sm:text-lg">
                   {displayPrice.toLocaleString('fr-FR')} FCFA
                 </p>
               </div>
             ) : (
-              <p className="text-lg font-bold text-foreground">
+              <p className="text-base font-bold text-foreground sm:text-lg">
                 {displayPrice.toLocaleString('fr-FR')} FCFA
               </p>
             )}
@@ -121,7 +115,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Add to Cart Button */}
           <Button
-            className="w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
             disabled={product.stock === 0}
           >

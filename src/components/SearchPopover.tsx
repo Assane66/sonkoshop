@@ -11,6 +11,7 @@ import type { Product } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
 
 interface SearchPopoverProps {
@@ -49,12 +50,12 @@ export default function SearchPopover({ onResultClick, isSheet = false }: Search
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
       
-      const searchResults = allProducts.filter(product => 
+      const searchResults = allProducts.filter(product => isProductVisible(product) && (
         product.name.toLowerCase().includes(searchTermLower) || 
         (product.category && product.category.toLowerCase().includes(searchTermLower)) ||
         (product.description && product.description.toLowerCase().includes(searchTermLower)) ||
         (product.imageAiHint && product.imageAiHint.toLowerCase().includes(searchTermLower))
-      ).slice(0, 5); // Limit results to 5 for display
+      )).slice(0, 5); // Limit results to 5 for display
 
       setResults(searchResults);
       setIsLoading(false);
@@ -89,9 +90,8 @@ export default function SearchPopover({ onResultClick, isSheet = false }: Search
         {results.length > 0 ? (
           results.map((product) => {
             const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/100x100.png';
-            const isPromo = product.promotionPrice && product.promotionPrice < product.price;
-            const displayPrice = isPromo ? product.promotionPrice : product.price;
-            const productLink = `/products/${product.slug || product.id}`;
+            const { displayPrice } = getProductPricing(product);
+            const productLink = productHref(product);
 
             return (
               <Link

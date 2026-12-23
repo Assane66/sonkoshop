@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
-import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { listDocuments } from '@/lib/firestore-rest';
+import { generateSlug, isProductVisible, productHref } from '@/lib/product-utils';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
@@ -46,11 +46,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    // Fetch all products
-    const productsSnapshot = await getDocs(collection(db, 'products'));
-    const productPages: MetadataRoute.Sitemap = productsSnapshot.docs.map((doc) => {
-      const data = doc.data();
-      const slug = data.slug || doc.id;
+    // Lecture serveur via l'API REST Firestore (le SDK client côté serveur
+    // ne répond pas de façon fiable sur Vercel, cf. lib/firestore-rest.ts).
+    const products = await listDocuments('products', 300);
+    const productPages: MetadataRoute.Sitemap = products
+      .filter(isProductVisible)
+      .map((data) => {
+      const slug = generateSlug(data.slug || data.name || '') || data.id;
 
       // Boost priority for Senegal jerseys to help with Google sitelinks
       const isSenegalJersey = data.name?.toLowerCase().includes('sénégal') ||
@@ -58,19 +60,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         slug.includes('senegal');
 
       return {
-        url: `${baseUrl}/products/${slug}`,
+        url: `${baseUrl}${productHref(data)}`,
         lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: isSenegalJersey ? 0.95 : 0.8,
       };
     });
 
-    // Fetch all categories
-    const categoriesSnapshot = await getDocs(collection(db, 'categories'));
-    const categoryPages: MetadataRoute.Sitemap = categoriesSnapshot.docs.map((doc) => {
-      const data = doc.data();
+    // Catégories réelles présentes dans les produits (la collection
+    // categories contient des noms avec espaces en trop / sans produits).
+    const categoryNames = [...new Set(products.filter(isProductVisible).map((p) => (p.category || '').trim()).filter(Boolean))];
+    const categoryPages: MetadataRoute.Sitemap = categoryNames.map((name) => {
       return {
-        url: `${baseUrl}/products?category=${encodeURIComponent(data.name)}`,
+        url: `${baseUrl}/products?category=${encodeURIComponent(name)}`,
         lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.7,

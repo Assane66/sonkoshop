@@ -66,10 +66,11 @@ function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-sm shadow-xl">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl font-bold text-primary">Connexion</CardTitle>
-        <CardDescription>Accédez à votre compte Sonko Shop.</CardDescription>
+    <Card className="glass-card w-full max-w-sm">
+      <CardHeader className="space-y-2 text-center">
+        <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-red-600">Sonko Shop</p>
+        <CardTitle className="text-3xl font-black tracking-tight">Connexion admin</CardTitle>
+        <CardDescription>Espace réservé à l'administration Sonko Shop. Les clients commandent sans compte.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
@@ -83,6 +84,7 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               disabled={isLoading}
+              className="h-11 rounded-xl"
             />
           </div>
           <div className="space-y-2">
@@ -90,7 +92,7 @@ function LoginForm() {
               <Label htmlFor="password">Mot de passe</Label>
               <Link
                 href="/forgot-password"
-                className="text-sm text-primary hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-red-600 hover:underline"
               >
                 Mot de passe oublié ?
               </Link>
@@ -103,17 +105,15 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={isLoading}
+              className="h-11 rounded-xl"
             />
           </div>
-          {error && <p className="text-sm text-destructive text-center">{error}</p>}
+          {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-sm font-medium text-red-700">{error}</p>}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={isLoading}>
+          <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Se connecter'}
           </Button>
-          <div className="text-sm text-center text-muted-foreground">
-            Pas de compte ? <Link href="/register" className="text-primary hover:underline">Inscrivez-vous</Link>
-          </div>
         </CardFooter>
       </form>
     </Card>
@@ -124,8 +124,8 @@ function LoginForm() {
 // The main page component now wraps LoginForm in a Suspense boundary
 export default function LoginPage() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
-      <Suspense fallback={<Loader2 className="h-10 w-10 animate-spin text-primary" />}>
+    <div className="page-immersive flex min-h-screen items-center justify-center bg-neutral-950 bg-[radial-gradient(55%_45%_at_85%_8%,rgba(220,38,38,0.38),transparent_65%),radial-gradient(55%_45%_at_8%_95%,rgba(22,163,74,0.30),transparent_65%)] p-4">
+      <Suspense fallback={<Loader2 className="h-10 w-10 animate-spin text-red-500" />}>
         <LoginForm />
       </Suspense>
     </div>

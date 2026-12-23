@@ -17,7 +17,7 @@ import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { Loader2, Star } from 'lucide-react';
 import { Order, OrderItem } from '@/types';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import { Textarea } from '../ui/textarea';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '../ui/scroll-area';
@@ -118,8 +118,8 @@ export default function LeaveReviewDialog({ order, isOpen, onOpenChange }: Leave
             <div className="space-y-6 py-4">
             {unreviewedItems.length > 0 ? unreviewedItems.map(item => (
                 <div key={item.productId} className="flex gap-4 p-4 border rounded-lg">
-                <div className="relative w-20 h-20 flex-shrink-0">
-                    <Image src={item.imageUrl || 'https://placehold.co/100x100.png'} alt={item.productName} fill className="rounded-md object-cover" />
+                <div className="product-stage relative w-20 h-20 flex-shrink-0 overflow-hidden rounded-md">
+                    <ProductImage src={item.imageUrl || 'https://placehold.co/100x100.png'} alt={item.productName} width={600} sizes="80px" className="object-contain p-1.5" loading="lazy" />
                 </div>
                 <div className="flex-grow space-y-2">
                     <p className="font-semibold">{item.productName}</p>

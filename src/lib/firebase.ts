@@ -4,16 +4,7 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyB2zVrQ6TT2fI4XUDkjsUIpPlmPyWscD_Y",
-  authDomain: "lele-c3d7a.firebaseapp.com",
-  projectId: "lele-c3d7a",
-  storageBucket: "lele-c3d7a.firebasestorage.app",
-  messagingSenderId: "83757012188",
-  appId: "1:83757012188:web:13b15eb64c5939df189019",
-  measurementId: "G-605KFW3PDV"
-};
+import { firebaseConfig } from './firebase-config';
 
 // Initialize Firebase
 let app: ReturnType<typeof initializeApp>;
@@ -34,4 +25,4 @@ export const getFirebaseAuth = () => {
   return authInstance;
 };
 
-export { app, db };
+export { app, db, firebaseConfig };

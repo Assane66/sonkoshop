@@ -3,7 +3,7 @@
 
 import { useCart, type CartItem } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import { Trash2, Plus, Minus, ShoppingCart, XCircle, CreditCard, Edit, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -54,25 +54,36 @@ export default function CartPage() {
 
   if (cartItems.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <ShoppingCart className="mx-auto h-24 w-24 text-primary mb-6" />
-        <h1 className="text-3xl font-semibold mb-4">Votre panier est vide</h1>
-        <p className="text-muted-foreground mb-8">
-          Parcourez nos produits et ajoutez vos articles préférés.
-        </p>
-        <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
-          <Link href="/products">Commencer vos achats</Link>
-        </Button>
+      <div className="page-immersive container mx-auto px-4 py-12 sm:py-16">
+        <div className="glass-card mx-auto max-w-lg p-8 text-center sm:p-12">
+          <div className="relative mx-auto mb-6 w-fit">
+            <span aria-hidden className="absolute -left-6 -top-4 h-16 w-16 rounded-full bg-red-500/25 blur-2xl" />
+            <span aria-hidden className="absolute -bottom-4 -right-6 h-16 w-16 rounded-full bg-green-500/25 blur-2xl" />
+            <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-neutral-950 text-white ring-8 ring-neutral-950/10">
+              <ShoppingCart className="h-11 w-11" />
+            </span>
+          </div>
+          <h1 className="mb-3 text-3xl font-black tracking-tight sm:text-4xl">Votre panier est vide</h1>
+          <p className="mb-8 text-muted-foreground">
+            Parcourez nos produits et ajoutez vos articles préférés.
+          </p>
+          <Button asChild size="lg" className="h-12 rounded-full bg-red-600 px-8 text-base font-bold text-white hover:bg-red-500">
+            <Link href="/products">Commencer vos achats</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-primary">Votre Panier</h1>
+    <div className="page-immersive container mx-auto px-4 py-8 sm:py-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-600">Sonko Shop</p>
+          <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">Votre Panier</h1>
+        </div>
         {cartItems.length > 0 && (
-            <Button variant="outline" onClick={() => { clearCart(); toast({title: "Panier vidé"})}} className="text-destructive hover:text-destructive border-destructive hover:border-destructive/80">
+            <Button variant="outline" onClick={() => { clearCart(); toast({title: "Panier vidé"})}} className="rounded-full border-red-200 font-semibold text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700">
                 <XCircle className="mr-2 h-4 w-4" /> Vider le panier
             </Button>
         )}
@@ -80,85 +91,89 @@ export default function CartPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {cartItems.map((item, index) => (
-            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="flex flex-col sm:flex-row items-center p-4 shadow-md gap-4">
-              <div className="relative w-24 h-24 sm:w-20 sm:h-20 flex-shrink-0">
-                <Image
+            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="glass-card stagger-item grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 p-3 sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:p-5" style={{ animationDelay: `${index * 60}ms` }}>
+              <div className="product-stage relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
+                <ProductImage
                   src={item.imageUrls?.[0] || 'https://placehold.co/100x100.png'}
                   alt={item.name}
-                  fill
+                  width={600}
                   sizes="100px"
-                  className="rounded object-cover"
-                  data-ai-hint={item.imageAiHint || 'product image cart'}
+                  className="product-shadow object-contain p-1.5"
+                  loading="lazy"
                 />
               </div>
-              <div className="flex-grow text-center sm:text-left">
-                <h2 className="text-lg font-semibold">{item.name}</h2>
+              <div className="min-w-0 flex-1 text-left">
+                <h2 className="break-words text-base font-bold leading-snug tracking-tight sm:text-lg">{item.name}</h2>
                 {item.selectedSize && <p className="text-sm text-muted-foreground">Taille: {item.selectedSize}</p>}
                 {item.customization && (
-                    <div className="text-xs text-muted-foreground mt-1 bg-muted/50 p-2 rounded-md">
-                        <p className="font-semibold text-primary/80 flex items-center gap-1"><Tag className="h-3 w-3"/> Personnalisation (+{((item.customizationCost || 0) * item.quantity).toLocaleString('fr-FR')} FCFA)</p>
+                    <div className="mt-2 rounded-xl bg-muted/50 p-2.5 text-xs text-muted-foreground">
+                        <p className="flex items-center gap-1 font-semibold text-red-600"><Tag className="h-3 w-3"/> Personnalisation (+{((item.customizationCost || 0) * item.quantity).toLocaleString('fr-FR')} FCFA)</p>
                         <p>Nom: <span className="font-medium">{item.customization.name}</span></p>
                         <p>Numéro: <span className="font-medium">{item.customization.number}</span></p>
                         {item.customization.bottomText && <p>Texte bas: <span className="font-medium">{item.customization.bottomText}</span></p>}
                     </div>
                 )}
-                <p className="text-md font-semibold mt-1">
+                <p className="mt-2 text-lg font-black tracking-tight">
                   Total Article: {((item.priceInCart + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA
                  </p>
               </div>
-              <div className="flex items-center space-x-2 my-2 sm:my-0">
-                <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity - 1)} disabled={item.quantity <= 1}>
+              <div className="col-span-2 flex items-center justify-between gap-2 border-t border-neutral-950/5 pt-3 sm:col-span-1 sm:justify-start sm:border-0 sm:pt-0">
+                <span className="text-sm font-semibold text-muted-foreground sm:hidden">Quantité</span>
+                <div className="flex items-center space-x-2">
+                <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity - 1)} disabled={item.quantity <= 1} className="rounded-full">
                   <Minus className="h-4 w-4" />
                 </Button>
                 <Input
                     type="number"
                     value={item.quantity}
                     onChange={(e) => handleUpdateQuantity(item, parseInt(e.target.value, 10))}
-                    className="w-14 text-center h-9"
+                    className="h-11 w-14 rounded-xl text-center font-bold"
                     min="1"
                     max={item.stock}
                   />
-                <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity + 1)} disabled={item.quantity >= item.stock}>
+                <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity + 1)} disabled={item.quantity >= item.stock} className="rounded-full">
                   <Plus className="h-4 w-4" />
                 </Button>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item)} className="text-destructive hover:text-destructive/80">
+                </div>
+              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item)} className="ml-auto min-h-11 min-w-11 rounded-full text-red-600 hover:bg-red-50 hover:text-red-700 sm:ml-0">
                 <Trash2 className="h-5 w-5" />
                 <span className="sr-only">Retirer</span>
               </Button>
+              </div>
             </Card>
           ))}
         </div>
         <div className="lg:col-span-1">
-          <Card className="shadow-lg sticky top-24"> {/* Sticky summary */}
+          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl"> {/* Sticky summary */}
             <CardHeader>
-              <CardTitle className="text-xl">Résumé de la commande</CardTitle>
+              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
+              <CardTitle className="text-xl font-black tracking-tight">Résumé de la commande</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex justify-between">
+              <div className="flex justify-between text-white/70">
                 <span>Sous-total ({getCartTotalItems()} articles)</span>
-                <span>{subtotal.toLocaleString('fr-FR')} FCFA</span>
+                <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-white/70">
                 <span>Livraison</span>
-                <span className={shippingCost === 0 ? "text-primary" : ""}>
+                <span className={shippingCost === 0 ? "font-semibold text-green-400" : "font-semibold text-white"}>
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>
               </div>
-              <Separator />
-              <div className="flex justify-between font-bold text-lg">
-                <span>Total Général</span>
-                <span>{grandTotal.toLocaleString('fr-FR')} FCFA</span>
+              <Separator className="bg-white/15" />
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-bold">Total Général</span>
+                <span className="text-2xl font-black tracking-tight text-red-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-3">
-              <Button size="lg" className="w-full bg-primary hover:bg-primary/90" asChild>
+              <Button size="lg" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" asChild>
                 <Link href="/checkout">
                     <CreditCard className="mr-2 h-5 w-5" />
                     Passer à la caisse
                 </Link>
               </Button>
-               <Button asChild variant="outline" className="w-full">
+               <Button asChild variant="outline" className="h-11 w-full rounded-full border-white/25 bg-transparent font-semibold text-white hover:bg-white/10 hover:text-white">
                 <Link href="/products">Continuer les achats</Link>
               </Button>
             </CardFooter>

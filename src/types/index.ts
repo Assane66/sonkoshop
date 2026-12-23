@@ -13,6 +13,7 @@ export type Product = {
   imageUrls: string[];
   stock: number;
   sizes?: string[];
+  isActive?: boolean; // undefined = actif (compatibilité anciens produits)
   featured?: boolean; // Pour la section "TOP PRODUITS"
   isBonPlan?: boolean; // Pour la section "BONS PLANS"
   imageAiHint?: string;

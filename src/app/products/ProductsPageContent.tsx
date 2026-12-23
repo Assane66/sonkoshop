@@ -6,11 +6,12 @@ import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import type { Product, SiteCategory } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PackageOpen, Loader2, ArrowUpDown } from 'lucide-react';
+import { PackageOpen, Loader2, Flame, Truck } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
+import { categoryMatches, getProductPricing, isProductVisible, resolveCategoryName } from '@/lib/product-utils';
 
 export default function ProductsPageContent({ initialCategories }: { initialCategories: SiteCategory[] }) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -24,6 +25,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
   });
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const promoOnly = searchParams.get('promo') === '1';
 
   // Fetch all products from Firestore
   useEffect(() => {
@@ -52,10 +54,12 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           featured: data.featured || false,
           imageAiHint: data.imageAiHint || '',
           promotionPrice: data.promotionPrice || null,
+          isActive: data.isActive,
+          isBonPlan: data.isBonPlan || false,
           slug: data.slug || '',
         } as Product;
       });
-      setAllProducts(fetchedProducts);
+      setAllProducts(fetchedProducts.filter(isProductVisible));
       setIsLoading(false);
     }, (error) => {
       console.error("ProductsPage: Error fetching products:", error);
@@ -66,26 +70,45 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     return () => unsubscribe();
   }, [toast]);
 
-  // Handle initial category filter from URL
+  // Catégorie d'URL résolue vers le nom réel en base : les données contiennent
+  // des espaces en trop (« Chaussures », « Maillot ») et les liens utilisent
+  // d'autres formes (« Maillots », « Équipements »). Sans résolution, le
+  // filtre exact donnait « Aucun résultat ».
+  const categoryFromUrl = searchParams.get('category');
+  const resolvedCategory = categoryFromUrl
+    ? resolveCategoryName(categoryFromUrl, [
+        ...new Set(allProducts.map((p) => p.category).filter(Boolean)),
+        ...initialCategories.map((c) => c.name),
+      ]) || decodeURIComponent(categoryFromUrl)
+    : null;
+
   useEffect(() => {
-    const categoryFromUrl = searchParams.get('category');
-    if (categoryFromUrl) {
-      setActiveFilters(prev => ({
-        ...prev,
-        categories: [decodeURIComponent(categoryFromUrl)],
-      }));
+    if (resolvedCategory) {
+      setActiveFilters(prev =>
+        prev.categories.length === 1 && prev.categories[0] === resolvedCategory
+          ? prev
+          : { ...prev, categories: [resolvedCategory] },
+      );
     }
-  }, [searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedCategory]);
 
   // Apply filters and sorting
   useEffect(() => {
     let productsToFilter = [...allProducts];
 
-    // Category filter
+    // Category filter (correspondance insensible casse/accents/espaces/pluriel)
     if (activeFilters.categories.length > 0) {
       productsToFilter = productsToFilter.filter(p =>
-        p.category && activeFilters.categories.includes(p.category)
+        p.category && activeFilters.categories.some((c) => categoryMatches(p.category, c))
       );
+    }
+
+    // Bons plans : promos réellement valides uniquement
+    if (promoOnly) {
+      productsToFilter = productsToFilter
+        .filter(p => getProductPricing(p).isPromo)
+        .sort((a, b) => getProductPricing(b).discountPercent - getProductPricing(a).discountPercent);
     }
 
     // Size filter
@@ -98,15 +121,15 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     // Price range filter
     if (activeFilters.priceRange) {
       productsToFilter = productsToFilter.filter(p => {
-        const currentPrice = (p.promotionPrice && p.promotionPrice > 0) ? p.promotionPrice : p.price;
+        const currentPrice = getProductPricing(p).displayPrice;
         return currentPrice >= activeFilters.priceRange[0] && currentPrice <= activeFilters.priceRange[1];
       });
     }
 
     // Apply sorting
     const sortedProducts = [...productsToFilter].sort((a, b) => {
-      const priceA = (a.promotionPrice && a.promotionPrice > 0) ? a.promotionPrice : a.price;
-      const priceB = (b.promotionPrice && b.promotionPrice > 0) ? b.promotionPrice : b.price;
+      const priceA = getProductPricing(a).displayPrice;
+      const priceB = getProductPricing(b).displayPrice;
 
       switch (sortBy) {
         case 'price-asc':
@@ -126,7 +149,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     });
 
     setFilteredProducts(sortedProducts);
-  }, [activeFilters, allProducts, sortBy]);
+  }, [activeFilters, allProducts, sortBy, promoOnly]);
 
   const handleFilterChange = (filters: any) => {
     setActiveFilters(filters);
@@ -134,57 +157,79 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
 
   if (isLoading && allProducts.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-24 text-center">
+      <div className="page-immersive container mx-auto px-4 py-24 text-center">
         <div className="flex flex-col items-center justify-center">
-          <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-          <p className="text-lg text-muted-foreground font-medium">Chargement des produits...</p>
+          <Loader2 className="mb-4 h-12 w-12 animate-spin text-red-600" />
+          <p className="text-sm font-extrabold uppercase tracking-[0.25em] text-muted-foreground">Chargement des produits...</p>
         </div>
       </div>
     );
   }
 
+  const pageTitle = promoOnly ? 'Bons Plans' : resolvedCategory ? resolvedCategory.trim() : 'Nos Produits';
+  const pageKicker = promoOnly ? 'Promotions en cours' : resolvedCategory ? 'Catégorie' : 'Boutique Sonko Shop';
+
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        {/* Hero Section */}
-        <div className="mb-12">
-          <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-4 tracking-tight">
-            Nos Produits
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            Découvrez notre collection complète de vêtements et équipements sportifs de qualité premium.
-          </p>
+    <div className="page-immersive min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-6 md:py-10">
+        {/* Bandeau titre immersif, même scène sombre que l'accueil */}
+        <div className="immersive-hero-band mb-6 px-5 py-8 sm:mb-10 sm:px-6 sm:py-10 md:px-12 md:py-14">
+          <div
+            aria-hidden
+            className="text-outline pointer-events-none absolute -bottom-8 right-2 select-none whitespace-nowrap text-[7rem] font-black leading-none tracking-tight opacity-40 md:text-[10rem]"
+          >
+            SONKO
+          </div>
+          <div className="relative">
+            <p className="band-kicker mb-3 flex items-center gap-2">
+              {promoOnly && <Flame className="h-4 w-4" />}
+              {pageKicker}
+            </p>
+            <h1 className="mb-4 break-words text-4xl font-black uppercase leading-[0.95] tracking-tight sm:text-5xl md:text-7xl">
+              {pageTitle}
+            </h1>
+            <p className="max-w-2xl text-base text-white/70 md:text-lg">
+              {promoOnly
+                ? 'Toutes les promotions en cours, plus grosse réduction d\'abord.'
+                : 'Découvrez notre collection complète de vêtements et équipements sportifs de qualité premium.'}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
+                {filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''}
+              </span>
+              <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
+                <Truck className="h-4 w-4 text-green-400" />
+                Livraison 24h partout au Sénégal
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar Filters */}
-          <aside className="w-full lg:w-72 flex-shrink-0">
-            <div className="sticky top-24">
-              <ProductFilters
-                onFilterChange={handleFilterChange}
-                initialCategory={searchParams.get('category')}
-                initialCategories={initialCategories}
-              />
-            </div>
+        <div className="flex flex-col gap-5 lg:flex-row lg:gap-8">
+          {/* Sidebar Filters (sticky desktop porté par ProductFilters) */}
+          <aside className="w-full flex-shrink-0 lg:w-72">
+            <ProductFilters
+              onFilterChange={handleFilterChange}
+              initialCategory={resolvedCategory}
+              initialCategories={initialCategories}
+              fallbackCategories={[...new Set(allProducts.map((p) => p.category).filter(Boolean))].sort()}
+            />
           </aside>
 
           {/* Products Grid */}
           <main className="flex-1 min-w-0">
             {/* Top Bar: Results Count & Sorting */}
             {!isLoading && filteredProducts.length > 0 && (
-              <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-border">
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground text-base">{filteredProducts.length}</span>
-                    {' '}
-                    produit{filteredProducts.length > 1 ? 's' : ''} trouvé{filteredProducts.length > 1 ? 's' : ''}
-                  </p>
-                </div>
+              <div className="mb-5 flex flex-col items-stretch justify-between gap-3 rounded-3xl border border-border bg-card px-4 py-4 sm:mb-8 sm:px-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)] sm:flex-row sm:items-center">
+                <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
+                  <span className="text-2xl font-black leading-none tracking-tight text-neutral-950">{filteredProducts.length}</span>
+                  produit{filteredProducts.length > 1 ? 's' : ''} trouvé{filteredProducts.length > 1 ? 's' : ''}
+                </p>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-muted-foreground font-medium">Trier par</span>
+                  <span className="shrink-0 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">Trier par</span>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-48 rounded-lg border-border">
+                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-red-600">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -202,26 +247,34 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
 
             {/* Empty States */}
             {(!isLoading && allProducts.length === 0) ? (
-              <div className="text-center py-24">
-                <PackageOpen className="mx-auto h-16 w-16 text-muted-foreground mb-4 opacity-40" />
-                <p className="text-2xl font-semibold text-foreground mb-2">Aucun produit disponible</p>
+              <div className="glass-card animate-fade-up px-6 py-20 text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/10">
+                  <PackageOpen className="h-8 w-8 text-red-600" />
+                </div>
+                <p className="mb-2 text-3xl font-black tracking-tight text-foreground">Aucun produit disponible</p>
                 <p className="text-muted-foreground">La boutique sera bientôt approvisionnée</p>
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-                {filteredProducts.map((product) => (
-                  <div key={product.id} className="animate-fade-in">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
+                {filteredProducts.map((product, i) => (
+                  <div
+                    key={product.id}
+                    className="stagger-item"
+                    style={{ animationDelay: `${(i % 12) * 40}ms` }}
+                  >
                     <ProductCard product={product} />
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-24">
-                <PackageOpen className="mx-auto h-16 w-16 text-muted-foreground mb-4 opacity-40" />
-                <p className="text-2xl font-semibold text-foreground mb-2">Aucun résultat</p>
-                <p className="text-muted-foreground mb-4">Aucun produit ne correspond à vos critères</p>
+              <div className="glass-card animate-fade-up px-6 py-20 text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/10">
+                  <PackageOpen className="h-8 w-8 text-red-600" />
+                </div>
+                <p className="mb-2 text-3xl font-black tracking-tight text-foreground">Aucun résultat</p>
+                <p className="mb-4 text-muted-foreground">Aucun produit ne correspond à vos critères</p>
                 {(activeFilters.categories.length > 0 || activeFilters.sizes.length > 0) && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm font-medium text-muted-foreground">
                     Essayez d'élargir votre recherche ou de modifier vos filtres
                   </p>
                 )}

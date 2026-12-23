@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, ShoppingCart } from 'lucide-react';
@@ -67,39 +67,45 @@ export default function UserOrdersPage() {
 
   if (isLoading) {
     return (
-        <div className="flex flex-col items-center justify-center h-64 space-y-3">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <div className="page-immersive flex h-64 flex-col items-center justify-center space-y-3">
+            <Loader2 className="h-12 w-12 animate-spin text-red-600" />
             <p className="text-muted-foreground">Chargement de vos commandes...</p>
         </div>
     );
   }
 
   return (
-    <>
-      <Card className="shadow-sm">
-        <CardHeader>
-          <CardTitle>Mes Commandes</CardTitle>
-          <CardDescription>Voici la liste de toutes les commandes que vous avez passées.</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="page-immersive space-y-6">
+      <div className="immersive-hero-band px-6 py-8 sm:px-8 sm:py-10">
+        <p aria-hidden className="text-outline pointer-events-none absolute -right-2 top-1 select-none text-6xl font-black leading-none tracking-tighter sm:text-7xl">
+          COMMANDES
+        </p>
+        <div className="relative">
+          <p className="band-kicker">Mon compte</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Mes Commandes</h1>
+          <p className="mt-2 max-w-xl text-white/70">Voici la liste de toutes les commandes que vous avez passées.</p>
+        </div>
+      </div>
+      <Card className="glass-card stagger-item overflow-hidden">
+        <CardContent className="pt-6">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID Commande</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-xs font-extrabold uppercase tracking-widest">ID Commande</TableHead>
+                <TableHead className="text-xs font-extrabold uppercase tracking-widest">Date</TableHead>
+                <TableHead className="text-xs font-extrabold uppercase tracking-widest">Total</TableHead>
+                <TableHead className="text-xs font-extrabold uppercase tracking-widest">Statut</TableHead>
+                <TableHead className="text-right text-xs font-extrabold uppercase tracking-widest">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {orders.length > 0 ? orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium text-primary">#{order.id.substring(0, 8)}</TableCell>
+                <TableRow key={order.id} className="transition-colors hover:bg-muted/40">
+                  <TableCell className="font-bold">#{order.id.substring(0, 8)}</TableCell>
                   <TableCell>{new Date(order.orderDate as string).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
-                  <TableCell>{order.totalAmount.toLocaleString('fr-FR')} FCFA</TableCell>
+                  <TableCell className="font-bold">{order.totalAmount.toLocaleString('fr-FR')} FCFA</TableCell>
                   <TableCell>
-                    <Badge className={cn("text-xs", getStatusBadgeClass(order.status))}>{order.status}</Badge>
+                    <Badge className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold shadow-none hover:bg-transparent", getStatusBadgeClass(order.status))}>{order.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     {/* Action button space, can be used for "View Details" in the future */}
@@ -108,10 +114,16 @@ export default function UserOrdersPage() {
               )) : (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground py-16">
-                    <ShoppingCart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                    <p className="font-semibold">Vous n'avez aucune commande.</p>
+                    <span className="relative mx-auto mb-5 flex w-fit">
+                      <span aria-hidden className="absolute -left-4 -top-3 h-12 w-12 rounded-full bg-red-500/25 blur-2xl" />
+                      <span aria-hidden className="absolute -bottom-3 -right-4 h-12 w-12 rounded-full bg-green-500/25 blur-2xl" />
+                      <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-neutral-950 text-white ring-8 ring-neutral-950/10">
+                        <ShoppingCart className="h-7 w-7" />
+                      </span>
+                    </span>
+                    <p className="text-lg font-black tracking-tight text-foreground">Vous n&apos;avez aucune commande.</p>
                     <p className="text-sm">Parcourez nos produits pour commencer.</p>
-                    <Button asChild size="sm" className="mt-4">
+                    <Button asChild size="sm" className="mt-5 h-11 rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-500">
                       <Link href="/products">Voir les produits</Link>
                     </Button>
                   </TableCell>
@@ -121,6 +133,6 @@ export default function UserOrdersPage() {
           </Table>
         </CardContent>
       </Card>
-    </>
+    </div>
   );
 }
