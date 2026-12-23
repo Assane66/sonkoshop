@@ -101,7 +101,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       {wearable && (
         <TryOnCharacter
           product={product}
-          imageUrl={mainImageUrl}
+          flockable={flockable}
           flockEnabled={flockable && customizationEnabled}
           flockName={customizationName}
           flockNumber={customizationNumber}

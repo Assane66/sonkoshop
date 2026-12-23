@@ -172,20 +172,22 @@ body {
 .tryon-scene { perspective: 1100px; }
 .tryon-inner { transform-style: preserve-3d; will-change: transform; }
 .tryon-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-/* Forme maillot/t-shirt calée sur la silhouette du t-shirt blanc du
-   personnage : superposition OPAQUE (le multiply délavait les maillots
-   clairs en fantôme), épaules arrondies en points rapprochés, manches
-   courtes qui couvrent celles du personnage sans double manche, côtés
-   légèrement rentrés, ourlet courbe. Aucun bord droit rectangulaire. */
+/* Forme maillot/t-shirt calée sur le mannequin TORSE NU (aucun
+   vêtement de base) : superposition OPAQUE strictement DANS les
+   limites du corps — la découpe ne dépasse jamais les épaules/bras,
+   donc le fond blanc de la photo produit ne crée plus d'arcs « cape ».
+   Col à la base du cou, épaules suivant la pente du corps, manches
+   courtes sur les bras, côtés rentrés, ourlet courbe à la ceinture. */
 .tryon-garment {
   clip-path: polygon(
-    37% 0.5%, 43% 2.5%, 50% 3.5%, 57% 2.5%, 63% 0.5%,
-    70% 2%, 76% 5%, 81% 9%, 85% 14%, 88% 20%, 89.5% 26%,
-    88% 31%, 84% 35%, 80% 37.5%,
-    79% 55%, 78.5% 75%, 78% 92%,
-    72% 97.5%, 62% 99.5%, 50% 100%, 38% 99.5%, 28% 97.5%, 22% 92%,
-    21.5% 75%, 21% 55%, 20% 37.5%,
-    16% 35%, 12% 31%, 10.5% 26%, 12% 20%, 15% 14%, 19% 9%, 24% 5%, 30% 2%
+    28% 8.5%, 36% 10.5%, 44% 11.7%, 50% 12.1%, 56% 11.7%, 64% 10.5%, 72% 8.5%,
+    79% 10.5%, 85% 13%, 89% 16.5%, 92% 21%, 92.5% 28%, 92% 35%, 90% 41%,
+    84% 45%, 78% 47%,
+    78% 60%, 78.5% 78%, 78% 93%,
+    72% 97.5%, 62% 99.5%, 50% 100%, 38% 99.5%, 28% 97.5%, 22% 93%,
+    21.5% 78%, 22% 60%,
+    22% 47%, 16% 45%, 10% 41%, 8% 35%, 7.5% 28%, 8% 21%, 11% 16.5%,
+    15% 13%, 21% 10.5%
   );
 }
 .tryon-garment-shade {

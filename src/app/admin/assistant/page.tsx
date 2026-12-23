@@ -285,7 +285,7 @@ export default function AdminAssistantPage() {
           >
             <Camera className="h-10 w-10 text-muted-foreground" />
             <span className="font-semibold">Ajouter une photo</span>
-            <span className="text-sm text-muted-foreground">La première photo sera l&apos;image principale.</span>
+            <span className="text-sm text-muted-foreground">1re photo = devant du produit, 2e photo = derrière. Le mannequin d&apos;essayage portera le devant de face et le derrière de dos ; avec une seule photo, seule la face sera montrée.</span>
           </Label>
           <Input id="assistant-photo" type="file" accept="image/*" multiple className="hidden" onChange={handlePhotos} />
           {previews.length > 0 && (

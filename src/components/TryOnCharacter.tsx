@@ -9,30 +9,44 @@ import type { Product } from '@/types';
 
 interface TryOnCharacterProps {
   product: Product;
-  /** Image produit actuellement sélectionnée dans la galerie. */
-  imageUrl: string;
+  /** Maillot floquable (seul cas où un dos est fabriqué sans 2e photo). */
+  flockable?: boolean;
   flockName?: string;
   flockNumber?: string;
   flockEnabled?: boolean;
 }
 
 /**
- * Essayage léger : un personnage photo (face/dos) qui « porte » l'image
- * du produit superposée en opaque sur le torse, découpée au plus près de
- * la silhouette de son t-shirt (épaules arrondies, manches courtes,
- * ourlet courbe). De dos, jamais l'image de face : un lavis de couleur
- * (photo fortement floutée) donne la teinte du tissu sous le flocage.
+ * Essayage léger : un mannequin photo TORSE NU (face/dos, aucun
+ * vêtement de base) qui porte directement le produit, superposé en
+ * opaque et découpé dans les limites de son corps (épaules, manches
+ * courtes sur les bras, ourlet courbe à la ceinture), à sa taille.
+ *
+ * Règle photos (décision boutique) :
+ * - 2 photos produit : imageUrls[0] = devant porté de face,
+ *   imageUrls[1] = derrière porté de dos, rotation complète.
+ * - 1 seule photo : face uniquement, on ne fabrique pas de dos à
+ *   partir de la photo de face. Exception : maillot floquable, où le
+ *   dos montre l'aperçu nom/numéro sur un panneau uni couleur du
+ *   maillot (lavis flouté). Haut non floquable à 1 photo : pas de
+ *   bouton Dos, rotation limitée à la face.
+ *
  * Rotation au glisser en CSS 3D (rotateY), aucun moteur 3D lourd.
- * Limite honnête : c'est une superposition d'image, pas un vrai modèle 3D
- * du vêtement — le rendu dépend de la photo produit (fond clair = meilleur).
+ * Limite honnête : superposition d'image, pas un vrai modèle 3D du
+ * vêtement — le rendu dépend de la photo produit (fond clair = meilleur).
  */
 export default function TryOnCharacter({
   product,
-  imageUrl,
+  flockable = false,
   flockName = '',
   flockNumber = '',
   flockEnabled = false,
 }: TryOnCharacterProps) {
+  const frontImageUrl = product.imageUrls?.[0] || '';
+  const backImageUrl = product.imageUrls?.[1] || '';
+  const hasRealBack = Boolean(backImageUrl);
+  // Dos affichable : vraie photo derrière, ou panneau flocage maillot.
+  const hasBack = hasRealBack || flockable;
   const [angle, setAngle] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ startX: number; startAngle: number } | null>(null);
@@ -53,39 +67,45 @@ export default function TryOnCharacter({
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current) return;
-    setAngle(dragRef.current.startAngle + (e.clientX - dragRef.current.startX) * 0.7);
+    const next = dragRef.current.startAngle + (e.clientX - dragRef.current.startX) * 0.7;
+    // Sans dos affichable : petit balancement de face seulement,
+    // jamais de rotation vers un faux dos.
+    setAngle(hasBack ? next : Math.max(-32, Math.min(32, next)));
   };
   const endDrag = () => {
     dragRef.current = null;
     setDragging(false);
     // On se recale en douceur sur la face ou le dos le plus proche.
-    setAngle((a) => Math.round(a / 180) * 180);
+    setAngle((a) => (hasBack ? Math.round(a / 180) * 180 : 0));
   };
 
   const garment = (back: boolean) => (
     <div
       aria-hidden
       className="tryon-garment absolute overflow-hidden"
-      style={{ left: '27.5%', top: '16%', width: '45%', height: '34.5%' }}
+      style={{ left: '29%', top: '15%', width: '42%', height: '34.5%' }}
     >
       <Image
-        src={optimizeCloudinaryUrl(imageUrl, 600)}
+        src={optimizeCloudinaryUrl(back && hasRealBack ? backImageUrl : frontImageUrl, 600)}
         alt=""
         fill
         sizes="320px"
         className="object-cover"
         style={
-          back
+          back && !hasRealBack
             ? {
-                // Dos : lavis de couleur seulement — flou fort pour ne
-                // garder que la teinte du tissu, aucun logo reconnaissable.
-                objectPosition: 'center 30%',
-                transform: 'scale(1.35)',
+                // Dos flocage sans photo derrière : panneau uni couleur
+                // du maillot (lavis flouté), jamais la photo de face nette.
+                objectPosition: 'center 28%',
+                transform: 'scale(1.5)',
                 filter: 'blur(24px) saturate(1.3) contrast(1.05) brightness(1.03)',
               }
             : {
-                objectPosition: 'center 30%',
-                transform: 'scale(1.18)',
+                // Zoom serré : le vêtement remplit la découpe à la taille
+                // du mannequin, le fond blanc de la photo (et un
+                // éventuel cintre) reste dehors.
+                objectPosition: 'center 26%',
+                transform: 'scale(1.45)',
                 filter: 'contrast(1.03) saturate(1.04)',
               }
         }
@@ -151,21 +171,23 @@ export default function TryOnCharacter({
           >
             Face
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={showingBack ? 'default' : 'outline'}
-            className={showingBack ? 'rounded-full bg-red-600 text-white hover:bg-red-500' : 'rounded-full border-white/30 bg-transparent text-white hover:bg-white hover:text-black'}
-            onClick={() => setAngle((a) => Math.round((a - 180) / 360) * 360 + 180)}
-          >
-            Dos
-          </Button>
+          {hasBack && (
+            <Button
+              type="button"
+              size="sm"
+              variant={showingBack ? 'default' : 'outline'}
+              className={showingBack ? 'rounded-full bg-red-600 text-white hover:bg-red-500' : 'rounded-full border-white/30 bg-transparent text-white hover:bg-white hover:text-black'}
+              onClick={() => setAngle((a) => Math.round((a - 180) / 360) * 360 + 180)}
+            >
+              Dos
+            </Button>
+          )}
         </div>
       </div>
 
       <div
         role="img"
-        aria-label={`Aperçu du produit ${product.name?.trim() || ''} porté par un personnage, ${showingBack ? 'vue de dos' : 'vue de face'}. Glisse horizontalement pour le tourner.`}
+        aria-label={`Aperçu du produit ${product.name?.trim() || ''} porté par un personnage, ${showingBack ? 'vue de dos' : 'vue de face'}.${hasBack ? ' Glisse horizontalement pour le tourner.' : ''}`}
         className={`tryon-scene relative mx-auto aspect-[2/3] w-full max-w-[430px] touch-pan-y select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -180,14 +202,14 @@ export default function TryOnCharacter({
           }}
         >
           {face(false)}
-          {face(true)}
+          {hasBack && face(true)}
         </div>
       </div>
 
       <p className="flex items-center justify-center gap-2 px-5 pb-5 pt-1 text-sm text-white/70">
         <MoveHorizontal className="h-4 w-4" />
-        Glisse pour tourner le personnage
-        <RotateCcw className="ml-1 h-4 w-4" />
+        {hasBack ? 'Glisse pour tourner le personnage' : 'Vue de face'}
+        {hasBack && <RotateCcw className="ml-1 h-4 w-4" />}
         <span className="text-white/50">Aperçu indicatif</span>
       </p>
     </div>
