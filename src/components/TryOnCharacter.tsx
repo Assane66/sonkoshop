@@ -83,7 +83,7 @@ export default function TryOnCharacter({
     <div
       aria-hidden
       className="tryon-garment absolute overflow-hidden"
-      style={{ left: '29%', top: '15%', width: '42%', height: '34.5%' }}
+      style={{ left: '22%', top: '12.2%', width: '56%', height: '37.3%' }}
     >
       <Image
         src={optimizeCloudinaryUrl(back && hasRealBack ? backImageUrl : frontImageUrl, 600)}
@@ -96,16 +96,19 @@ export default function TryOnCharacter({
             ? {
                 // Dos flocage sans photo derrière : panneau uni couleur
                 // du maillot (lavis flouté), jamais la photo de face nette.
-                objectPosition: 'center 28%',
+                objectPosition: 'center 30%',
                 transform: 'scale(1.5)',
                 filter: 'blur(24px) saturate(1.3) contrast(1.05) brightness(1.03)',
               }
             : {
-                // Zoom serré : le vêtement remplit la découpe à la taille
-                // du mannequin, le fond blanc de la photo (et un
-                // éventuel cintre) reste dehors.
-                objectPosition: 'center 26%',
-                transform: 'scale(1.45)',
+                // Zoom léger seulement : la découpe suit la silhouette
+                // du vêtement dans la photo (manches courtes incluses,
+                // posées sur le haut des bras nus). Un zoom fort
+                // rognait les manches et donnait un panneau sans
+                // manches ; vérifié en composite sur le maillot
+                // Sénégal (conteneur 56 % × 37,3 %, zoom 1,15).
+                objectPosition: 'center 42%',
+                transform: 'scale(1.15)',
                 filter: 'contrast(1.03) saturate(1.04)',
               }
         }
