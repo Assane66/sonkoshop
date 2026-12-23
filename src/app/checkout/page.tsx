@@ -21,6 +21,7 @@ import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 import { OrderStatus, type Order, type CustomerInfo, type OrderItem, type SiteSettings } from '@/types';
 import { Badge } from '@/components/ui/badge';
+import WaveLogo from '@/components/WaveLogo';
 
 
 const checkoutFormSchema = z.object({
@@ -338,18 +339,6 @@ export default function CheckoutPage() {
           </ol>
         </div>
       </div>
-      {!user && (
-        <Card className="glass-card stagger-item mb-6 border-red-100 bg-red-50/60">
-          <CardHeader>
-            <CardTitle className="font-black tracking-tight">Commande sans compte</CardTitle>
-            <CardDescription>
-              Aucun compte requis : remplis juste tes coordonnées ci-dessous. Déjà client ?{' '}
-              <Link href="/login?from=/checkout" className="font-bold text-red-600 hover:underline">Se connecter</Link>
-              {' '}pour retrouver tes commandes.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      )}
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <Form {...form}>
@@ -456,8 +445,8 @@ export default function CheckoutPage() {
                                   <RadioGroupItem value="wave" disabled={isProcessing} />
                                 </FormControl>
                                 <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg" className="mr-3 h-6 w-6"><path d="M13.577 109.354C8.02 109.354 3.5 104.835 3.5 99.277V10.444C3.5 4.886 8.02 0.368 13.577 0.368H95.828C101.386 0.368 105.904 4.886 105.904 10.444V99.277C105.904 104.835 101.386 109.354 95.828 109.354H13.577Z" fill="#00A9E7"></path><path d="M91.794 43.65C88.48 40.336 79.32 37.021 70.424 37.021C59.638 37.021 51.27 40.336 46.822 43.65L45.674 44.534C45.145 44.807 44.617 44.807 44.088 44.534L39.375 42.396C36.326 40.864 32.467 40.055 28.872 40.055C25.012 40.055 21.417 41.128 18.368 42.924V21.02C22.711 19.224 27.863 18.15 33.28 18.15C43.538 18.15 51.905 21.465 56.089 24.514L57.237 25.397C57.766 25.671 58.294 25.671 58.823 25.397L63.271 23.26C66.585 21.727 70.18 21.199 73.505 21.199C76.83 21.199 80.155 21.727 83.204 22.799V43.65H91.794Z" fill="#042A3A"></path><path d="M91.793 65.971C88.479 69.285 79.319 72.6 70.423 72.6C59.637 72.6 51.269 69.285 46.821 65.971L45.673 65.088C45.144 64.815 44.616 64.815 44.087 65.088L39.374 67.226C36.325 68.758 32.466 69.567 28.871 69.567C25.011 69.567 21.416 68.494 18.367 66.698V88.601C22.71 90.397 27.862 91.47 33.279 91.47C43.537 91.47 51.904 88.155 56.088 85.106L57.236 84.223C57.765 83.95 58.293 83.95 58.822 84.223L63.27 86.36C66.584 87.892 70.179 88.42 73.504 88.42C76.829 88.42 80.154 87.892 83.203 86.82V65.971H91.793Z" fill="white"></path></svg>
-                                  Payer avec Wave
+                                  <WaveLogo className="mr-3 h-10 w-10 shrink-0" />
+                                  <span className="min-w-0">Payer avec <span className="font-black">Wave</span><span className="block text-sm font-normal text-muted-foreground">Paiement mobile rapide et sécurisé</span></span>
                                 </FormLabel>
                               </FormItem>
                             )}
@@ -492,8 +481,8 @@ export default function CheckoutPage() {
             <CardContent className="space-y-3">
               {cartItems.map((item, index) => (
                 <div key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="flex justify-between items-start text-sm">
-                  <div className="flex-grow">
-                    <p className="font-semibold">{item.name} (x{item.quantity})</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-semibold leading-snug">{item.name} (x{item.quantity})</p>
                     {item.selectedSize && <p className="text-xs text-white/60">Taille: {item.selectedSize}</p>}
                     {item.customization && (
                       <p className="flex items-center gap-1 text-xs text-sky-300">

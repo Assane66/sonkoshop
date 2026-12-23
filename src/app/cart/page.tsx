@@ -91,8 +91,8 @@ export default function CartPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {cartItems.map((item, index) => (
-            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="glass-card stagger-item flex flex-row flex-wrap items-center gap-3 p-3 sm:flex-nowrap sm:gap-4 sm:p-5" style={{ animationDelay: `${index * 60}ms` }}>
-              <div className="product-stage relative h-24 w-24 shrink-0 sm:h-24 sm:w-24 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
+            <Card key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="glass-card stagger-item grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 p-3 sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:p-5" style={{ animationDelay: `${index * 60}ms` }}>
+              <div className="product-stage relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
                 <ProductImage
                   src={item.imageUrls?.[0] || 'https://placehold.co/100x100.png'}
                   alt={item.name}
@@ -103,7 +103,7 @@ export default function CartPage() {
                 />
               </div>
               <div className="min-w-0 flex-1 text-left">
-                <h2 className="text-lg font-bold tracking-tight">{item.name}</h2>
+                <h2 className="break-words text-base font-bold leading-snug tracking-tight sm:text-lg">{item.name}</h2>
                 {item.selectedSize && <p className="text-sm text-muted-foreground">Taille: {item.selectedSize}</p>}
                 {item.customization && (
                     <div className="mt-2 rounded-xl bg-muted/50 p-2.5 text-xs text-muted-foreground">
@@ -117,7 +117,9 @@ export default function CartPage() {
                   Total Article: {((item.priceInCart + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA
                  </p>
               </div>
-              <div className="flex items-center space-x-2 my-2 sm:my-0">
+              <div className="col-span-2 flex items-center justify-between gap-2 border-t border-neutral-950/5 pt-3 sm:col-span-1 sm:justify-start sm:border-0 sm:pt-0">
+                <span className="text-sm font-semibold text-muted-foreground sm:hidden">Quantité</span>
+                <div className="flex items-center space-x-2">
                 <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity - 1)} disabled={item.quantity <= 1} className="rounded-full">
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -132,11 +134,12 @@ export default function CartPage() {
                 <Button variant="outline" size="icon" onClick={() => handleUpdateQuantity(item, item.quantity + 1)} disabled={item.quantity >= item.stock} className="rounded-full">
                   <Plus className="h-4 w-4" />
                 </Button>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item)} className="rounded-full text-red-600 hover:bg-red-50 hover:text-red-700">
+                </div>
+              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item)} className="ml-auto min-h-11 min-w-11 rounded-full text-red-600 hover:bg-red-50 hover:text-red-700 sm:ml-0">
                 <Trash2 className="h-5 w-5" />
                 <span className="sr-only">Retirer</span>
               </Button>
+              </div>
             </Card>
           ))}
         </div>

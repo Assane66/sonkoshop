@@ -1,20 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, User, ShoppingBag, Menu, Search, ArrowUpRight, Truck, Wallet, Flame, Store, Mail } from 'lucide-react';
+import { MapPin, ShoppingBag, Menu, Search, ArrowUpRight, Truck, Wallet, Flame, Store, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
-import { useAuth } from '@/context/AuthContext';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
@@ -27,10 +17,8 @@ const iconButtonClass =
 
 export default function Header() {
   const { getCartTotalItems } = useCart();
-  const { user, userData, logout, loading } = useAuth();
   const totalItems = getCartTotalItems();
   const { toast } = useToast();
-  const router = useRouter();
   const [navCategories, setNavCategories] = useState<SiteCategory[]>([]);
   const [isMenuSheetOpen, setIsMenuSheetOpen] = useState(false);
   const [isSearchSheetOpen, setIsSearchSheetOpen] = useState(false);
@@ -72,16 +60,6 @@ export default function Header() {
     return () => unsubscribe();
   }, [toast]);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      toast({ title: "Déconnexion réussie" });
-      router.push('/');
-    } catch (error) {
-      toast({ variant: 'destructive', title: "Erreur lors de la déconnexion" });
-    }
-  };
-
   const handleMobileLinkClick = () => {
     setIsMenuSheetOpen(false);
   };
@@ -90,46 +68,10 @@ export default function Header() {
     setIsSearchSheetOpen(false);
   };
 
-  const UserMenu = () => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className={iconButtonClass}>
-          <User className="h-5 w-5" />
-          <span className="sr-only">Compte</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 rounded-2xl p-1.5 shadow-xl">
-        {loading ? (
-            <DropdownMenuItem disabled>Chargement...</DropdownMenuItem>
-        ) : user ? (
-            <>
-            <DropdownMenuLabel className="font-semibold">
-                <div className="flex flex-col space-y-1">
-                <p className="text-sm font-semibold leading-none">{userData?.fullName}</p>
-                <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-                </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/account" className="min-h-11 cursor-pointer">Mon Compte</Link></DropdownMenuItem>
-            {userData?.role === 'admin' && <DropdownMenuItem asChild><Link href="/admin" className="min-h-11 cursor-pointer">Administration</Link></DropdownMenuItem>}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} className="min-h-11 cursor-pointer text-destructive">Déconnexion</DropdownMenuItem>
-            </>
-        ) : (
-            <>
-            <DropdownMenuItem asChild><Link href="/login" className="min-h-11 cursor-pointer">Se connecter</Link></DropdownMenuItem>
-            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Achat possible sans compte.</DropdownMenuLabel>
-            </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
   const secondaryLinks = [
     { href: '/products', label: 'Boutique', icon: Store },
     { href: '/products?promo=1', label: 'Bons plans', icon: Flame },
     { href: '/contact', label: 'Contact', icon: Mail },
-    { href: '/account', label: 'Mon compte', icon: User },
     { href: '/cart', label: 'Panier', icon: ShoppingBag },
   ];
 
@@ -207,32 +149,6 @@ export default function Header() {
                   ))}
                 </nav>
 
-                {/* Compte dans le menu mobile : visible, tappable,
-                    sans forcer l'inscription (achat invité possible). */}
-                <div className="relative mt-6 rounded-3xl border border-white/15 bg-white/5 p-4">
-                  {user ? (
-                    <div className="flex flex-col gap-2">
-                      <p className="truncate text-sm font-bold text-white">{userData?.fullName || user.email}</p>
-                      <Link href="/account" onClick={handleMobileLinkClick} className="flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-black text-neutral-950">Mon compte</Link>
-                      {userData?.role === 'admin' && (
-                        <Link href="/admin" onClick={handleMobileLinkClick} className="flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 text-sm font-bold text-white">Administration</Link>
-                      )}
-                      <button type="button" onClick={() => { handleMobileLinkClick(); handleLogout(); }} className="flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-bold text-red-400">Déconnexion</button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <Link href="/login" onClick={handleMobileLinkClick} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-4 text-base font-black text-white">
-                        <User className="h-5 w-5" /> Se connecter
-                      </Link>
-                      <p className="text-center text-xs leading-relaxed text-white/60">
-                        Pas de compte ? Tu peux acheter sans compte.{' '}
-                        <Link href="/register" onClick={handleMobileLinkClick} className="font-bold text-white underline underline-offset-2">Créer un compte</Link>
-                        {' '}(optionnel)
-                      </p>
-                    </div>
-                  )}
-                </div>
-
                 <div aria-hidden className="min-h-10 flex-1" />
                 <div className="relative grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
                   <div className="flex items-start gap-2.5">
@@ -299,18 +215,6 @@ export default function Header() {
               <MapPin className="h-5 w-5" />
               <span className="sr-only">Trouver un magasin</span>
             </Button>
-
-            {/* Compte : icône directe et tappable sur mobile (pas de
-                dropdown caché), menu déroulant sur desktop. */}
-            <Button variant="ghost" size="icon" asChild className={`relative md:hidden ${iconButtonClass}`}>
-              <Link href={user ? '/account' : '/login'} aria-label={user ? 'Mon compte' : 'Se connecter'}>
-                <User className="h-5 w-5" />
-                {user && <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white" />}
-              </Link>
-            </Button>
-            <div className="hidden md:block">
-              <UserMenu />
-            </div>
 
             {/* Cart */}
             <Button variant="ghost" size="icon" asChild className={`relative ${iconButtonClass}`}>

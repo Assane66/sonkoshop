@@ -7,11 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { CheckCircle, Package, Download, Loader2, Hourglass, XCircle, MessageCircle, Tag } from 'lucide-react';
 import Link from 'next/link';
 import type { Order, OrderItem } from '@/types';
-import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
-import { useAuth } from '@/context/AuthContext';
 
 
 function SuccessPageContent() {
@@ -26,7 +24,6 @@ function SuccessPageContent() {
   const searchParams = useSearchParams();
   const waveManual = searchParams.get('wave_manual') === '1';
   const { clearCart } = useCart();
-  const { user } = useAuth();
 
 
   useEffect(() => {
@@ -243,20 +240,6 @@ function SuccessPageContent() {
             {isGeneratingPdf ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
             {isGeneratingPdf ? 'Génération...' : 'Télécharger la Facture (PDF)'}
           </Button>
-          {user ? (
-            <div className="flex items-center justify-center text-muted-foreground">
-              <Package className="h-5 w-5 mr-2 shrink-0" />
-              <span>Tu peux suivre le statut de ta commande dans ton compte.</span>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-red-100 bg-red-50/60 p-4 text-left">
-              <p className="font-black tracking-tight">Crée ton compte pour suivre tes commandes</p>
-              <p className="mt-1 text-sm text-muted-foreground">Optionnel, 1 minute : historique, adresses et paiement plus rapide la prochaine fois.</p>
-              <Button asChild variant="outline" className="mt-3 h-11 w-full rounded-full border-red-600/40 font-bold text-red-600 hover:bg-red-600 hover:text-white">
-                <Link href="/register">Créer un compte (optionnel)</Link>
-              </Button>
-            </div>
-          )}
           <Button asChild size="lg" className="h-12 w-full rounded-full bg-neutral-950 text-base font-bold text-white hover:bg-neutral-800">
             <Link href="/products">Continuer les achats</Link>
           </Button>
@@ -267,82 +250,98 @@ function SuccessPageContent() {
       </Card>
 
       {order && (
-        <div ref={invoiceRef} className="mx-auto my-8 w-full max-w-[800px] rounded-lg border bg-white p-4 text-black shadow-lg sm:p-8">
-          <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-            <div className="w-1/3">
-              <Image src="https://res.cloudinary.com/dm6yuokre/image/upload/v1751785241/logo_noqoct.png" alt="Sonko Shop Logo" width={150} height={75} data-ai-hint="shop logo" className="object-contain" />
+        <div ref={invoiceRef} className="mx-auto my-8 w-full max-w-[800px] overflow-hidden rounded-3xl border border-neutral-950/10 bg-white text-black shadow-xl">
+          {/* En-tête noir/rouge */}
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-neutral-950 px-5 py-6 text-white sm:px-8">
+            <div className="min-w-0">
+              <p className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-black tracking-tight">SONKO</span>
+                <span className="text-3xl font-black tracking-tight text-red-500">SHOP</span>
+                <span aria-hidden className="h-2 w-2 self-center rounded-full bg-red-500" />
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.25em] text-white/60">Vêtements &amp; équipements sportifs</p>
             </div>
             <div className="text-right">
-              <h2 className="text-2xl font-bold text-gray-800">FACTURE</h2>
-              <p className="text-sm text-gray-600">Commande #: {order.id.substring(0, 8)}...</p>
-              <p className="text-sm text-gray-600">Date: {formatDate(order.orderDate as string)}</p>
+              <p className="text-2xl font-black uppercase tracking-tight">Facture</p>
+              <p className="mt-1 inline-block rounded-full bg-red-600 px-3 py-1 text-xs font-black">N° {order.id.substring(0, 8).toUpperCase()}</p>
+              <p className="mt-2 text-xs text-white/70">{formatDate(order.orderDate as string)}</p>
             </div>
           </div>
-          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <h3 className="font-semibold text-gray-700 mb-1">Facturé à :</h3>
-              <p className="text-sm text-gray-600">{order.customerInfo.fullName}</p>
-              {order.customerInfo.address && <p className="text-sm text-gray-600">{order.customerInfo.address}</p>}
-              <p className="text-sm text-gray-600">{order.customerInfo.phone}</p>
+
+          <div className="px-5 py-6 sm:px-8">
+            {/* Client / boutique */}
+            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0 rounded-2xl bg-neutral-50 p-4">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-red-600">Facturé à</p>
+                <p className="mt-2 break-words text-base font-black">{order.customerInfo.fullName}</p>
+                {order.customerInfo.address && <p className="break-words text-sm text-neutral-600">{order.customerInfo.address}</p>}
+                <p className="text-sm font-semibold">{order.customerInfo.phone}</p>
+              </div>
+              <div className="min-w-0 rounded-2xl bg-neutral-50 p-4 sm:text-right">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-red-600">Sonko Shop</p>
+                <p className="mt-2 text-sm text-neutral-600">Tivaouane Peulh, Quartier Diawrine<br />Dakar, Sénégal</p>
+                <p className="break-all text-sm text-neutral-600">sonkoshop1@gmail.com</p>
+                <p className="text-sm font-semibold">78 451 36 33 / 78 139 58 93</p>
+              </div>
             </div>
-            <div className="sm:text-right">
-              <h3 className="font-semibold text-gray-700 mb-1">Sonko Shop</h3>
-              <p className="text-sm text-gray-600">Tivaouane Peulh, Quartier Diawrine</p>
-              <p className="text-sm text-gray-600">Dakar, Sénégal</p>
-              <p className="text-sm text-gray-600">sonkoshop1@gmail.com</p>
-              <p className="text-sm text-gray-600">78 451 36 33 / 78 139 58 93</p>
-            </div>
-          </div>
-          <div className="mb-8 overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm text-gray-600">
-              <thead className="bg-gray-100">
-                <tr>
-                  <th className="py-2 px-2 font-semibold w-[35%]">Article</th>
-                  <th className="py-2 px-2 font-semibold text-center w-[10%]">Taille</th>
-                  <th className="py-2 px-2 font-semibold text-center w-[10%]">Qté</th>
-                  <th className="py-2 px-2 font-semibold text-right w-[22%]">Prix Unitaire</th>
-                  <th className="py-2 px-2 font-semibold text-right w-[23%]">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item: OrderItem, index: number) => (
-                  <tr key={index} className="border-b border-gray-200">
-                    <td className="py-2 px-2">
-                      <p className="text-xs leading-tight">{item.productName}</p>
-                      {item.customization && (
-                        <div className="text-xs text-blue-600 pl-1 mt-1">
-                          <p className="flex items-center gap-1"><Tag className="h-3 w-3" />Flocage: {item.customization.name}, {item.customization.number}</p>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2 px-2 text-center text-xs">{item.selectedSize || '-'}</td>
-                    <td className="py-2 px-2 text-center text-xs">{item.quantity}</td>
-                    <td className="py-2 px-2 text-right text-xs whitespace-nowrap">{(item.price + (item.customizationCost || 0)).toLocaleString('fr-FR')} FCFA</td>
-                    <td className="py-2 px-2 text-right text-xs whitespace-nowrap">{((item.price + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</td>
+
+            {/* Articles : cartes lisibles sur mobile, tableau en PDF */}
+            <div className="overflow-x-auto rounded-2xl border border-neutral-950/10">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead className="bg-neutral-950 text-white">
+                  <tr>
+                    <th className="px-4 py-3 font-black">Article</th>
+                    <th className="px-3 py-3 text-center font-black">Taille</th>
+                    <th className="px-3 py-3 text-center font-black">Qté</th>
+                    <th className="px-3 py-3 text-right font-black">Prix</th>
+                    <th className="px-4 py-3 text-right font-black">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="flex justify-end mb-8">
-            <div className="w-full md:w-1/2">
-              <div className="flex justify-between text-sm text-gray-600 mb-1">
-                <span>Sous-total :</span>
-                <span className="whitespace-nowrap">{order.subtotal?.toLocaleString('fr-FR') || 0} FCFA</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-600 mb-2">
-                <span>Livraison ({order.shippingAddress}):</span>
-                <span className="whitespace-nowrap">{order.shippingCost !== undefined ? (order.shippingCost > 0 ? `${order.shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite') : 'N/A'}</span>
-              </div>
-              <hr className="my-2 border-gray-300" />
-              <div className="flex justify-between font-bold text-base text-gray-800">
-                <span>TOTAL :</span>
-                <span className="whitespace-nowrap">{order.totalAmount.toLocaleString('fr-FR')} FCFA</span>
+                </thead>
+                <tbody>
+                  {order.items.map((item: OrderItem, index: number) => (
+                    <tr key={index} className={index % 2 ? 'bg-neutral-50' : 'bg-white'}>
+                      <td className="min-w-0 px-4 py-3">
+                        <p className="break-words font-bold leading-snug">{item.productName}</p>
+                        {item.customization && (
+                          <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-red-600"><Tag className="h-3 w-3 shrink-0" />Flocage : {item.customization.name} — {item.customization.number}</p>
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-center font-semibold">{item.selectedSize || '-'}</td>
+                      <td className="px-3 py-3 text-center font-semibold">{item.quantity}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-right">{(item.price + (item.customizationCost || 0)).toLocaleString('fr-FR')} FCFA</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-black">{((item.price + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Totaux */}
+            <div className="mt-6 flex justify-end">
+              <div className="w-full max-w-sm space-y-2">
+                <div className="flex justify-between gap-3 text-sm text-neutral-600">
+                  <span>Sous-total</span>
+                  <span className="whitespace-nowrap font-semibold text-black">{order.subtotal?.toLocaleString('fr-FR') || 0} FCFA</span>
+                </div>
+                <div className="flex justify-between gap-3 text-sm text-neutral-600">
+                  <span className="min-w-0 break-words">Livraison{order.shippingAddress ? ` (${order.shippingAddress})` : ''}</span>
+                  <span className="whitespace-nowrap font-semibold text-black">{order.shippingCost !== undefined ? (order.shippingCost > 0 ? `${order.shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite') : 'N/A'}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-neutral-950 px-4 py-3.5 text-white">
+                  <span className="text-sm font-black uppercase tracking-wider">Total</span>
+                  <span className="whitespace-nowrap text-2xl font-black tracking-tight text-red-400">{order.totalAmount.toLocaleString('fr-FR')} FCFA</span>
+                </div>
+                <p className="text-right text-xs font-semibold text-neutral-500">
+                  Paiement : {order.paymentMethod === 'wave' ? 'Wave' : order.paymentMethod === 'pickup' ? 'Retrait en boutique' : 'À la livraison'}
+                </p>
               </div>
             </div>
           </div>
-          <div className="text-center text-sm text-gray-500">
-            <p>Merci pour votre confiance et à bientôt sur Sonko Shop !</p>
+
+          {/* Pied */}
+          <div className="border-t border-neutral-950/10 bg-neutral-50 px-5 py-5 text-center sm:px-8">
+            <p className="font-black tracking-tight">Merci pour ta confiance, à bientôt sur Sonko Shop !</p>
+            <p className="mt-1 text-sm text-neutral-600">Une question sur ta commande ? WhatsApp : <span className="font-bold text-green-700">78 451 36 33</span></p>
           </div>
         </div>
       )}
