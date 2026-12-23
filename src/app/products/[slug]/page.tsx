@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import type { Product, Review } from '@/types';
 import { collection, query, where, limit, getDocs, doc, getDoc } from 'firebase/firestore';
-import { generateSlug, isProductActive, normalizeSlug } from '@/lib/product-utils';
+import { generateSlug, isProductVisible, normalizeSlug } from '@/lib/product-utils';
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
 import { Metadata, ResolvingMetadata } from 'next';
@@ -43,7 +43,7 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
       const snapshot = await getDocs(query(productsRef, where("slug", "==", candidate), limit(1)));
       if (!snapshot.empty) {
         const product = toProduct(snapshot.docs[0].id, snapshot.docs[0].data());
-        return isProductActive(product) ? product : null;
+        return isProductVisible(product) ? product : null;
       }
     }
 
@@ -51,7 +51,7 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
     const byId = await getDoc(doc(db, "products", slug));
     if (byId.exists()) {
       const product = toProduct(byId.id, byId.data());
-      return isProductActive(product) ? product : null;
+      return isProductVisible(product) ? product : null;
     }
 
     // 3) Dernier repli : produit sans slug (ou slug incohérent) retrouvé
@@ -59,7 +59,7 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
     const all = await getDocs(query(productsRef, limit(300)));
     for (const docSnap of all.docs) {
       const product = toProduct(docSnap.id, docSnap.data());
-      if (!isProductActive(product)) continue;
+      if (!isProductVisible(product)) continue;
       if (normalizeSlug(product.slug || '') === wanted || generateSlug(product.name || '') === wanted) {
         return product;
       }
@@ -83,7 +83,7 @@ async function getSuggestedProducts(product: Product | null): Promise<Product[]>
     const snapshot = await getDocs(q);
     return snapshot.docs
       .map(docSnap => toProduct(docSnap.id, docSnap.data()))
-      .filter(p => p.id !== product.id && isProductActive(p))
+      .filter(p => p.id !== product.id && isProductVisible(p))
       .slice(0, 4);
   } catch (error) {
     console.error("Error fetching suggestions:", error);

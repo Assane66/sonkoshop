@@ -11,7 +11,7 @@ import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
-import { getProductPricing, isProductActive } from '@/lib/product-utils';
+import { getProductPricing, isProductVisible } from '@/lib/product-utils';
 
 export default function ProductsPageContent({ initialCategories }: { initialCategories: SiteCategory[] }) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
@@ -58,7 +58,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           slug: data.slug || '',
         } as Product;
       });
-      setAllProducts(fetchedProducts.filter(isProductActive));
+      setAllProducts(fetchedProducts.filter(isProductVisible));
       setIsLoading(false);
     }, (error) => {
       console.error("ProductsPage: Error fetching products:", error);

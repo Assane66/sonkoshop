@@ -17,6 +17,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
+import TryOnCharacter from '@/components/TryOnCharacter';
+import { isJerseyProduct, isWearableTopProduct } from '@/lib/product-utils';
 
 interface ProductInteractionProps {
   product: Product;
@@ -41,7 +43,11 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const basePrice = isPromo ? product.promotionPrice! : product.price;
   const originalPrice = isPromo ? product.price : null;
 
-  const customizationCost = customizationEnabled ? CUSTOMIZATION_COST : 0;
+  // Flocage réservé aux maillots (jamais les t-shirts) ; essayage pour
+  // les hauts portables uniquement (pas chaussures/ballons/équipements).
+  const flockable = isJerseyProduct(product);
+  const wearable = isWearableTopProduct(product);
+  const customizationCost = flockable && customizationEnabled ? CUSTOMIZATION_COST : 0;
   const totalCartPrice = (basePrice * quantity) + (customizationCost * quantity);
 
   const handleAddToCart = () => {
@@ -55,7 +61,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     }
 
     let customizationData: CustomizationData | undefined = undefined;
-    if (customizationEnabled) {
+    if (flockable && customizationEnabled) {
       if (!customizationName || !customizationNumber) {
         toast({ variant: "destructive", title: "Champs de flocage requis", description: "Veuillez entrer un nom et un numéro pour la personnalisation." });
         return;
@@ -66,7 +72,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       };
     }
 
-    addToCart(product, quantity, selectedSize, customizationData, customizationEnabled ? CUSTOMIZATION_COST : 0);
+    addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
     toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-green-500" /> });
   };
 
@@ -91,6 +97,16 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           </div>
         )}
       </Card>
+
+      {wearable && (
+        <TryOnCharacter
+          product={product}
+          imageUrl={mainImageUrl}
+          flockEnabled={flockable && customizationEnabled}
+          flockName={customizationName}
+          flockNumber={customizationNumber}
+        />
+      )}
 
       <Card className="shadow-lg rounded-lg">
         <CardContent className="p-6 space-y-4">
@@ -123,8 +139,8 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             </div>
           </div>
 
-          {/* --- Customization Section --- */}
-          {product.category && product.category.trim().toLowerCase().includes('maillot') && (
+          {/* --- Customization Section (maillots uniquement) --- */}
+          {flockable && (
             <div className="space-y-4 pt-4 border-t">
               <h3 className="text-lg font-semibold">Flocage</h3>
               <RadioGroup value={customizationEnabled ? "avec" : "sans"} onValueChange={(value) => setCustomizationEnabled(value === "avec")}>
@@ -142,11 +158,11 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
                 <div className="p-4 bg-muted/50 rounded-lg space-y-4 animate-accordion-down">
                   <div>
                     <Label htmlFor="flocage-nom">Nom (haut du maillot)</Label>
-                    <Input id="flocage-nom" value={customizationName} onChange={(e) => setCustomizationName(e.target.value)} placeholder="Ex: GASSAMA" required />
+                    <Input id="flocage-nom" value={customizationName} onChange={(e) => setCustomizationName(e.target.value.toUpperCase().slice(0, 14))} placeholder="Ex: GASSAMA" maxLength={14} required />
                   </div>
                   <div>
                     <Label htmlFor="flocage-numero">Numéro (centre)</Label>
-                    <Input id="flocage-numero" type="number" value={customizationNumber} onChange={(e) => setCustomizationNumber(e.target.value)} placeholder="Ex: 10" required />
+                    <Input id="flocage-numero" type="number" min="0" max="99" value={customizationNumber} onChange={(e) => setCustomizationNumber(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="Ex: 10" required />
                   </div>
                 </div>
               )}

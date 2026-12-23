@@ -26,7 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from 'firebase/firestore';
 
-import { generateSlug, getProductPricing, isProductActive, productHref } from '@/lib/product-utils';
+import { generateSlug, getProductPricing, isProductActive, productHref, productIssues } from '@/lib/product-utils';
 import { Switch } from '@/components/ui/switch';
 
 export default function AdminProductsPage() {
@@ -214,6 +214,14 @@ export default function AdminProductsPage() {
                       <Link href={productHref(product)} target="_blank" className="hover:text-primary transition-colors flex items-center gap-1">
                         {product.name} <Eye className="h-4 w-4 opacity-50"/>
                       </Link>
+                      {productIssues(product).length > 0 && (
+                        <span className="mt-1 block">
+                          <Badge variant="destructive" className="text-xs">À vérifier / supprimer</Badge>
+                          <span className="mt-0.5 block text-xs font-normal text-destructive">
+                            Masqué du site : {productIssues(product).join(', ')}. Corrige-le ou supprime-le avec la corbeille.
+                          </span>
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell>
                       {product.category && (

@@ -163,3 +163,27 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* --- Essayage personnage (fiche produit) --- */
+.tryon-scene { perspective: 1100px; }
+.tryon-inner { transform-style: preserve-3d; will-change: transform; }
+.tryon-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* Forme maillot/t-shirt : épaules, manches courtes, torse droit. */
+.tryon-garment {
+  clip-path: polygon(28% 0%, 72% 0%, 88% 6%, 100% 26%, 84% 34%, 82% 100%, 18% 100%, 16% 34%, 0% 26%, 12% 6%);
+}
+.flock-text {
+  fill: #ffffff;
+  stroke: rgba(0,0,0,0.65);
+  stroke-width: 0.7px;
+  paint-order: stroke;
+  font-family: 'Inter', sans-serif;
+}
+.flock-number {
+  color: #ffffff;
+  -webkit-text-stroke: 2px rgba(0,0,0,0.65);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tryon-inner { transition: none !important; }
+}

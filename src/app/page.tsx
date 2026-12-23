@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
-import { formatFCFA, getProductPricing, isProductActive, productHref } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import type { Banner, Product } from '@/types';
 
 const CATEGORIES = ['Maillots', 'Équipements', 'Ballons', 'Chaussures', 'Survêtements', 'Shorts'];
@@ -26,7 +26,7 @@ function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<str
         : typeof data.imageUrl === 'string' ? [data.imageUrl] : [];
       return { id: docSnap.id, ...data, imageUrls } as Product;
     })
-    .filter(isProductActive);
+    .filter(isProductVisible);
 }
 
 function SectionTitle({ kicker, title, text, href, linkLabel }: {
@@ -50,6 +50,7 @@ function SectionTitle({ kicker, title, text, href, linkLabel }: {
 
 function ProductRail({ products }: { products: Product[] }) {
   const railRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startScroll: number; moved: boolean } | null>(null);
   const scrollBy = (direction: number) => {
     railRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' });
   };
@@ -57,7 +58,19 @@ function ProductRail({ products }: { products: Product[] }) {
     <div className="relative">
       <div
         ref={railRef}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:gap-6 md:px-0"
+        className="no-scrollbar -mx-4 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] active:cursor-grabbing md:mx-0 md:gap-6 md:px-0"
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse') return;
+          dragRef.current = { startX: e.clientX, startScroll: railRef.current?.scrollLeft || 0, moved: false };
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current || !railRef.current) return;
+          const dx = e.clientX - dragRef.current.startX;
+          if (Math.abs(dx) > 6) dragRef.current.moved = true;
+          railRef.current.scrollLeft = dragRef.current.startScroll - dx;
+        }}
+        onPointerUp={() => { setTimeout(() => { dragRef.current = null; }, 0); }}
+        onClickCapture={(e) => { if (dragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
       >
         {products.map((product) => (
           <div key={product.id} className="w-[72vw] max-w-[300px] shrink-0 snap-start sm:w-[300px]">
@@ -84,6 +97,9 @@ export default function HomePage() {
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const heroTouchRef = useRef<{ startX: number; swiped: boolean } | null>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+  const thumbsDragRef = useRef<{ startX: number; startScroll: number; moved: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -155,7 +171,7 @@ export default function HomePage() {
           SONKO
         </p>
 
-        <div className="container relative mx-auto grid min-h-[92svh] items-center gap-10 px-4 pb-16 pt-28 md:grid-cols-2 md:pt-20">
+        <div className="container relative mx-auto grid items-center gap-6 px-4 pb-14 pt-24 md:min-h-[92svh] md:grid-cols-2 md:gap-10 md:pb-16 md:pt-20">
           <div className="order-2 md:order-1">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em]">
               <BadgeCheck className="h-4 w-4 text-green-400" /> Livraison 24h au Sénégal
@@ -200,14 +216,29 @@ export default function HomePage() {
                 <Button variant="ghost" size="icon" className="rounded-full text-white hover:bg-white/10" onClick={() => nextHero(-1)} aria-label="Look précédent">
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
-                <div className="flex gap-2">
+                <div
+                  ref={thumbsRef}
+                  className="no-scrollbar flex max-w-[62vw] cursor-grab snap-x gap-2 overflow-x-auto overscroll-x-contain py-1 [touch-action:pan-x_pan-y] active:cursor-grabbing sm:max-w-none"
+                  onPointerDown={(e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    thumbsDragRef.current = { startX: e.clientX, startScroll: thumbsRef.current?.scrollLeft || 0, moved: false };
+                  }}
+                  onPointerMove={(e) => {
+                    if (!thumbsDragRef.current || !thumbsRef.current) return;
+                    const dx = e.clientX - thumbsDragRef.current.startX;
+                    if (Math.abs(dx) > 6) thumbsDragRef.current.moved = true;
+                    thumbsRef.current.scrollLeft = thumbsDragRef.current.startScroll - dx;
+                  }}
+                  onPointerUp={() => { setTimeout(() => { thumbsDragRef.current = null; }, 0); }}
+                  onClickCapture={(e) => { if (thumbsDragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
+                >
                   {heroProducts.map((p, i) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => setHeroIndex(i)}
                       aria-label={`Voir ${p.name?.trim()}`}
-                      className={`relative h-14 w-14 overflow-hidden rounded-2xl border-2 transition-all ${i === heroIndex % heroProducts.length ? 'border-red-500 scale-105' : 'border-white/20 opacity-70 hover:opacity-100'}`}
+                      className={`relative h-14 w-14 shrink-0 snap-start overflow-hidden rounded-2xl border-2 transition-all ${i === heroIndex % heroProducts.length ? 'border-red-500 scale-105' : 'border-white/20 opacity-70 hover:opacity-100'}`}
                     >
                       <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 160)} alt="" fill sizes="56px" className="object-cover" loading="lazy" />
                     </button>
@@ -225,7 +256,25 @@ export default function HomePage() {
             {isLoading && !heroProduct ? (
               <div className="aspect-square w-full max-w-[520px] animate-pulse rounded-[2.5rem] bg-white/10" />
             ) : heroProduct ? (
-              <Link key={heroProduct.id} href={productHref(heroProduct)} className="hero-product-3d relative block aspect-square w-full max-w-[560px]">
+              <Link
+                key={heroProduct.id}
+                href={productHref(heroProduct)}
+                className="hero-product-3d relative block aspect-square w-full max-w-[440px] [touch-action:pan-y] md:max-w-[560px]"
+                aria-label={`Voir ${heroProduct.name?.trim() || 'ce produit'}`}
+                onTouchStart={(e) => {
+                  heroTouchRef.current = { startX: e.touches[0].clientX, swiped: false };
+                }}
+                onTouchMove={(e) => {
+                  if (!heroTouchRef.current) return;
+                  const dx = e.touches[0].clientX - heroTouchRef.current.startX;
+                  if (Math.abs(dx) > 48 && !heroTouchRef.current.swiped) {
+                    heroTouchRef.current.swiped = true;
+                    setHeroPaused(true);
+                    nextHero(dx < 0 ? 1 : -1);
+                  }
+                }}
+                onClick={(e) => { if (heroTouchRef.current?.swiped) e.preventDefault(); }}
+              >
                 <Image
                   src={optimizeCloudinaryUrl(heroProduct.imageUrls[0], 1000)}
                   alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
@@ -245,7 +294,8 @@ export default function HomePage() {
       </section>
 
       <section className="container mx-auto px-4 pt-10">
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">Catégories — voir la collection</p>
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] md:mx-0 md:flex-wrap md:px-0">
           {CATEGORIES.map((category) => (
             <Link
               key={category}
@@ -292,8 +342,8 @@ export default function HomePage() {
                     <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
                       <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
                     </span>
-                    <span className="mt-2 block truncate text-sm font-semibold">{p.name?.trim()}</span>
-                    <span className="text-sm text-white/60">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                    <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
+                    <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
                   </Link>
                 ))}
               </div>
@@ -321,8 +371,8 @@ export default function HomePage() {
                     <span className="relative block aspect-square overflow-hidden rounded-2xl bg-white/5">
                       <Image src={optimizeCloudinaryUrl(p.imageUrls[0], 400)} alt={p.name?.trim() || ''} fill sizes="220px" className="object-contain p-2" loading="lazy" />
                     </span>
-                    <span className="mt-2 block truncate text-sm font-semibold">{p.name?.trim()}</span>
-                    <span className="text-sm text-white/60">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                    <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
+                    <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
                   </Link>
                 ))}
               </div>
@@ -388,12 +438,13 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <div className="absolute inset-0 flex items-end p-8">
                     <div>
+                      <span className="mb-3 inline-flex rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                        Collection
+                      </span>
                       <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
-                      {banner.subtitle && (
-                        <span className="inline-flex rounded-full bg-white px-4 py-2 font-semibold text-black">
-                          {banner.subtitle}
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black">
+                        Voir la collection <ArrowRight className="h-4 w-4" />
+                      </span>
                     </div>
                   </div>
                 </Link>

@@ -9,7 +9,7 @@ import type { Product, SiteCategory } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getProductPricing, isProductActive, productHref } from '@/lib/product-utils';
+import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
 
 interface SearchBarProps {
@@ -50,7 +50,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const allProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
       
-      const searchResults = allProducts.filter(product => isProductActive(product) && (
+      const searchResults = allProducts.filter(product => isProductVisible(product) && (
         product.name.toLowerCase().includes(searchTermLower) || 
         (product.category && product.category.toLowerCase().includes(searchTermLower)) ||
         (product.description && product.description.toLowerCase().includes(searchTermLower))
