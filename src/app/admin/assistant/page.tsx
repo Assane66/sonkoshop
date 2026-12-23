@@ -230,7 +230,7 @@ export default function AdminAssistantPage() {
         setMissing(stillMissing);
         return {
           ...base,
-          name: manual.has('name') && base.name ? base.name : suggestion.name,
+          name: manual.has('name') && base.name && !/^(t-?shirt|maillot|pull|produit|chaussures?|tissu)$/i.test(base.name.trim()) ? base.name : suggestion.name,
           category: manual.has('category') ? base.category : suggestion.category,
           description: manual.has('description') && base.description
             ? base.description
@@ -336,7 +336,7 @@ export default function AdminAssistantPage() {
     // que prix/tailles/stock, on garde la proposition IA.
     const dictationHasCategory = /maillot|crampon|chaussure|basket|troph|médaille|medaille|ballon|t-shirt|tshirt|polo|pull|tissu|wax|robe|ensemble|survêtement|survetement|short|pantalon|blouson|veste|sweat|hoodie/i.test(dictation);
     setDraft((prev) => ({
-      name: parsed.missing.includes('nom') && prev?.name ? prev.name : parsed.name,
+      name: prev?.name && (parsed.missing.includes('nom') || (aiSuggested && /^(t-?shirt|maillot|pull|produit|chaussures?|tissu)$/i.test(parsed.name.trim()))) ? prev.name : parsed.name,
       category: !dictationHasCategory && aiSuggested && prev ? prev.category : parsed.category,
       description: aiSuggested && prev?.description && !manualFieldsRef.current.has('description')
         ? prev.description
