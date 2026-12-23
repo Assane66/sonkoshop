@@ -10,7 +10,6 @@ import type { Order, OrderItem } from '@/types';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
-import { verifyWavePayment } from '@/lib/wave';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 
@@ -34,7 +33,8 @@ function SuccessPageContent() {
 
     const handleVerification = async (sessionId: string) => {
       try {
-        const result = await verifyWavePayment(sessionId);
+        const res = await fetch('/api/wave/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId }) });
+        const result = await res.json().catch(() => ({ success: false, error: 'Vérification impossible.' }));
         if (result.success && result.order) {
           setOrder(result.order);
           setVerificationStatus('success');

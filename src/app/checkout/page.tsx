@@ -20,7 +20,6 @@ import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 import { OrderStatus, type Order, type CustomerInfo, type OrderItem, type SiteSettings } from '@/types';
-import { createWaveCheckoutSession } from '@/lib/wave';
 import { Badge } from '@/components/ui/badge';
 
 
@@ -190,32 +189,30 @@ export default function CheckoutPage() {
 
     const shippingAddress = data.paymentMethod === 'pickup' ? "Retrait en boutique" : data.address!;
 
-    // Wave payment has its own flow
+    // Wave : commande créée d'abord (invité autorisé), puis session Wave côté serveur.
     if (data.paymentMethod === 'wave') {
       setIsRedirectingToWave(true);
       try {
-        const waveData = await createWaveCheckoutSession({
-          amount: grandTotal,
-          customerInfo,
-          orderItems,
-          shippingCost,
-          subtotal,
-          shippingAddress
+        const payload = {
+          customerInfo, items: orderItems, subtotal, shippingCost,
+          totalAmount: grandTotal, status: OrderStatus.WavePending,
+          paymentMethod: 'wave' as const, shippingAddress, orderDate: serverTimestamp(),
+          ...(user ? { userId: user.uid } : {}),
+        };
+        const docRef = await addDoc(collection(db, 'orders'), payload);
+        const res = await fetch('/api/wave/checkout', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: docRef.id }),
         });
-
-        if (waveData.checkout_url) {
-          // Redirect to Wave for payment
-          window.location.href = waveData.checkout_url;
-        } else {
-          throw new Error("Impossible de générer le lien de paiement Wave.");
-        }
+        const waveData = await res.json().catch(() => null);
+        if (!res.ok || !waveData?.checkout_url) throw new Error(waveData?.error || 'Impossible de générer le lien de paiement Wave.');
+        window.location.href = waveData.checkout_url;
       } catch (error: any) {
-        console.error("Erreur lors de la création de la session Wave:", error);
         toast({ variant: "destructive", title: "Échec Wave", description: error.message });
         setIsProcessing(false);
         setIsRedirectingToWave(false);
       }
-      return; // Stop execution here for Wave
+      return;
     }
 
     // --- COD and Pickup Flow ---
