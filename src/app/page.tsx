@@ -12,7 +12,7 @@ import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
-import { formatFCFA, getProductPricing, isClothingTopProduct, isProductVisible, isShoeProduct, productHref } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isClothingTopProduct, isProductVisible, isShoeProduct, productHref, resolveProductBySlug } from '@/lib/product-utils';
 import type { Banner, Product } from '@/types';
 
 function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }): Product[] {
@@ -441,31 +441,65 @@ export default function HomePage() {
             />
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {categoryBanners.map((banner) => {
-                const bannerHref = banner.link || '/products';
-                const isProductLink = /^\/products\/[^/?#]+/.test(bannerHref);
-                return (
-                <div key={banner.id} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
-                  <Image
-                    src={optimizeCloudinaryUrl(banner.imageUrl, 1000)}
-                    alt={banner.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  <div className="absolute inset-0 flex items-end p-8">
-                    <div>
-                      <span className="mb-3 inline-flex rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
-                        Collection
-                      </span>
-                      <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
-                      <Link href={bannerHref} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
-                        {isProductLink ? 'Voir le produit' : 'Voir la collection'} <ArrowRight className="h-4 w-4" />
-                      </Link>
+                // Résolution robuste du lien bannière : les liens stockés
+                // peuvent être cassés (slug différent de la base, produit
+                // supprimé, slash initial manquant). Si le lien vise une
+                // fiche, on retrouve le produit réel dans le catalogue
+                // chargé ; introuvable = repli collection, jamais une
+                // fiche « Produit non trouvé ».
+                const rawLink = (banner.link || '/products').trim();
+                const productSlug = rawLink.match(/^\/?products\/([^/?#]+)/)?.[1];
+                const pool = [...catalogue, ...featured, ...bonsPlans];
+                const resolved = productSlug
+                  ? resolveProductBySlug(pool, decodeURIComponent(productSlug))
+                  : null;
+                const bannerHref = resolved
+                  ? productHref(resolved)
+                  : productSlug
+                    ? (productSlug.includes('maillot') ? '/products?category=Maillot' : '/products')
+                    : (rawLink.startsWith('/') ? rawLink : `/${rawLink}`);
+                const isProductLink = Boolean(resolved);
+                const card = (
+                  <>
+                    <Image
+                      src={optimizeCloudinaryUrl(banner.imageUrl, 1000)}
+                      alt={banner.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <div className="absolute inset-0 flex items-end p-8">
+                      <div>
+                        <span className="mb-3 inline-flex rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                          Collection
+                        </span>
+                        <h3 className="mb-3 text-3xl font-black text-white drop-shadow-lg">{banner.title}</h3>
+                        {isProductLink ? (
+                          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform group-hover:scale-[1.03]">
+                            Voir le produit <ArrowRight className="h-4 w-4" />
+                          </span>
+                        ) : (
+                          <Link href={bannerHref} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
+                            Voir la collection <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        )}
+                      </div>
                     </div>
+                  </>
+                );
+                // Fiche résolue : toute la carte (image comprise) est
+                // cliquable, comme un produit. Liste : image non
+                // cliquable, seul le bouton y mène.
+                return isProductLink ? (
+                  <Link key={banner.id} href={bannerHref} className="group relative block h-80 overflow-hidden rounded-[2rem] md:h-96">
+                    {card}
+                  </Link>
+                ) : (
+                  <div key={banner.id} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
+                    {card}
                   </div>
-                </div>
                 );
               })}
             </div>

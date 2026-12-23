@@ -210,3 +210,43 @@ export function productHref(product: Pick<Product, 'id' | 'slug' | 'name'>): str
   const slug = product.slug ? normalizeSlug(product.slug) : '';
   return `/products/${slug || generateSlug(product.name || '') || product.id}`;
 }
+
+/**
+ * Clé compacte d'un slug ou d'un nom : alphanumérique seul, sans tirets,
+ * espaces ni accents. « …-2025-2026 » et « …-20252026 » donnent la même clé.
+ */
+export function compactSlugKey(value: string): string {
+  return normalizeSlug(value || '').replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Retrouve le produit réel derrière un slug d'URL ou de lien bannière, en
+ * tolérant l'historique des données. Ordre strict, du plus sûr au plus
+ * tolérant : slug exact, slug normalisé, id Firestore, slug généré du nom,
+ * puis correspondance compacte exacte (sans tirets) sur slug ou nom.
+ * La correspondance compacte n'est acceptée que si elle désigne UN seul
+ * produit : en cas d'ambiguïté (doublons type 2026-2027 / 20262027),
+ * on renvoie null plutôt qu'un mauvais produit.
+ */
+export function resolveProductBySlug<T extends Pick<Product, 'id' | 'slug' | 'name'>>(
+  products: T[],
+  slug: string,
+): T | null {
+  const wanted = normalizeSlug(slug || '');
+  if (!wanted) return null;
+  const exact =
+    products.find((p) => p.slug === slug) ||
+    products.find((p) => p.slug && normalizeSlug(p.slug) === wanted) ||
+    products.find((p) => p.id === slug) ||
+    products.find((p) => generateSlug(p.name || '') === wanted);
+  if (exact) return exact;
+
+  const wantedKey = compactSlugKey(slug);
+  if (!wantedKey) return null;
+  const compactMatches = products.filter(
+    (p) =>
+      (p.slug && compactSlugKey(p.slug) === wantedKey) ||
+      compactSlugKey(p.name || '') === wantedKey,
+  );
+  return compactMatches.length === 1 ? compactMatches[0] : null;
+}

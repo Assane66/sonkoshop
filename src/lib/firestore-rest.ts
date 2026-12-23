@@ -1,6 +1,6 @@
 import type { Product } from '@/types';
 import { firebaseConfig } from '@/lib/firebase';
-import { generateSlug, isProductVisible, normalizeSlug } from '@/lib/product-utils';
+import { isProductVisible, normalizeSlug, resolveProductBySlug } from '@/lib/product-utils';
 
 /**
  * Lecture Firestore côté SERVEUR via l'API REST.
@@ -129,15 +129,10 @@ export async function getDocumentById(collectionId: string, id: string): Promise
  * (repli sur le slug généré depuis le nom), ou id Firestore dans l'URL.
  */
 export function matchProductBySlug(products: Product[], slug: string): Product | null {
-  const wanted = normalizeSlug(slug);
-  if (!wanted) return null;
-  const visible = products.filter(isProductVisible);
-  return (
-    visible.find((p) => p.slug && normalizeSlug(p.slug) === wanted) ||
-    visible.find((p) => p.id === slug) ||
-    visible.find((p) => generateSlug(p.name || '') === wanted) ||
-    null
-  );
+  // resolveProductBySlug ajoute le repli compact exact (sans tirets) :
+  // un ancien lien partagé « …-20252026 » retrouve le produit stocké
+  // « …-2025-2026 », sans faux positif (ambiguïté = null).
+  return resolveProductBySlug(products.filter(isProductVisible), slug);
 }
 
 export async function getProductBySlugServer(slug: string): Promise<Product | null> {
