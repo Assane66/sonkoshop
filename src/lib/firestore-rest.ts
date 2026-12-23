@@ -1,5 +1,5 @@
 import type { Product } from '@/types';
-import { firebaseConfig } from '@/lib/firebase';
+import { firebaseConfig } from '@/lib/firebase-config';
 import { isProductVisible, normalizeSlug, resolveProductBySlug } from '@/lib/product-utils';
 
 /**

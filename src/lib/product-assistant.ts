@@ -34,7 +34,7 @@ const CATEGORY_KEYWORDS: Array<{ category: string; keywords: string[] }> = [
   { category: 'Chaussures', keywords: ['crampon', 'chaussure', 'basket', 'sneaker', 'sandale', 'claquette'] },
   { category: 'Trophées', keywords: ['trophée', 'trophee', 'médaille', 'medaille', 'coupe'] },
   { category: 'Maillots', keywords: ['maillot'] },
-  { category: 'Mode', keywords: ['t-shirt', 'tshirt', 'tee-shirt', 'polo', 'chemise', 'survêtement', 'survetement', 'ensemble', 'jogging', 'hoodie', 'sweat', 'short', 'pantalon', 'blouson', 'veste'] },
+  { category: 'Mode', keywords: ['t-shirt', 'tshirt', 'tee-shirt', 'polo', 'chemise', 'survêtement', 'survetement', 'ensemble', 'jogging', 'hoodie', 'sweat', 'short', 'pantalon', 'blouson', 'veste', 'pull', 'tissu', 'wax', 'robe', 'jupe', 'boubou', 'jean', 'manteau', 'cardigan', 'débardeur', 'debardeur'] },
   { category: 'Équipements sportifs', keywords: ['ballon', 'gant', 'protège', 'protege', 'sifflet', 'sac', 'équipement', 'equipement', 'chaussette', 'casquette', 'gourde', 'bande'] },
 ];
 

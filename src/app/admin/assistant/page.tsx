@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { addDoc, collection, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowDown, ArrowUp, Camera, CheckCircle2, Loader2, Mic, MicOff,
-  Plus, RefreshCw, Sparkles, Trash2, Wand2,
+  Plus, RefreshCw, ScanEye, Sparkles, Trash2, Wand2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import ProductImage from '@/components/ProductImage';
 import { useToast } from '@/hooks/use-toast';
-import { db } from '@/lib/firebase';
+import { db, getFirebaseAuth } from '@/lib/firebase';
+import type { AiProductSuggestion } from '@/lib/ai-product-analysis';
 import { uploadProductImage } from '@/lib/cloudinary';
 import {
   ASSISTANT_CATEGORIES, buildDescription, parseProductDescription,
@@ -90,6 +91,14 @@ export default function AdminAssistantPage() {
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  // Analyse photo IA : statut, badge, et protection des champs de Lélé.
+  const [aiStatus, setAiStatus] = useState<'idle' | 'loading' | 'done' | 'not-configured' | 'error'>('idle');
+  const [aiMessage, setAiMessage] = useState('');
+  const [aiSuggested, setAiSuggested] = useState(false);
+  /** Champs tapés à la main par Lélé : l'IA ne les écrase jamais. */
+  const manualFieldsRef = useRef<Set<string>>(new Set());
+  /** Dernière photo déjà analysée automatiquement (évite les boucles). */
+  const autoAnalyzedRef = useRef<string | null>(null);
 
   useEffect(() => {
     setVoiceSupported(getSpeechRecognition() !== null);
@@ -175,6 +184,92 @@ export default function AdminAssistantPage() {
     });
   };
 
+  /**
+   * Analyse IA de la 1re photo : propose nom, catégorie et description.
+   * Ne remplit que les champs vides ou générés automatiquement ;
+   * prix, stock et tailles restent à Lélé.
+   */
+  const analyzePhoto = async (cloudUrl: string) => {
+    setAiStatus('loading');
+    setAiMessage('');
+    try {
+      const user = getFirebaseAuth().currentUser;
+      if (!user) throw new Error('not-logged-in');
+      const idToken = await user.getIdToken();
+      const response = await fetch('/api/admin/analyze-product', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ imageUrl: cloudUrl, hint: dictation.trim() || undefined }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { suggestion?: AiProductSuggestion; error?: { code?: string; message?: string } }
+        | null;
+      if (!response.ok || !data?.suggestion) {
+        if (data?.error?.code === 'ai_not_configured') {
+          setAiStatus('not-configured');
+          setAiMessage(
+            "Analyse IA non configurée : ajoute la clé Gemini dans Vercel (docs/ASSISTANT-IA.md). En attendant, dicte le produit, ça marche aussi.",
+          );
+          return;
+        }
+        throw new Error(data?.error?.message || 'analyse impossible');
+      }
+      const suggestion = data.suggestion;
+      const manual = manualFieldsRef.current;
+      setDraft((prev) => {
+        const base: Draft = prev ?? {
+          name: '', category: 'Maillots', description: '', price: '', stock: '',
+          sizes: '', featured: false, isBonPlan: false,
+        };
+        const stillMissing: string[] = [];
+        if (!base.price) stillMissing.push('prix');
+        if (!base.stock) stillMissing.push('stock');
+        setMissing(stillMissing);
+        return {
+          ...base,
+          name: manual.has('name') && base.name ? base.name : suggestion.name,
+          category: manual.has('category') ? base.category : suggestion.category,
+          description: manual.has('description') && base.description
+            ? base.description
+            : suggestion.description,
+          // Tailles : seulement si Lélé n'en a pas encore choisi.
+          sizes: base.sizes
+            ? base.sizes
+            : (suggestion.suggestedSizes.length > 0
+                ? suggestion.suggestedSizes.join(', ')
+                : (suggestion.category === 'Maillots' ? DEFAULT_SIZES : '')),
+        };
+      });
+      setAiSuggested(true);
+      setAiStatus('done');
+      setPublishedSlug(null);
+      toast({
+        title: 'Photo analysée',
+        description: "Nom et description proposés par l'IA. Ajoute prix, stock et tailles, vérifie, puis publie.",
+      });
+    } catch (error) {
+      setAiStatus('error');
+      setAiMessage(
+        error instanceof Error && error.message !== 'not-logged-in'
+          ? error.message
+          : "Analyse impossible : vérifie ta connexion admin, ou dicte le produit.",
+      );
+    }
+  };
+
+  // Auto-analyse dès que la 1re photo est envoyée (une fois par photo).
+  const firstCloudUrl = photos[0]?.cloudUrl ?? null;
+  useEffect(() => {
+    if (!firstCloudUrl) return;
+    if (autoAnalyzedRef.current === firstCloudUrl) return;
+    autoAnalyzedRef.current = firstCloudUrl;
+    void analyzePhoto(firstCloudUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstCloudUrl]);
+
   const toggleVoice = () => {
     if (isListening) {
       recognitionRef.current?.stop();
@@ -237,10 +332,15 @@ export default function AdminAssistantPage() {
       return;
     }
     const parsed = parseProductDescription(dictation);
+    // Si l'IA a déjà proposé nom/description et que la dictée ne donne
+    // que prix/tailles/stock, on garde la proposition IA.
+    const dictationHasCategory = /maillot|crampon|chaussure|basket|troph|médaille|medaille|ballon|t-shirt|tshirt|polo|pull|tissu|wax|robe|ensemble|survêtement|survetement|short|pantalon|blouson|veste|sweat|hoodie/i.test(dictation);
     setDraft((prev) => ({
-      name: parsed.name,
-      category: parsed.category,
-      description: parsed.description,
+      name: parsed.missing.includes('nom') && prev?.name ? prev.name : parsed.name,
+      category: !dictationHasCategory && aiSuggested && prev ? prev.category : parsed.category,
+      description: aiSuggested && prev?.description && !manualFieldsRef.current.has('description')
+        ? prev.description
+        : parsed.description,
       // Prix/tailles déjà saisis (enchaînement) conservés si non redictés.
       price: parsed.price !== null ? String(parsed.price) : (prev?.price ?? ''),
       stock: parsed.stock !== null ? String(parsed.stock) : (prev?.stock ?? ''),
@@ -272,6 +372,8 @@ export default function AdminAssistantPage() {
   const regenerateDescription = () => {
     if (!draft) return;
     const sizes = draft.sizes.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+    manualFieldsRef.current.delete('description');
+    setAiSuggested(false);
     setDraft({ ...draft, description: buildDescription(draft.name.trim(), draft.category, sizes) });
   };
 
@@ -344,6 +446,11 @@ export default function AdminAssistantPage() {
     setDictation('');
     setMissing([]);
     setPublishedSlug(null);
+    setAiStatus('idle');
+    setAiMessage('');
+    setAiSuggested(false);
+    manualFieldsRef.current = new Set();
+    autoAnalyzedRef.current = null;
     setDraft((prev) => (prev ? {
       name: '',
       category: prev.category,
@@ -370,11 +477,12 @@ export default function AdminAssistantPage() {
           <Sparkles className="h-6 w-6 text-red-600" /> Assistant rapide
         </h1>
         <p className="mt-2 rounded-2xl bg-neutral-900 p-4 font-medium text-white">
-          Parle ou écris : nom, prix, tailles, stock. Ajoute tes photos devant et dos.
+          Ajoute la photo : l'IA propose le nom et la description. Toi, donne prix, tailles et stock.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Exemple : « Maillot Barcelone domicile 2026, 5 000 francs, tailles de M à XXL,
-          stock 50 ». L&apos;arrière-plan des photos est supprimé automatiquement.
+          Maillot, pull, t-shirt, tissu : l&apos;assistant regarde la photo et écrit
+          la fiche. Exemple de dictée : « 5 000 francs, tailles de M à XXL, stock 50 ».
+          L&apos;arrière-plan des photos est supprimé automatiquement.
           Tu vérifies toujours l&apos;aperçu avant publication.
         </p>
       </div>
@@ -472,8 +580,38 @@ export default function AdminAssistantPage() {
         </CardContent>
       </Card>
 
+      {photos.length > 0 && (
+        <div className="space-y-3">
+          <Button
+            type="button"
+            onClick={() => { if (firstCloudUrl) void analyzePhoto(firstCloudUrl); }}
+            disabled={!firstCloudUrl || aiStatus === 'loading'}
+            size="lg"
+            className="min-h-14 w-full rounded-full bg-neutral-900 text-base font-bold text-white hover:bg-neutral-700"
+          >
+            {aiStatus === 'loading' ? (
+              <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> L&apos;IA regarde la photo…</>
+            ) : (
+              <><ScanEye className="mr-2 h-5 w-5" /> Analyser la photo (nom + description auto)</>
+            )}
+          </Button>
+          {!firstCloudUrl && (
+            <p className="text-sm text-muted-foreground">Envoi de la photo en cours, l&apos;analyse démarrera toute seule.</p>
+          )}
+          {aiStatus === 'done' && (
+            <p className="rounded-xl bg-violet-50 p-3 text-sm font-medium text-violet-900">
+              Nom et description proposés par l&apos;IA — vérifie avant de publier.
+              Ajoute ton prix, ton stock et tes tailles ci-dessous.
+            </p>
+          )}
+          {(aiStatus === 'not-configured' || aiStatus === 'error') && aiMessage && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{aiMessage}</p>
+          )}
+        </div>
+      )}
+
       <Card>
-        <CardHeader><CardTitle>2. Décris le produit à la voix ou par écrit</CardTitle></CardHeader>
+        <CardHeader><CardTitle>2. Prix, tailles, stock — à la voix ou par écrit</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <Textarea
             value={dictation}
@@ -515,6 +653,12 @@ export default function AdminAssistantPage() {
         <Card>
           <CardHeader><CardTitle>3. Vérifie, corrige, puis publie</CardTitle></CardHeader>
           <CardContent className="space-y-5">
+            {aiSuggested && (
+              <p className="flex items-center gap-2 rounded-xl bg-violet-50 p-3 text-sm font-medium text-violet-900">
+                <ScanEye className="h-4 w-4 shrink-0" />
+                Nom et description proposés par l&apos;IA — vérifie avant de publier.
+              </p>
+            )}
             {missing.length > 0 && (
               <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                 À compléter avant publication : <strong>{missing.join(', ')}</strong>.
@@ -578,13 +722,13 @@ export default function AdminAssistantPage() {
                 <Input
                   id="draft-name"
                   value={draft.name}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  onChange={(e) => { manualFieldsRef.current.add('name'); setDraft({ ...draft, name: e.target.value }); }}
                   className="min-h-12 text-base"
                 />
               </div>
               <div>
                 <Label>Catégorie</Label>
-                <Select value={draft.category} onValueChange={(v) => setDraft({ ...draft, category: v })}>
+                <Select value={draft.category} onValueChange={(v) => { manualFieldsRef.current.add('category'); setDraft({ ...draft, category: v }); }}>
                   <SelectTrigger className="min-h-12"><SelectValue placeholder="Choisir une catégorie" /></SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -658,7 +802,7 @@ export default function AdminAssistantPage() {
                   id="draft-description"
                   rows={4}
                   value={draft.description}
-                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                  onChange={(e) => { manualFieldsRef.current.add('description'); setDraft({ ...draft, description: e.target.value }); }}
                   className="text-base"
                 />
               </div>
