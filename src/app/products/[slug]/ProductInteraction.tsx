@@ -210,7 +210,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-[90] flex h-[100dvh] items-center justify-center overflow-hidden bg-black/95 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex h-[100dvh] items-center justify-center overflow-hidden bg-black"
           role="dialog"
           aria-modal="true"
           aria-label={`Photo agrandie : ${product.name}`}
