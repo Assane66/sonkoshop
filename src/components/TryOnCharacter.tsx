@@ -64,17 +64,18 @@ export default function TryOnCharacter({
     <div
       aria-hidden
       className="tryon-garment absolute overflow-hidden"
-      style={{ left: '21%', top: '16.5%', width: '58%', height: '35%' }}
+      style={{ left: '28.5%', top: '17%', width: '43%', height: '32.5%' }}
     >
       <Image
         src={optimizeCloudinaryUrl(imageUrl, 600)}
         alt=""
         fill
         sizes="320px"
-        className="object-cover mix-blend-multiply"
-        style={back ? { transform: 'scaleX(-1)', opacity: 0.92 } : undefined}
+        className="object-cover"
+        style={{ objectPosition: 'center 28%', transform: back ? 'scaleX(-1) scale(1.12)' : 'scale(1.12)', opacity: 0.97, filter: 'contrast(1.04) saturate(1.05)' }}
         draggable={false}
       />
+      <div aria-hidden className="tryon-garment-shade absolute inset-0" />
     </div>
   );
 
@@ -94,9 +95,9 @@ export default function TryOnCharacter({
       />
       {garment(back)}
       {back && flockEnabled && (flockName.trim() || flockNumber.trim()) && (
-        <div aria-hidden className="absolute inset-x-0 top-[19%] flex flex-col items-center">
+        <div aria-hidden className="absolute inset-x-0 top-[22.5%] flex flex-col items-center">
           {flockName.trim() && (
-            <svg viewBox="0 0 200 42" className="w-[46%] overflow-visible">
+            <svg viewBox="0 0 200 42" className="w-[36%] overflow-visible">
               <defs>
                 <path id="flock-arc" d="M 8 38 Q 100 -6 192 38" fill="none" />
               </defs>
@@ -108,7 +109,7 @@ export default function TryOnCharacter({
             </svg>
           )}
           {flockNumber.trim() && (
-            <span className="flock-number -mt-1 text-[5.5rem] font-black leading-none">
+            <span className="flock-number -mt-0.5 font-black leading-none" style={{ fontSize: 'min(12.5vw, 3.4rem)' }}>
               {flockNumber.trim().slice(0, 2)}
             </span>
           )}

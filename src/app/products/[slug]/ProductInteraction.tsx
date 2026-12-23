@@ -80,8 +80,8 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   return (
     <div className="space-y-6">
       <Card className="shadow-xl rounded-lg group">
-        <div className="relative w-full aspect-square overflow-hidden rounded-t-lg">
-          <Image src={mainImageUrl} alt={product.name} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-300 group-hover:scale-105" data-ai-hint={product.imageAiHint || 'product image detail'} onError={(e) => e.currentTarget.src = 'https://placehold.co/600x600.png'} />
+        <div className="relative w-full aspect-square overflow-hidden rounded-t-lg bg-neutral-50">
+          <Image src={mainImageUrl} alt={product.name} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]" data-ai-hint={product.imageAiHint || 'product image detail'} onError={(e) => e.currentTarget.src = 'https://placehold.co/600x600.png'} />
           {isPromo && <Badge className="absolute top-2 left-2 bg-red-600 text-white text-base px-3 py-1" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Badge variant="destructive" className="text-lg px-4 py-2">ÉPUISÉ</Badge></div>}
         </div>

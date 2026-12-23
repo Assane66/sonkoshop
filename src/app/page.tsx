@@ -48,7 +48,8 @@ function SectionTitle({ kicker, title, text, href, linkLabel }: {
 
 function ProductRail({ products }: { products: Product[] }) {
   const railRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ startX: number; startScroll: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{ startX: number; startScroll: number; moved: boolean; pointerId: number } | null>(null);
+  const [railDragging, setRailDragging] = useState(false);
   const scrollBy = (direction: number) => {
     railRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' });
   };
@@ -56,19 +57,24 @@ function ProductRail({ products }: { products: Product[] }) {
     <div className="relative">
       <div
         ref={railRef}
-        className="no-scrollbar -mx-4 flex cursor-grab select-none snap-x snap-proximity gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] active:cursor-grabbing md:mx-0 md:gap-6 md:px-0"
+        className={`no-scrollbar -mx-4 flex cursor-grab select-none gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [touch-action:pan-x_pan-y] active:cursor-grabbing md:mx-0 md:gap-6 md:px-0 ${railDragging ? '' : 'snap-x snap-proximity'}`}
         onPointerDown={(e) => {
-          if (e.pointerType !== 'mouse') return;
-          dragRef.current = { startX: e.clientX, startScroll: railRef.current?.scrollLeft || 0, moved: false };
+          if (e.pointerType === 'touch') return; // tactile : défilement natif
+          dragRef.current = { startX: e.clientX, startScroll: railRef.current?.scrollLeft || 0, moved: false, pointerId: e.pointerId };
         }}
         onPointerMove={(e) => {
           if (!dragRef.current || !railRef.current) return;
           const dx = e.clientX - dragRef.current.startX;
-          if (Math.abs(dx) > 6) dragRef.current.moved = true;
-          railRef.current.scrollLeft = dragRef.current.startScroll - dx;
+          if (!dragRef.current.moved && Math.abs(dx) > 6) {
+            dragRef.current.moved = true;
+            setRailDragging(true);
+            // Capture seulement après le seuil : les clics produit restent intacts.
+            railRef.current.setPointerCapture(dragRef.current.pointerId);
+          }
+          if (dragRef.current.moved) railRef.current.scrollLeft = dragRef.current.startScroll - dx;
         }}
-        onPointerUp={() => { setTimeout(() => { dragRef.current = null; }, 0); }}
-        onPointerCancel={() => { dragRef.current = null; }}
+        onPointerUp={() => { setRailDragging(false); setTimeout(() => { dragRef.current = null; }, 0); }}
+        onPointerCancel={() => { setRailDragging(false); dragRef.current = null; }}
         onDragStart={(e) => e.preventDefault()}
         onClickCapture={(e) => { if (dragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
       >
@@ -99,7 +105,8 @@ export default function HomePage() {
   const [heroPaused, setHeroPaused] = useState(false);
   const heroTouchRef = useRef<{ startX: number; swiped: boolean } | null>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
-  const thumbsDragRef = useRef<{ startX: number; startScroll: number; moved: boolean } | null>(null);
+  const thumbsDragRef = useRef<{ startX: number; startScroll: number; moved: boolean; pointerId: number } | null>(null);
+  const [thumbsDragging, setThumbsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -194,15 +201,15 @@ export default function HomePage() {
           SONKO
         </p>
 
-        <div className="container relative mx-auto grid items-center gap-6 px-4 pb-14 pt-24 md:min-h-[92svh] md:grid-cols-2 md:gap-10 md:pb-16 md:pt-20">
-          <div className="order-2 md:order-1">
+        <div className="container relative mx-auto grid items-center gap-6 px-4 pb-20 pt-24 md:min-h-[92svh] md:grid-cols-2 md:gap-10 md:pb-16 md:pt-20">
+          <div className="order-2 min-w-0 max-w-full md:order-1">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em]">
               <BadgeCheck className="h-4 w-4 text-green-400" /> Livraison 24h au Sénégal
             </p>
-            <h1 className="text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-full break-words text-[clamp(2.5rem,12.5vw,3.75rem)] font-black leading-[0.95] tracking-tight lg:text-7xl">
               Try the<br />Look<span className="text-red-500">.</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg text-white/75">
+            <p className="mt-5 max-w-md break-words pr-2 text-base text-white/75 sm:text-lg">
               Maillots, crampons et équipements sportifs — choisis ton style,
               paie à la livraison ou via Wave, on te livre en 24h.
             </p>
@@ -210,7 +217,7 @@ export default function HomePage() {
             {heroProduct && heroPricing && (
               <div key={heroProduct.id} className="animate-fade-in mt-8">
                 <p className="text-sm uppercase tracking-widest text-white/60">{heroProduct.category}</p>
-                <p className="mt-1 text-2xl font-bold">{heroProduct.name?.trim()}</p>
+                <p className="mt-1 max-w-full break-words pr-14 text-[clamp(1.2rem,5.8vw,1.5rem)] font-bold leading-snug sm:pr-0">{heroProduct.name?.trim()}</p>
                 <p className="mt-2 flex items-baseline gap-3">
                   <span className="text-3xl font-black">{formatFCFA(heroPricing.displayPrice)}</span>
                   {heroPricing.isPromo && (
@@ -241,19 +248,23 @@ export default function HomePage() {
                 </Button>
                 <div
                   ref={thumbsRef}
-                  className="no-scrollbar flex min-w-0 flex-1 cursor-grab select-none snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain py-1 [touch-action:pan-x_pan-y] active:cursor-grabbing sm:flex-none"
+                  className={`no-scrollbar flex min-w-0 flex-1 cursor-grab select-none gap-2 overflow-x-auto overscroll-x-contain py-1 [touch-action:pan-x_pan-y] active:cursor-grabbing sm:flex-none ${thumbsDragging ? '' : 'snap-x snap-proximity'}`}
                   onPointerDown={(e) => {
-                    if (e.pointerType !== 'mouse') return;
-                    thumbsDragRef.current = { startX: e.clientX, startScroll: thumbsRef.current?.scrollLeft || 0, moved: false };
+                    if (e.pointerType === 'touch') return;
+                    thumbsDragRef.current = { startX: e.clientX, startScroll: thumbsRef.current?.scrollLeft || 0, moved: false, pointerId: e.pointerId };
                   }}
                   onPointerMove={(e) => {
                     if (!thumbsDragRef.current || !thumbsRef.current) return;
                     const dx = e.clientX - thumbsDragRef.current.startX;
-                    if (Math.abs(dx) > 6) thumbsDragRef.current.moved = true;
-                    thumbsRef.current.scrollLeft = thumbsDragRef.current.startScroll - dx;
+                    if (!thumbsDragRef.current.moved && Math.abs(dx) > 6) {
+                      thumbsDragRef.current.moved = true;
+                      setThumbsDragging(true);
+                      thumbsRef.current.setPointerCapture(thumbsDragRef.current.pointerId);
+                    }
+                    if (thumbsDragRef.current.moved) thumbsRef.current.scrollLeft = thumbsDragRef.current.startScroll - dx;
                   }}
-                  onPointerUp={() => { setTimeout(() => { thumbsDragRef.current = null; }, 0); }}
-                  onPointerCancel={() => { thumbsDragRef.current = null; }}
+                  onPointerUp={() => { setThumbsDragging(false); setTimeout(() => { thumbsDragRef.current = null; }, 0); }}
+                  onPointerCancel={() => { setThumbsDragging(false); thumbsDragRef.current = null; }}
                   onDragStart={(e) => e.preventDefault()}
                   onClickCapture={(e) => { if (thumbsDragRef.current?.moved) { e.preventDefault(); e.stopPropagation(); } }}
                 >
@@ -276,7 +287,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="relative order-1 flex items-center justify-center md:order-2">
+          <div className="relative order-1 flex min-w-0 items-center justify-center md:order-2">
             <div className="absolute h-[70%] w-[70%] rounded-full bg-white/10 blur-3xl" aria-hidden />
             {isLoading && !heroProduct ? (
               <div className="aspect-square w-full max-w-[520px] animate-pulse rounded-[2.5rem] bg-white/10" />
