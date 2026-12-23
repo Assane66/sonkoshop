@@ -121,7 +121,7 @@ export default function TryOnCharacter({
       style={back ? { transform: 'rotateY(180deg)' } : undefined}
     >
       <Image
-        src={back ? '/character/character-back.webp' : '/character/character-front.webp'}
+        src={back ? '/character/mannequin-dos.webp' : '/character/mannequin-face.webp'}
         alt={back ? 'Personnage de dos portant le produit' : 'Personnage de face portant le produit'}
         fill
         sizes="(max-width: 768px) 92vw, 480px"
