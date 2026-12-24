@@ -13,7 +13,7 @@ import ProductImage from '@/components/ProductImage';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
 import { optimizeCloudinaryUrl } from '@/lib/utils';
-import { formatFCFA, getProductPricing, isClothingTopProduct, isProductVisible, isShoeProduct, productHref, resolveProductBySlug } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isClothingTopProduct, isProductVisible, isShoeProduct, productHref, } from '@/lib/product-utils';
 import type { Banner, Product } from '@/types';
 
 function toProducts(snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }): Product[] {
@@ -156,34 +156,80 @@ export default function HomePage() {
     return () => clearInterval(id);
   }, [heroPaused, heroProducts.length, nextHero]);
 
+  // Déduplication entre sections (design 2026-12-24) : chaque section
+  // montre des produits distincts de celles au-dessus, avec repli propre
+  // si le catalogue ne suffit pas à remplir la section.
   const shoes = useMemo(
     () => catalogue.filter(isShoeProduct).slice(0, 10),
     [catalogue],
   );
-  const railProducts = useMemo(
-    () => (catalogue.length > 0 ? catalogue : featured).slice(0, 12),
-    [catalogue, featured],
-  );
-  // FIT : uniquement des vêtements portables (pas de ballon/médaille/crampons).
-  const fitCenter = heroProducts.find(isClothingTopProduct)
-    || featured.find(isClothingTopProduct)
-    || catalogue.find(isClothingTopProduct);
-  const fitAround = useMemo(
-    () => catalogue
-      .filter((p) => p.id !== fitCenter?.id && p.imageUrls?.[0] && isClothingTopProduct(p))
-      .slice(0, 4),
-    [catalogue, fitCenter],
-  );
-  // Bons plans : promos réellement valides, plus grosse réduction d'abord.
+  // Le rail laisse les chaussures à leur section dédiée.
+  const railProducts = useMemo(() => {
+    const pool = catalogue.length > 0 ? catalogue : featured;
+    const diverse = pool.filter((p) => !isShoeProduct(p));
+    return (diverse.length >= 6 ? diverse : pool).slice(0, 12);
+  }, [catalogue, featured]);
+  const railIds = useMemo(() => new Set(railProducts.map((p) => p.id)), [railProducts]);
+  // FIT : uniquement des vêtements portables (pas de ballon/médaille/crampons),
+  // avec image, et si possible pas déjà vus dans le hero ni le rail.
+  const fitCenter = useMemo(() => {
+    const heroIds = new Set(heroProducts.map((p) => p.id));
+    const candidates = [...featured, ...catalogue].filter(
+      (p) => p.imageUrls?.[0] && p.stock > 0 && isClothingTopProduct(p),
+    );
+    return candidates.find((p) => !heroIds.has(p.id) && !railIds.has(p.id))
+      || candidates.find((p) => !railIds.has(p.id))
+      || candidates[0];
+  }, [featured, catalogue, heroProducts, railIds]);
+  const fitAround = useMemo(() => {
+    const pool = catalogue.filter(
+      (p) => p.id !== fitCenter?.id && p.imageUrls?.[0] && isClothingTopProduct(p),
+    );
+    const fresh = pool.filter((p) => !railIds.has(p.id));
+    return (fresh.length >= 4 ? fresh : pool).slice(0, 4);
+  }, [catalogue, fitCenter, railIds]);
+  // Meilleures ventes : vedettes pas déjà montrées, complétées si besoin.
+  const bestSellers = useMemo(() => {
+    const seen = new Set([...railIds, ...shoes.map((p) => p.id), fitCenter?.id, ...fitAround.map((p) => p.id)]);
+    const fresh = featured.filter((p) => !seen.has(p.id));
+    const fill = catalogue.filter((p) => !seen.has(p.id) && !fresh.some((f) => f.id === p.id) && p.imageUrls?.[0]);
+    const picked = [...fresh, ...fill].slice(0, 8);
+    return picked.length >= 4 ? picked : featured.slice(0, 8);
+  }, [featured, catalogue, railIds, shoes, fitCenter, fitAround]);
+  // Bons plans : promos réellement valides, plus grosse réduction d'abord,
+  // sans répéter les produits des sections précédentes si possible.
   const promoProducts = useMemo(() => {
     const pool = new Map<string, Product>();
     for (const p of [...bonsPlans, ...catalogue]) pool.set(p.id, p);
-    return [...pool.values()]
+    const promos = [...pool.values()]
       .filter((p) => getProductPricing(p).isPromo)
       .sort((a, b) => getProductPricing(b).discountPercent - getProductPricing(a).discountPercent);
-  }, [bonsPlans, catalogue]);
+    const seen = new Set([
+      ...railIds, ...shoes.map((p) => p.id), fitCenter?.id,
+      ...fitAround.map((p) => p.id), ...bestSellers.map((p) => p.id),
+    ]);
+    const fresh = promos.filter((p) => !seen.has(p.id));
+    return fresh.length >= 4 ? fresh : promos;
+  }, [bonsPlans, catalogue, railIds, shoes, fitCenter, fitAround, bestSellers]);
+  // Catégories réelles du catalogue, dans un ordre éditorial, avec
+  // l'image d'un produit de chaque catégorie et le nombre d'articles.
+  const categoryCards = useMemo(() => {
+    const order = ['Maillots', 'Chaussures', 'Équipements sportifs', 'Mode', 'Trophées'];
+    const byCategory = new Map<string, Product[]>();
+    for (const p of catalogue) {
+      const cat = p.category?.trim();
+      if (!cat || !p.imageUrls?.[0]) continue;
+      byCategory.set(cat, [...(byCategory.get(cat) || []), p]);
+    }
+    return [...byCategory.entries()]
+      .map(([name, items]) => ({ name, count: items.length, image: items[0].imageUrls[0] }))
+      .sort((a, b) => {
+        const ia = order.indexOf(a.name); const ib = order.indexOf(b.name);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || b.count - a.count;
+      })
+      .slice(0, 5);
+  }, [catalogue]);
   const heroBanner = banners.find((b) => b.placement === 'top_carousel');
-  const categoryBanners = banners.filter((b) => b.placement === 'category_promo').slice(0, 2);
   const heroPricing = heroProduct ? getProductPricing(heroProduct) : null;
 
   return (
@@ -385,15 +431,21 @@ export default function HomePage() {
               </div>
 
               <Link href={productHref(fitCenter)} className="order-1 col-span-2 mx-auto block w-full max-w-[420px] md:order-2 md:col-span-1">
-                <span className="hero-product-3d relative block aspect-square">
-                  <ProductImage
-                    src={fitCenter.imageUrls[0]}
-                    alt={fitCenter.name?.trim() || 'Produit vedette'}
-                    width={1000}
-                    sizes="(max-width: 768px) 80vw, 420px"
-                    className="product-shadow object-contain"
-                    loading="lazy"
-                  />
+                <span className="product-stage-dark relative block aspect-square overflow-hidden rounded-[2rem] ring-1 ring-white/15">
+                  <span aria-hidden className="absolute bottom-[6%] left-1/2 h-8 w-[60%] -translate-x-1/2 rounded-[100%] bg-black/60 blur-xl" />
+                  <span className="hero-product-3d absolute inset-0 block">
+                    <ProductImage
+                      src={fitCenter.imageUrls[0]}
+                      alt={fitCenter.name?.trim() || 'Produit vedette'}
+                      width={1000}
+                      sizes="(max-width: 768px) 80vw, 420px"
+                      className="product-shadow object-contain p-6 md:p-10"
+                      loading="lazy"
+                    />
+                  </span>
+                  <span className="absolute left-4 top-4 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                    Produit vedette
+                  </span>
                 </span>
                 <span className="mt-2 block text-center text-xl font-bold">{fitCenter.name?.trim()}</span>
                 <span className="block text-center text-lg font-black text-red-500">
@@ -441,9 +493,9 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {[...Array(4)].map((_, i) => <div key={i} className="h-96 animate-pulse rounded-2xl bg-secondary" />)}
             </div>
-          ) : featured.length > 0 ? (
+          ) : bestSellers.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-              {featured.slice(0, 8).map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
+              {bestSellers.map((product, i) => <div key={product.id} className="stagger-item" style={{ animationDelay: `${(i % 4) * 60}ms` }}><ProductCard product={product} /></div>)}
             </div>
           ) : (
             <div className="py-16 text-center">
@@ -453,76 +505,39 @@ export default function HomePage() {
           )}
         </section>
 
-        {categoryBanners.length > 0 && (
+        {categoryCards.length > 0 && (
           <section className="py-14 md:py-20">
             <SectionTitle
               kicker="Collections"
               title="Explorez nos Catégories"
-              text="Parcourez nos collections spécialisées."
+              text="Maillots, chaussures, équipements, mode et trophées : choisis ta catégorie, on te livre en 24h."
+              href="/products"
+              linkLabel="Toute la boutique"
             />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {categoryBanners.map((banner) => {
-                // Résolution robuste du lien bannière : les liens stockés
-                // peuvent être cassés (slug différent de la base, produit
-                // supprimé, slash initial manquant). Si le lien vise une
-                // fiche, on retrouve le produit réel dans le catalogue
-                // chargé ; introuvable = repli collection, jamais une
-                // fiche « Produit non trouvé ».
-                const rawLink = (banner.link || '/products').trim();
-                const productSlug = rawLink.match(/^\/?products\/([^/?#]+)/)?.[1];
-                const pool = [...catalogue, ...featured, ...bonsPlans];
-                const resolved = productSlug
-                  ? resolveProductBySlug(pool, decodeURIComponent(productSlug))
-                  : null;
-                const bannerHref = resolved
-                  ? productHref(resolved)
-                  : productSlug
-                    ? (productSlug.includes('maillot') ? '/products?category=Maillot' : '/products')
-                    : (rawLink.startsWith('/') ? rawLink : `/${rawLink}`);
-                const isProductLink = Boolean(resolved);
-                const card = (
-                  <>
-                    <Image
-                      src={optimizeCloudinaryUrl(banner.imageUrl, 1000)}
-                      alt={banner.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                    <div className="absolute inset-0 flex items-end p-5 sm:p-8">
-                      <div>
-                        <span className="mb-3 inline-flex rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
-                          Collection
-                        </span>
-                        <h3 className="mb-3 text-2xl font-black text-white drop-shadow-lg sm:text-3xl">{banner.title}</h3>
-                        {isProductLink ? (
-                          <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform group-hover:scale-[1.03]">
-                            Voir le produit <ArrowRight className="h-4 w-4" />
-                          </span>
-                        ) : (
-                          <Link href={bannerHref} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-black transition-transform hover:scale-[1.03]">
-                            Voir la collection <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </>
-                );
-                // Fiche résolue : toute la carte (image comprise) est
-                // cliquable, comme un produit. Liste : image non
-                // cliquable, seul le bouton y mène.
-                return isProductLink ? (
-                  <Link key={banner.id} href={bannerHref} className="group relative block h-80 overflow-hidden rounded-[2rem] md:h-96">
-                    {card}
-                  </Link>
-                ) : (
-                  <div key={banner.id} className="group relative h-80 overflow-hidden rounded-[2rem] md:h-96">
-                    {card}
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-5">
+              {categoryCards.map((cat, i) => (
+                <Link
+                  key={cat.name}
+                  href={`/products?category=${encodeURIComponent(cat.name)}`}
+                  className={`group relative block overflow-hidden rounded-[2rem] bg-neutral-950 ring-1 ring-white/10 ${i === 0 ? 'col-span-2 aspect-[2/1] lg:col-span-1 lg:aspect-[3/4]' : 'aspect-[3/4]'}`}
+                >
+                  <span className="product-stage-dark absolute inset-0" aria-hidden />
+                  <ProductImage
+                    src={cat.image}
+                    alt={cat.name}
+                    width={600}
+                    sizes="(max-width: 768px) 50vw, 240px"
+                    className="product-shadow object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-10">
+                    <span className="block text-base font-black leading-tight text-white sm:text-lg">{cat.name}</span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-red-400">
+                      {cat.count} article{cat.count > 1 ? 's' : ''} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </span>
+                </Link>
+              ))}
             </div>
           </section>
         )}

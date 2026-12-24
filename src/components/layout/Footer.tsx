@@ -1,3 +1,6 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { Facebook, Instagram, Truck, CreditCard, ShieldCheck, BadgeCheck } from "lucide-react";
 import Link from 'next/link';
 
@@ -50,6 +53,8 @@ const headingClass =
   'mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.25em] text-white';
 
 export default function Footer() {
+  // L'accueil a déjà son bandeau de réassurance : on ne le répète pas ici.
+  const isHome = usePathname() === '/';
   return (
     <footer className="relative overflow-hidden bg-neutral-950 text-white">
       {/* Halos discrets, même scène que le hero d'accueil */}
@@ -64,7 +69,8 @@ export default function Footer() {
       </div>
 
       <div className="container relative mx-auto px-4 pb-28 pt-14 md:pb-36 md:pt-20">
-        {/* Réassurances */}
+        {/* Réassurances (sauf accueil, déjà couvert) */}
+        {!isHome && (
         <div className="mb-14 grid grid-cols-1 gap-4 border-b border-white/10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
           {reassurances.map(({ icon: Icon, title, text, tint }) => (
             <div
@@ -79,6 +85,7 @@ export default function Footer() {
             </div>
           ))}
         </div>
+        )}
 
         {/* Contenu principal */}
         <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-4">
