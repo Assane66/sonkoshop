@@ -24,7 +24,7 @@ import ProductForm from '@/components/admin/ProductForm';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp, writeBatch } from 'firebase/firestore';
 
 import { generateSlug, getProductPricing, isProductActive, productHref, productIssues } from '@/lib/product-utils';
 import { Switch } from '@/components/ui/switch';
@@ -35,6 +35,8 @@ export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isDeleteAllOpen, setIsDeleteAllOpen] = useState(false);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -82,14 +84,39 @@ export default function AdminProductsPage() {
     setIsFormOpen(true);
   };
 
+  // La confirmation est déjà faite par la boîte de dialogue « Confirmer la
+  // suppression » : ne pas ajouter de window.confirm par-dessus (double
+  // confirmation, et la boîte native peut être annulée par le navigateur).
   const handleDeleteProduct = async (productId: string, productName: string) => {
-     if (!window.confirm(`Êtes-vous sûr de vouloir supprimer le produit "${productName}" ?`)) return;
     try {
       await deleteDoc(doc(db, 'products', productId));
       toast({ title: "Produit supprimé", description: `Le produit "${productName}" a été supprimé.` });
     } catch (error) {
       console.error("Error deleting product:", error);
       toast({ variant: "destructive", title: "Erreur de suppression", description: "Impossible de supprimer le produit." });
+    }
+  };
+
+  // Suppression de tout le catalogue en une fois (confirmation par la boîte
+  // de dialogue dédiée, qui affiche le nombre exact de produits).
+  const handleDeleteAllProducts = async () => {
+    const ids = products.map((p) => p.id).filter(Boolean);
+    if (ids.length === 0 || isDeletingAll) return;
+    setIsDeletingAll(true);
+    try {
+      // Firestore limite un batch à 500 écritures : on découpe par 400.
+      for (let i = 0; i < ids.length; i += 400) {
+        const batch = writeBatch(db);
+        ids.slice(i, i + 400).forEach((id) => batch.delete(doc(db, 'products', id)));
+        await batch.commit();
+      }
+      setIsDeleteAllOpen(false);
+      toast({ title: "Catalogue vidé", description: `${ids.length} produit(s) supprimé(s).` });
+    } catch (error) {
+      console.error("Error deleting all products:", error);
+      toast({ variant: "destructive", title: "Erreur de suppression", description: "Impossible de supprimer tous les produits. Réessaie." });
+    } finally {
+      setIsDeletingAll(false);
     }
   };
 
@@ -156,8 +183,34 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-foreground">Gestion des Produits</h1>
+        {products.length > 0 && (
+          <Dialog open={isDeleteAllOpen} onOpenChange={(open) => { if (!isDeletingAll) setIsDeleteAllOpen(open); }}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground">
+                <Trash2 className="mr-2 h-4 w-4" /> Tout supprimer ({products.length})
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Supprimer tous les produits ?</DialogTitle>
+                <DialogDescription>
+                  Les {products.length} produits du catalogue seront supprimés définitivement.
+                  Les catégories, bannières et commandes ne sont pas touchées. Cette action est irréversible.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline" disabled={isDeletingAll}>Annuler</Button>
+                </DialogClose>
+                <Button variant="destructive" onClick={handleDeleteAllProducts} disabled={isDeletingAll}>
+                  {isDeletingAll ? 'Suppression...' : `Supprimer les ${products.length} produits`}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
       
       <Dialog open={isFormOpen} onOpenChange={(open) => { setIsFormOpen(open); if (!open) setEditingProduct(null);}}>
