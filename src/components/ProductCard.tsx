@@ -38,7 +38,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     toast({
       title: "Produit ajouté!",
       description: `${product.name} a été ajouté à votre panier.`,
-      action: <CheckCircle className="text-green-500" />,
+      action: <CheckCircle className="text-brand-green-500" />,
     });
   };
 
@@ -47,7 +47,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-red-600/40 transition-all duration-300 hover:shadow-2xl">
+      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-brand-blue-600/40 transition-all duration-300 hover:shadow-2xl">
         {/* Image Container */}
         <div className="product-stage relative w-full aspect-square overflow-hidden">
           <ProductImage

@@ -159,7 +159,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     return (
       <div className="page-immersive container mx-auto px-4 py-24 text-center">
         <div className="flex flex-col items-center justify-center">
-          <Loader2 className="mb-4 h-12 w-12 animate-spin text-red-600" />
+          <Loader2 className="mb-4 h-12 w-12 animate-spin text-brand-blue-600" />
           <p className="text-sm font-extrabold uppercase tracking-[0.25em] text-muted-foreground">Chargement des produits...</p>
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 {filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''}
               </span>
               <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
-                <Truck className="h-4 w-4 text-green-400" />
+                <Truck className="h-4 w-4 text-brand-green-400" />
                 Livraison 24h partout au Sénégal
               </span>
             </div>
@@ -229,7 +229,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 <div className="flex items-center gap-3">
                   <span className="shrink-0 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">Trier par</span>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-red-600">
+                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-brand-blue-600">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -248,8 +248,8 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
             {/* Empty States */}
             {(!isLoading && allProducts.length === 0) ? (
               <div className="glass-card animate-fade-up px-6 py-20 text-center">
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/10">
-                  <PackageOpen className="h-8 w-8 text-red-600" />
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-blue-600/10">
+                  <PackageOpen className="h-8 w-8 text-brand-blue-600" />
                 </div>
                 <p className="mb-2 text-3xl font-black tracking-tight text-foreground">Aucun produit disponible</p>
                 <p className="text-muted-foreground">La boutique sera bientôt approvisionnée</p>
@@ -268,8 +268,8 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
               </div>
             ) : (
               <div className="glass-card animate-fade-up px-6 py-20 text-center">
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/10">
-                  <PackageOpen className="h-8 w-8 text-red-600" />
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-blue-600/10">
+                  <PackageOpen className="h-8 w-8 text-brand-blue-600" />
                 </div>
                 <p className="mb-2 text-3xl font-black tracking-tight text-foreground">Aucun résultat</p>
                 <p className="mb-4 text-muted-foreground">Aucun produit ne correspond à vos critères</p>

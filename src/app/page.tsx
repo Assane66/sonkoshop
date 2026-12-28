@@ -34,7 +34,7 @@ function SectionTitle({ kicker, title, text, href, linkLabel }: {
   return (
     <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-red-600">{kicker}</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">{kicker}</p>
         <h2 className="break-words text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">{title}</h2>
         <p className="mt-2 max-w-xl text-muted-foreground">{text}</p>
       </div>
@@ -240,7 +240,7 @@ export default function HomePage() {
         onMouseLeave={() => setHeroPaused(false)}
         onTouchStart={pauseHeroTemporarily}
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_35%,rgba(220,38,38,0.35),transparent_65%),radial-gradient(50%_40%_at_15%_85%,rgba(22,163,74,0.28),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_35%,rgba(22,69,115,0.35),transparent_65%),radial-gradient(50%_40%_at_15%_85%,rgba(37,109,7,0.28),transparent_65%)]" />
         <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap text-[22vw] font-black leading-none tracking-tighter md:text-[13rem]">
           SONKO
         </p>
@@ -248,10 +248,10 @@ export default function HomePage() {
         <div className="container relative mx-auto grid h-[calc(100svh-4rem)] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 pb-5 pt-5 md:h-auto md:min-h-[92svh] md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-4 md:pb-16 md:pt-20">
           <div className="order-1 min-w-0 max-w-full md:order-none md:self-end">
             <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] md:mb-4 md:px-4 md:py-1.5 md:text-xs">
-              <BadgeCheck className="h-4 w-4 text-green-400" /> Livraison 24h au Sénégal
+              <BadgeCheck className="h-4 w-4 text-brand-green-400" /> Livraison 24h au Sénégal
             </p>
             <h1 className="max-w-full break-words text-[clamp(2.1rem,10vw,3.75rem)] font-black leading-[0.95] tracking-tight lg:text-7xl">
-              Try the <br className="hidden md:block" />Look<span className="text-red-500">.</span>
+              Try the <br className="hidden md:block" />Look<span className="text-brand-blue-500">.</span>
             </h1>
             <p className="mt-5 hidden max-w-md break-words pr-2 text-base text-white/75 sm:text-lg md:block">
               Maillots, crampons et équipements sportifs — choisis ton style,
@@ -271,7 +271,7 @@ export default function HomePage() {
                   {heroPricing.isPromo && (
                     <>
                       <span className="text-white/50 line-through">{formatFCFA(heroPricing.originalPrice!)}</span>
-                      <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold">-{heroPricing.discountPercent}%</span>
+                      <span className="rounded-full bg-brand-blue-600 px-2.5 py-1 text-xs font-bold">-{heroPricing.discountPercent}%</span>
                     </>
                   )}
                 </p>
@@ -281,7 +281,7 @@ export default function HomePage() {
 
             <div className="mt-3 flex flex-wrap gap-2 md:mt-8 md:gap-3">
               {heroProduct && (
-                <Button asChild size="lg" className="h-11 rounded-full bg-red-600 px-5 text-sm font-bold text-white hover:bg-red-500 md:h-12 md:px-8 md:text-base">
+                <Button asChild size="lg" className="h-11 rounded-full bg-brand-blue-600 px-5 text-sm font-bold text-white hover:bg-brand-blue-500 md:h-12 md:px-8 md:text-base">
                   <Link href={productHref(heroProduct)}>Je veux ce look <ArrowRight className="ml-2 h-5 w-5" /></Link>
                 </Button>
               )}
@@ -330,7 +330,7 @@ export default function HomePage() {
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setHeroIndex(i); pauseHeroTemporarily(); }}
                         aria-label={`Afficher ce look : ${p.name?.trim()}`}
                         aria-pressed={active}
-                        className={`relative h-12 w-12 shrink-0 snap-start overflow-hidden rounded-2xl border-2 bg-white/10 transition-all md:h-14 md:w-14 ${active ? 'border-red-500 scale-105 shadow-[0_0_0_3px_rgba(220,38,38,0.35)]' : 'border-white/20 opacity-70 hover:opacity-100'}`}
+                        className={`relative h-12 w-12 shrink-0 snap-start overflow-hidden rounded-2xl border-2 bg-white/10 transition-all md:h-14 md:w-14 ${active ? 'border-brand-blue-500 scale-105 shadow-[0_0_0_3px_rgba(22,69,115,0.35)]' : 'border-white/20 opacity-70 hover:opacity-100'}`}
                       >
                         <ProductImage src={p.imageUrls[0]} alt="" width={600} sizes="56px" className="object-contain p-1" loading="lazy" draggable={false} />
                       </button>
@@ -410,7 +410,7 @@ export default function HomePage() {
               FIT
             </p>
             <div className="relative text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-red-500">Le look du moment</p>
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-500">Le look du moment</p>
               <h2 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">Compose ton fit</h2>
               <p className="mx-auto mt-3 max-w-md text-white/70">
                 Un produit vedette au centre, les pièces qui vont avec autour. Tout est en stock, livraison 24h.
@@ -425,7 +425,7 @@ export default function HomePage() {
                       <ProductImage src={p.imageUrls[0]} alt={p.name?.trim() || ''} width={600} sizes="220px" className="product-shadow object-contain p-2" loading="lazy" />
                     </span>
                     <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
-                    <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                    <span className="text-base font-black text-brand-blue-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
                   </Link>
                 ))}
               </div>
@@ -443,12 +443,12 @@ export default function HomePage() {
                       loading="lazy"
                     />
                   </span>
-                  <span className="absolute left-4 top-4 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                  <span className="absolute left-4 top-4 rounded-full bg-brand-blue-600 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
                     Produit vedette
                   </span>
                 </span>
                 <span className="mt-2 block text-center text-xl font-bold">{fitCenter.name?.trim()}</span>
-                <span className="block text-center text-lg font-black text-red-500">
+                <span className="block text-center text-lg font-black text-brand-blue-500">
                   {formatFCFA(getProductPricing(fitCenter).displayPrice)}
                 </span>
               </Link>
@@ -460,7 +460,7 @@ export default function HomePage() {
                       <ProductImage src={p.imageUrls[0]} alt={p.name?.trim() || ''} width={600} sizes="220px" className="product-shadow object-contain p-2" loading="lazy" />
                     </span>
                     <span className="mt-2 block truncate text-sm font-bold text-white">{p.name?.trim()}</span>
-                    <span className="text-base font-black text-red-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
+                    <span className="text-base font-black text-brand-blue-400">{formatFCFA(getProductPricing(p).displayPrice)}</span>
                   </Link>
                 ))}
               </div>
@@ -532,7 +532,7 @@ export default function HomePage() {
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-10">
                     <span className="block text-base font-black leading-tight text-white sm:text-lg">{cat.name}</span>
-                    <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-red-400">
+                    <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-blue-400">
                       {cat.count} article{cat.count > 1 ? 's' : ''} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </span>
@@ -576,7 +576,7 @@ export default function HomePage() {
             { icon: RotateCcw, title: 'Retour 7 jours', text: 'Un souci de taille ? On échange.' },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="glass-card p-4 sm:p-5">
-              <Icon className="mb-3 h-7 w-7 text-red-600" />
+              <Icon className="mb-3 h-7 w-7 text-brand-blue-600" />
               <h3 className="font-bold">{title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </div>

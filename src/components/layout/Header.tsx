@@ -97,16 +97,16 @@ export default function Header() {
               </SheetHeader>
               <div className="relative flex min-h-full flex-col px-6 pb-8 pt-6">
                 {/* Halos de scène, comme le hero d'accueil */}
-                <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-red-600/30 blur-3xl" />
-                <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-green-600/25 blur-3xl" />
+                <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-blue-600/30 blur-3xl" />
+                <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-brand-green-600/25 blur-3xl" />
 
                 <div className="relative">
                   <Link href="/" onClick={handleMobileLinkClick} className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black tracking-tight text-white">SONKO</span>
-                    <span className="text-2xl font-black tracking-tight text-red-500">SHOP</span>
-                    <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-red-500" />
+                    <span className="text-2xl font-black tracking-tight text-brand-green-300">SONKO</span>
+                    <span className="text-2xl font-black tracking-tight text-brand-blue-300">SHOP</span>
+                    <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-500" />
                   </Link>
-                  <p className="mt-8 text-[0.7rem] font-extrabold uppercase tracking-[0.3em] text-red-400">
+                  <p className="mt-8 text-[0.7rem] font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">
                     Menu — Catégories
                   </p>
                 </div>
@@ -119,13 +119,13 @@ export default function Header() {
                       className="group flex items-baseline gap-3 border-b border-white/10 py-3.5 transition-transform duration-300 hover:translate-x-2"
                       onClick={handleMobileLinkClick}
                     >
-                      <span className="text-xs font-black tabular-nums text-red-500">
+                      <span className="text-xs font-black tabular-nums text-brand-blue-500">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <span className="min-w-0 break-words text-[1.65rem] font-black uppercase leading-none tracking-tight text-white transition-colors group-hover:text-red-500 min-[400px]:text-4xl">
+                      <span className="min-w-0 break-words text-[1.65rem] font-black uppercase leading-none tracking-tight text-white transition-colors group-hover:text-brand-blue-500 min-[400px]:text-4xl">
                         {category.name.trim()}
                       </span>
-                      <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 self-center text-white/30 transition-all group-hover:text-red-500" />
+                      <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 self-center text-white/30 transition-all group-hover:text-brand-blue-500" />
                     </Link>
                   ))}
                 </nav>
@@ -136,12 +136,12 @@ export default function Header() {
                       key={href + label}
                       href={href}
                       onClick={handleMobileLinkClick}
-                      className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-colors hover:border-red-500/60 hover:bg-red-600/15"
+                      className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-colors hover:border-brand-blue-500/60 hover:bg-brand-blue-600/15"
                     >
-                      <Icon className="h-[18px] w-[18px] shrink-0 text-red-400" />
+                      <Icon className="h-[18px] w-[18px] shrink-0 text-brand-blue-400" />
                       {label}
                       {label === 'Panier' && totalItems > 0 && (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-black leading-none text-white">
+                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white">
                           {totalItems > 9 ? '9+' : totalItems}
                         </span>
                       )}
@@ -152,14 +152,14 @@ export default function Header() {
                 <div aria-hidden className="min-h-10 flex-1" />
                 <div className="relative grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
                   <div className="flex items-start gap-2.5">
-                    <Truck className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
+                    <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
                     <p className="leading-snug text-white/80">
                       <span className="block font-black text-white">Livraison 24h</span>
                       Partout au Sénégal
                     </p>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
+                    <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
                     <p className="leading-snug text-white/80">
                       <span className="block font-black text-white">Paiement Wave</span>
                       Ou à la livraison
@@ -172,9 +172,9 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="group flex flex-shrink-0 items-baseline gap-1" aria-label="Sonko Shop — accueil">
-            <span className="text-[21px] font-black leading-none tracking-tight text-neutral-950 min-[400px]:text-[26px]">SONKO</span>
-            <span className="text-[21px] font-black leading-none tracking-tight text-red-600 min-[400px]:text-[26px]">SHOP</span>
-            <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-red-600 transition-transform duration-300 group-hover:scale-150" />
+            <span className="text-[21px] font-black leading-none tracking-tight text-brand-green-600 min-[400px]:text-[26px]">SONKO</span>
+            <span className="text-[21px] font-black leading-none tracking-tight text-brand-blue-600 min-[400px]:text-[26px]">SHOP</span>
+            <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-600 transition-transform duration-300 group-hover:scale-150" />
           </Link>
 
           {/* Search Bar - Desktop */}
@@ -196,10 +196,10 @@ export default function Header() {
                 side="top"
                 className="overflow-hidden rounded-b-[2rem] border-0 bg-neutral-950 px-6 pb-10 pt-6 text-white shadow-2xl [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-full [&>button]:border [&>button]:border-white/25 [&>button]:p-2.5 [&>button]:text-white [&>button]:opacity-100 [&>button]:transition-colors [&>button]:hover:bg-white/10 [&>button>svg]:h-5 [&>button>svg]:w-5"
               >
-                <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red-600/30 blur-3xl" />
-                <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-green-600/25 blur-3xl" />
+                <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-blue-600/30 blur-3xl" />
+                <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-brand-green-600/25 blur-3xl" />
                 <SheetHeader className="relative mb-5 text-left">
-                  <p className="text-[0.7rem] font-extrabold uppercase tracking-[0.3em] text-red-400">Recherche</p>
+                  <p className="text-[0.7rem] font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">Recherche</p>
                   <SheetTitle className="text-3xl font-black tracking-tight text-white">
                     Que cherchez-vous&nbsp;?
                   </SheetTitle>
@@ -221,7 +221,7 @@ export default function Header() {
               <Link href="/cart">
                 <ShoppingBag className="h-5 w-5" />
                 {totalItems > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
                     {totalItems > 9 ? '9+' : totalItems}
                   </span>
                 )}
@@ -250,7 +250,7 @@ export default function Header() {
           ))}
           <Link
             href="/products?promo=1"
-            className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-red-600 transition-colors hover:text-red-700 lg:text-[13px]"
+            className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-brand-blue-600 transition-colors hover:text-brand-blue-700 lg:text-[13px]"
           >
             <Flame className="h-3.5 w-3.5" />
             Bons plans

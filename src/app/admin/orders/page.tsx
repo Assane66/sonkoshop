@@ -27,8 +27,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 
 const getStatusBadgeClass = (status: OrderStatus): string => {
   switch (status) {
-    case OrderStatus.Delivered: return 'bg-green-100 text-green-700 border border-green-200';
-    case OrderStatus.Shipped: return 'bg-blue-100 text-blue-700 border border-blue-200';
+    case OrderStatus.Delivered: return 'bg-brand-green-100 text-brand-green-700 border border-brand-green-200';
+    case OrderStatus.Shipped: return 'bg-brand-blue-100 text-brand-blue-700 border border-brand-blue-200';
     case OrderStatus.Processing: return 'bg-purple-100 text-purple-700 border border-purple-200';
     case OrderStatus.Pending: return 'bg-yellow-100 text-yellow-700 border border-yellow-200';
     case OrderStatus.ReadyForPickup: return 'bg-indigo-100 text-indigo-700 border border-indigo-200';
@@ -258,14 +258,14 @@ export default function AdminOrdersPage() {
                     </TableCell>
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-blue-600 hover:bg-blue-50" onClick={() => handleViewDetails(order)} title="Voir détails">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-brand-blue-600 hover:bg-brand-blue-50" onClick={() => handleViewDetails(order)} title="Voir détails">
                           <Eye className="h-4 w-4" />
                         </Button>
                         {order.status === OrderStatus.WavePending && (
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-7 px-2 text-xs border-green-600 text-green-600 hover:bg-green-50 hover:text-green-700"
+                            className="h-7 px-2 text-xs border-brand-green-600 text-brand-green-600 hover:bg-brand-green-50 hover:text-brand-green-700"
                             onClick={() => handleConfirmWavePayment(order.id)}
                             title="Confirmer la réception du paiement Wave"
                           >
@@ -352,8 +352,8 @@ export default function AdminOrdersPage() {
                             <div className="font-medium text-slate-900">{item.productName}</div>
                             {item.selectedSize && <div className="text-xs text-slate-500">Taille: {item.selectedSize}</div>}
                             {item.customization && (
-                              <div className="mt-2 p-2 bg-blue-50/50 border border-blue-100 rounded text-xs text-blue-800 inline-block">
-                                <p className="font-semibold mb-0.5 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span> Flocage</p>
+                              <div className="mt-2 p-2 bg-brand-blue-50/50 border border-brand-blue-100 rounded text-xs text-brand-blue-800 inline-block">
+                                <p className="font-semibold mb-0.5 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-brand-blue-500 inline-block"></span> Flocage</p>
                                 <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 pl-2.5">
                                   <span>Nom: <span className="font-medium">{item.customization.name}</span></span>
                                   <span>N°: <span className="font-medium">{item.customization.number}</span></span>

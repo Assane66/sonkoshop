@@ -16,33 +16,33 @@ body {
 
 @layer base {
   :root {
-    /* Apple-inspired Light Mode */
+    /* Couleurs du logo Sonko Shop : vert #256d07, bleu #164573 */
     --background: 0 0% 100%;
     --foreground: 0 0% 13%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 13%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 13%;
-    --primary: 0 0% 0%;
+    --primary: 101 88% 23%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 13%;
     --muted: 0 0% 93%;
     --muted-foreground: 0 0% 51%;
-    --accent: 0 0% 0%;
+    --accent: 210 68% 27%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 92%;
     --input: 0 0% 96%;
-    --ring: 0 0% 0%;
+    --ring: 101 88% 23%;
     --radius: 0.75rem;
 
     /* Admin Sidebar specific colors */
-    --admin-sidebar-background: 0 60% 45%;
+    --admin-sidebar-background: 210 68% 27%;
     --admin-sidebar-foreground: 0 0% 100%;
-    --admin-sidebar-active-background: 0 60% 35%;
-    --admin-sidebar-hover-background: 0 60% 40%;
+    --admin-sidebar-active-background: 101 88% 23%;
+    --admin-sidebar-hover-background: 210 68% 20%;
     --admin-content-background: 0 0% 96%;
   }
 
@@ -54,25 +54,25 @@ body {
     --card-foreground: 0 0% 95%;
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 95%;
-    --primary: 0 0% 100%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 101 65% 42%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 16%;
     --secondary-foreground: 0 0% 95%;
     --muted: 0 0% 24%;
     --muted-foreground: 0 0% 63%;
-    --accent: 0 0% 100%;
-    --accent-foreground: 0 0% 0%;
+    --accent: 210 65% 50%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 14%;
-    --ring: 0 0% 83.1%;
+    --ring: 101 65% 42%;
     
     /* Admin Sidebar specific colors for dark mode */
-    --admin-sidebar-background: 0 60% 35%; 
+    --admin-sidebar-background: 210 68% 20%; 
     --admin-sidebar-foreground: 0 0% 95%;
-    --admin-sidebar-active-background: 0 60% 25%;
-    --admin-sidebar-hover-background: 0 60% 30%;
+    --admin-sidebar-active-background: 101 88% 23%;
+    --admin-sidebar-hover-background: 210 68% 15%;
     --admin-content-background: 0 0% 10%;
   }
 }
@@ -187,7 +187,7 @@ body {
 }
 
 /* --- Passe immersive toutes pages (2026-12-23) --- */
-/* Langage commun : scènes sombres, halos rouge/vert, cartes douces,
+/* Langage commun : scènes sombres, halos bleu/vert du logo, cartes douces,
    entrées en fondu, micro-interactions légères. CSS seul, aucune librairie. */
 .page-immersive {
   position: relative;
@@ -206,14 +206,14 @@ body {
   overflow: hidden;
   border-radius: 2rem;
   background:
-    radial-gradient(60% 90% at 85% 10%, rgba(220,38,38,.38), transparent 65%),
-    radial-gradient(50% 80% at 8% 95%, rgba(22,163,74,.30), transparent 65%),
+    radial-gradient(60% 90% at 85% 10%, rgba(22,69,115,.38), transparent 65%),
+    radial-gradient(50% 80% at 8% 95%, rgba(37,109,7,.30), transparent 65%),
     #0a0a0a;
   color: #fff;
 }
 .immersive-hero-band .band-kicker {
   font-size: .72rem; font-weight: 800; letter-spacing: .3em;
-  text-transform: uppercase; color: #f87171;
+  text-transform: uppercase; color: #86aed3;
 }
 
 /* Carte douce sur fond clair, halo au survol. */
@@ -233,15 +233,15 @@ body {
 .product-stage {
   background:
     radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
-    radial-gradient(55% 40% at 82% 12%, rgba(220,38,38,.14), transparent 65%),
-    radial-gradient(55% 40% at 12% 88%, rgba(22,163,74,.16), transparent 65%),
+    radial-gradient(55% 40% at 82% 12%, rgba(22,69,115,.14), transparent 65%),
+    radial-gradient(55% 40% at 12% 88%, rgba(37,109,7,.16), transparent 65%),
     linear-gradient(160deg, #fafafa, #ececec);
 }
 .product-stage-dark {
   background:
     radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%),
-    radial-gradient(55% 40% at 82% 12%, rgba(220,38,38,.30), transparent 65%),
-    radial-gradient(55% 40% at 12% 88%, rgba(22,163,74,.24), transparent 65%),
+    radial-gradient(55% 40% at 82% 12%, rgba(22,69,115,.30), transparent 65%),
+    radial-gradient(55% 40% at 12% 88%, rgba(37,109,7,.24), transparent 65%),
     #0a0a0a;
 }
 .product-shadow { filter: drop-shadow(0 28px 24px rgba(0,0,0,.35)); }
@@ -257,7 +257,7 @@ body {
 .nav-link { position: relative; }
 .nav-link::after {
   content: ""; position: absolute; left: 0; right: 100%; bottom: -4px;
-  height: 2px; border-radius: 2px; background: #dc2626;
+  height: 2px; border-radius: 2px; background: #164573;
   transition: right .3s cubic-bezier(.22,1,.36,1);
 }
 .nav-link:hover::after, .nav-link:focus-visible::after { right: 0; }

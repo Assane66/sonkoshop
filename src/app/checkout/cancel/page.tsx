@@ -25,7 +25,7 @@ export default function CheckoutCancelPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button asChild size="lg" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500">
+          <Button asChild size="lg" className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500">
             <Link href="/cart">Retour au panier</Link>
           </Button>
           <Button asChild variant="outline" className="h-11 w-full rounded-full font-semibold">

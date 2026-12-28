@@ -35,7 +35,7 @@ export default function AboutPage() {
                 <span className="mt-1 block text-xs font-semibold uppercase tracking-widest text-white/60">Notre boutique</span>
               </span>
               <span className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
-                <span className="block text-2xl font-black leading-none text-green-400">Partout</span>
+                <span className="block text-2xl font-black leading-none text-brand-green-400">Partout</span>
                 <span className="mt-1 block text-xs font-semibold uppercase tracking-widest text-white/60">Livraison au Sénégal</span>
               </span>
             </div>
@@ -43,7 +43,7 @@ export default function AboutPage() {
         </div>
 
         <section className="glass-card stagger-item flex flex-col items-start gap-6 p-6 sm:p-8 md:flex-row md:items-center md:gap-8">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-red-600/10 text-red-600 ring-8 ring-red-500/10">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-brand-blue-600/10 text-brand-blue-600 ring-8 ring-brand-blue-500/10">
             <Rocket className="h-8 w-8" />
           </span>
           <div>
@@ -59,7 +59,7 @@ export default function AboutPage() {
 
         <section className="glass-card stagger-item p-6 sm:p-8" style={{ animationDelay: '60ms' }}>
           <div className="text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-green-600/10 text-green-600 ring-8 ring-green-500/10">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-green-600/10 text-brand-green-600 ring-8 ring-brand-green-500/10">
               <ShoppingBag className="h-7 w-7" />
             </span>
             <h2 className="mb-2 mt-5 text-2xl font-black tracking-tight">Ce que nous proposons</h2>
@@ -92,7 +92,7 @@ export default function AboutPage() {
             <p className="mb-3 text-foreground/80">
               Nous croyons que chaque personne au Sénégal, peu importe sa ville ou son quartier, doit pouvoir acheter facilement ce dont elle a besoin — sans se ruiner, sans se déplacer loin, sans complications.
             </p>
-            <ul className="list-disc space-y-2 pl-5 text-foreground/80 marker:text-red-600">
+            <ul className="list-disc space-y-2 pl-5 text-foreground/80 marker:text-brand-blue-600">
               <li>Rendre les vêtements et équipements de qualité <strong>accessibles à tous</strong>.</li>
               <li>Offrir un service <strong>proche, humain et professionnel</strong>.</li>
               <li>Créer une marque <strong>respectée, inspirante et durable</strong>.</li>
@@ -102,7 +102,7 @@ export default function AboutPage() {
 
         <section className="immersive-hero-band stagger-item px-6 py-10 text-center sm:px-10" style={{ animationDelay: '180ms' }}>
           <div className="relative">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-white/10 text-red-400 ring-8 ring-white/5">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-white/10 text-brand-blue-400 ring-8 ring-white/5">
               <MapPin className="h-7 w-7" />
             </span>
             <h2 className="mb-3 mt-5 text-2xl font-black tracking-tight">Où nous trouver</h2>
@@ -110,13 +110,13 @@ export default function AboutPage() {
               <p><strong className="text-white">Adresse :</strong> Tivaouane Peulh, Sénégal</p>
               <p className="flex flex-wrap items-center justify-center gap-2">
                 <Phone className="h-4 w-4" />
-                <a href="tel:784513633" className="font-semibold text-white hover:text-red-400">78 451 36 33</a>
+                <a href="tel:784513633" className="font-semibold text-white hover:text-brand-blue-400">78 451 36 33</a>
                 <span aria-hidden>/</span>
-                <a href="tel:781395893" className="font-semibold text-white hover:text-red-400">78 139 58 93</a>
+                <a href="tel:781395893" className="font-semibold text-white hover:text-brand-blue-400">78 139 58 93</a>
               </p>
               <p className="flex flex-wrap items-center justify-center gap-2">
                 <Mail className="h-4 w-4" />
-                <a href="mailto:sonkoshop1@gmail.com" className="break-all font-semibold text-white hover:text-red-400">sonkoshop1@gmail.com</a>
+                <a href="mailto:sonkoshop1@gmail.com" className="break-all font-semibold text-white hover:text-brand-blue-400">sonkoshop1@gmail.com</a>
               </p>
               <p>🌐 Livraison possible partout au Sénégal</p>
             </div>
@@ -124,8 +124,8 @@ export default function AboutPage() {
         </section>
 
         <div className="glass-card stagger-item p-6 text-center sm:p-8" style={{ animationDelay: '240ms' }}>
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-red-600/10 ring-8 ring-red-500/10">
-            <Heart className="h-7 w-7 fill-red-600 text-red-600" />
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-brand-blue-600/10 ring-8 ring-brand-blue-500/10">
+            <Heart className="h-7 w-7 fill-brand-blue-600 text-brand-blue-600" />
           </span>
           <h2 className="mb-2 mt-5 text-2xl font-black tracking-tight">Merci à vous</h2>
           <p className="mx-auto max-w-2xl text-muted-foreground">

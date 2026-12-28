@@ -255,7 +255,7 @@ export default function AdminNettoyagePage() {
               </div>
 
               {plan.counts.aFaire === 0 ? (
-                <p className="flex items-center gap-2 text-green-700 font-medium">
+                <p className="flex items-center gap-2 text-brand-green-700 font-medium">
                   <CheckCircle2 className="h-5 w-5" /> Tout est déjà propre. Rien à appliquer.
                 </p>
               ) : (
@@ -264,7 +264,7 @@ export default function AdminNettoyagePage() {
                     <Button variant="outline" onClick={downloadBackup}>
                       <Download className="mr-2 h-4 w-4" />
                       1. Télécharger la sauvegarde JSON
-                      {backupDone && <CheckCircle2 className="ml-2 h-4 w-4 text-green-600" />}
+                      {backupDone && <CheckCircle2 className="ml-2 h-4 w-4 text-brand-green-600" />}
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
@@ -310,7 +310,7 @@ export default function AdminNettoyagePage() {
                   {journal.map((j) => (
                     <li key={j.key} className="flex items-start gap-2">
                       {j.ok
-                        ? <CheckCircle2 className="h-4 w-4 mt-0.5 text-green-600 shrink-0" />
+                        ? <CheckCircle2 className="h-4 w-4 mt-0.5 text-brand-green-600 shrink-0" />
                         : <AlertTriangle className="h-4 w-4 mt-0.5 text-destructive shrink-0" />}
                       <span><strong>{j.label}</strong> — {j.message}</span>
                     </li>
@@ -361,7 +361,7 @@ export default function AdminNettoyagePage() {
                     ))}
                     {todo.length === 0 && ignored.length === 0 && (
                       <li className="text-muted-foreground flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-green-600" /> Déjà propre.
+                        <CheckCircle2 className="h-4 w-4 text-brand-green-600" /> Déjà propre.
                       </li>
                     )}
                   </ul>

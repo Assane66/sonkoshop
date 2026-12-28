@@ -24,30 +24,30 @@ const reassurances = [
     icon: Truck,
     title: 'Livraison Rapide',
     text: 'Livraison partout au Sénégal en 24h',
-    tint: 'bg-red-600/15 text-red-400',
+    tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: CreditCard,
     title: 'Paiement Sécurisé',
     text: 'À la livraison ou via Wave',
-    tint: 'bg-green-600/15 text-green-400',
+    tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
   {
     icon: ShieldCheck,
     title: 'Satisfaction Garantie',
     text: 'Retour facile sous 7 jours',
-    tint: 'bg-red-600/15 text-red-400',
+    tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: BadgeCheck,
     title: 'Service Client',
     text: 'Support disponible 24/7',
-    tint: 'bg-green-600/15 text-green-400',
+    tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
 ];
 
 const linkClass =
-  'inline-flex min-h-11 items-center text-sm text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-red-400';
+  'inline-flex min-h-11 items-center text-sm text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-brand-blue-400';
 
 const headingClass =
   'mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.25em] text-white';
@@ -58,8 +58,8 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden bg-neutral-950 text-white">
       {/* Halos discrets, même scène que le hero d'accueil */}
-      <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-red-600/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-green-600/15 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-blue-600/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-brand-green-600/15 blur-3xl" />
       {/* Signature géante en fond */}
       <div
         aria-hidden
@@ -92,9 +92,9 @@ export default function Footer() {
           {/* Marque */}
           <div className="md:col-span-1">
             <Link href="/" className="group mb-6 flex items-baseline gap-1" aria-label="Sonko Shop — accueil">
-              <span className="text-2xl font-black leading-none tracking-tight text-white">SONKO</span>
-              <span className="text-2xl font-black leading-none tracking-tight text-red-500">SHOP</span>
-              <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-red-500 transition-transform duration-300 group-hover:scale-150" />
+              <span className="text-2xl font-black leading-none tracking-tight text-brand-green-300">SONKO</span>
+              <span className="text-2xl font-black leading-none tracking-tight text-brand-blue-300">SHOP</span>
+              <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-500 transition-transform duration-300 group-hover:scale-150" />
             </Link>
             <p className="mb-6 max-w-xs text-sm leading-relaxed text-white/60">
               Votre destination pour les vêtements et équipements sportifs de qualité premium.
@@ -104,7 +104,7 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61556322727649"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
@@ -113,7 +113,7 @@ export default function Footer() {
                 href="https://www.tiktok.com/@sonkoshop24"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="TikTok"
               >
                 <TikTokIcon className="h-5 w-5" />
@@ -122,7 +122,7 @@ export default function Footer() {
                 href="https://www.instagram.com/sonko24shop/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-red-600 hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="Instagram"
               >
                 <Instagram className="h-5 w-5" />
@@ -133,7 +133,7 @@ export default function Footer() {
           {/* Aide */}
           <div>
             <h3 className={headingClass}>
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-blue-500" />
               Aide
             </h3>
             <ul className="space-y-3">
@@ -163,7 +163,7 @@ export default function Footer() {
           {/* Boutiques */}
           <div>
             <h3 className={headingClass}>
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-blue-500" />
               Nos Boutiques
             </h3>
             <ul className="space-y-3">
@@ -188,7 +188,7 @@ export default function Footer() {
           {/* Légal */}
           <div>
             <h3 className={headingClass}>
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-blue-500" />
               Légal
             </h3>
             <ul className="space-y-3">

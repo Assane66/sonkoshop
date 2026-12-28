@@ -296,7 +296,7 @@ export default function CheckoutPage() {
     return (
       <div className="page-immersive container mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-red-600" />
+          <Loader2 className="h-12 w-12 animate-spin text-brand-blue-600" />
         </div>
       </div>
     );
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
     return (
       <div className="page-immersive container mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-red-600 mb-4" />
+          <Loader2 className="h-12 w-12 animate-spin text-brand-blue-600 mb-4" />
           <p className="text-muted-foreground">Votre panier est vide. Redirection...</p>
         </div>
       </div>
@@ -325,11 +325,11 @@ export default function CheckoutPage() {
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Finaliser la Commande</h1>
           <ol className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
             <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-black">1</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">1</span>
               Informations
             </li>
             <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-black">2</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">2</span>
               Paiement &amp; livraison
             </li>
             <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white/70 backdrop-blur">
@@ -418,29 +418,29 @@ export default function CheckoutPage() {
                             disabled={isProcessing}
                           >
                             {settings?.codEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="cod" disabled={isProcessing} />
                                 </FormControl>
                                 <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <Truck className="mr-3 h-6 w-6 text-red-600" />
+                                  <Truck className="mr-3 h-6 w-6 text-brand-blue-600" />
                                   Payer à la livraison
                                 </FormLabel>
                               </FormItem>
                             )}
                             {settings?.pickupEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="pickup" disabled={isProcessing} />
                                 </FormControl>
                                 <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <Store className="mr-3 h-6 w-6 text-red-600" />
+                                  <Store className="mr-3 h-6 w-6 text-brand-blue-600" />
                                   Récupérer en boutique (Paiement sur place)
                                 </FormLabel>
                               </FormItem>
                             )}
                             {settings?.waveEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-red-300 has-[:checked]:border-red-600 has-[:checked]:bg-red-50/60">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl>
                                   <RadioGroupItem value="wave" disabled={isProcessing} />
                                 </FormControl>
@@ -462,7 +462,7 @@ export default function CheckoutPage() {
               <Button
                 type="submit"
                 size="lg"
-                className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500"
+                className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500"
                 disabled={isProcessing || cartItems.length === 0 || !form.formState.isValid || !hydrated || isSettingsLoading}
               >
                 {isProcessing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : ''}
@@ -475,7 +475,7 @@ export default function CheckoutPage() {
         <div className="lg:col-span-1">
           <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
             <CardHeader>
-              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -500,14 +500,14 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-white/70">
                 <span>Livraison</span>
-                <span className={shippingCost === 0 ? "font-semibold text-green-400" : "font-semibold text-white"}>
+                <span className={shippingCost === 0 ? "font-semibold text-brand-green-400" : "font-semibold text-white"}>
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>
               </div>
               <Separator className="bg-white/15" />
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-bold">Total Général</span>
-                <span className="text-2xl font-black tracking-tight text-red-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
+                <span className="text-2xl font-black tracking-tight text-brand-blue-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </CardContent>
           </Card>

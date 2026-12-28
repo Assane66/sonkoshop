@@ -68,7 +68,7 @@ function LoginForm() {
   return (
     <Card className="glass-card w-full max-w-sm">
       <CardHeader className="space-y-2 text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-red-600">Sonko Shop</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-brand-blue-600">Sonko Shop</p>
         <CardTitle className="text-3xl font-black tracking-tight">Connexion admin</CardTitle>
         <CardDescription>Espace réservé à l'administration Sonko Shop. Les clients commandent sans compte.</CardDescription>
       </CardHeader>
@@ -92,7 +92,7 @@ function LoginForm() {
               <Label htmlFor="password">Mot de passe</Label>
               <Link
                 href="/forgot-password"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-red-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-blue-600 hover:underline"
               >
                 Mot de passe oublié ?
               </Link>
@@ -111,7 +111,7 @@ function LoginForm() {
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-center text-sm font-medium text-red-700">{error}</p>}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" disabled={isLoading}>
+          <Button type="submit" className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Se connecter'}
           </Button>
         </CardFooter>
@@ -124,8 +124,8 @@ function LoginForm() {
 // The main page component now wraps LoginForm in a Suspense boundary
 export default function LoginPage() {
   return (
-    <div className="page-immersive flex min-h-screen items-center justify-center bg-neutral-950 bg-[radial-gradient(55%_45%_at_85%_8%,rgba(220,38,38,0.38),transparent_65%),radial-gradient(55%_45%_at_8%_95%,rgba(22,163,74,0.30),transparent_65%)] p-4">
-      <Suspense fallback={<Loader2 className="h-10 w-10 animate-spin text-red-500" />}>
+    <div className="page-immersive flex min-h-screen items-center justify-center bg-neutral-950 bg-[radial-gradient(55%_45%_at_85%_8%,rgba(22,69,115,0.38),transparent_65%),radial-gradient(55%_45%_at_8%_95%,rgba(37,109,7,0.30),transparent_65%)] p-4">
+      <Suspense fallback={<Loader2 className="h-10 w-10 animate-spin text-brand-blue-500" />}>
         <LoginForm />
       </Suspense>
     </div>

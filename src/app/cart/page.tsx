@@ -57,8 +57,8 @@ export default function CartPage() {
       <div className="page-immersive container mx-auto px-4 py-12 sm:py-16">
         <div className="glass-card mx-auto max-w-lg p-8 text-center sm:p-12">
           <div className="relative mx-auto mb-6 w-fit">
-            <span aria-hidden className="absolute -left-6 -top-4 h-16 w-16 rounded-full bg-red-500/25 blur-2xl" />
-            <span aria-hidden className="absolute -bottom-4 -right-6 h-16 w-16 rounded-full bg-green-500/25 blur-2xl" />
+            <span aria-hidden className="absolute -left-6 -top-4 h-16 w-16 rounded-full bg-brand-blue-500/25 blur-2xl" />
+            <span aria-hidden className="absolute -bottom-4 -right-6 h-16 w-16 rounded-full bg-brand-green-500/25 blur-2xl" />
             <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-neutral-950 text-white ring-8 ring-neutral-950/10">
               <ShoppingCart className="h-11 w-11" />
             </span>
@@ -67,7 +67,7 @@ export default function CartPage() {
           <p className="mb-8 text-muted-foreground">
             Parcourez nos produits et ajoutez vos articles préférés.
           </p>
-          <Button asChild size="lg" className="h-12 rounded-full bg-red-600 px-8 text-base font-bold text-white hover:bg-red-500">
+          <Button asChild size="lg" className="h-12 rounded-full bg-brand-blue-600 px-8 text-base font-bold text-white hover:bg-brand-blue-500">
             <Link href="/products">Commencer vos achats</Link>
           </Button>
         </div>
@@ -79,7 +79,7 @@ export default function CartPage() {
     <div className="page-immersive container mx-auto px-4 py-8 sm:py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-600">Sonko Shop</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-600">Sonko Shop</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">Votre Panier</h1>
         </div>
         {cartItems.length > 0 && (
@@ -107,7 +107,7 @@ export default function CartPage() {
                 {item.selectedSize && <p className="text-sm text-muted-foreground">Taille: {item.selectedSize}</p>}
                 {item.customization && (
                     <div className="mt-2 rounded-xl bg-muted/50 p-2.5 text-xs text-muted-foreground">
-                        <p className="flex items-center gap-1 font-semibold text-red-600"><Tag className="h-3 w-3"/> Personnalisation (+{((item.customizationCost || 0) * item.quantity).toLocaleString('fr-FR')} FCFA)</p>
+                        <p className="flex items-center gap-1 font-semibold text-brand-blue-600"><Tag className="h-3 w-3"/> Personnalisation (+{((item.customizationCost || 0) * item.quantity).toLocaleString('fr-FR')} FCFA)</p>
                         <p>Nom: <span className="font-medium">{item.customization.name}</span></p>
                         <p>Numéro: <span className="font-medium">{item.customization.number}</span></p>
                         {item.customization.bottomText && <p>Texte bas: <span className="font-medium">{item.customization.bottomText}</span></p>}
@@ -146,7 +146,7 @@ export default function CartPage() {
         <div className="lg:col-span-1">
           <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl"> {/* Sticky summary */}
             <CardHeader>
-              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-red-400">À régler</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de la commande</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -156,18 +156,18 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between text-white/70">
                 <span>Livraison</span>
-                <span className={shippingCost === 0 ? "font-semibold text-green-400" : "font-semibold text-white"}>
+                <span className={shippingCost === 0 ? "font-semibold text-brand-green-400" : "font-semibold text-white"}>
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>
               </div>
               <Separator className="bg-white/15" />
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-bold">Total Général</span>
-                <span className="text-2xl font-black tracking-tight text-red-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
+                <span className="text-2xl font-black tracking-tight text-brand-blue-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-3">
-              <Button size="lg" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" asChild>
+              <Button size="lg" className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" asChild>
                 <Link href="/checkout">
                     <CreditCard className="mr-2 h-5 w-5" />
                     Passer à la caisse

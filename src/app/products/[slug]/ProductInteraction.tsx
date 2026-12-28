@@ -75,7 +75,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     }
 
     addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
-    toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-green-500" /> });
+    toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-brand-green-500" /> });
   };
 
 
@@ -106,14 +106,14 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
             <ZoomIn className="h-3.5 w-3.5" /> Touche pour zoomer
           </span>
-          {isPromo && <Badge className="absolute left-3 top-3 bg-red-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
+          {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
         </div>
         {product.imageUrls && product.imageUrls.length > 1 && (
           <div className="bg-neutral-950 p-3">
             <div className="flex gap-2 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
-                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-red-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
+                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-brand-blue-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
                   <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
@@ -204,7 +204,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
           <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
 
-          <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-red-600 text-lg font-bold text-white shadow-lg shadow-red-600/25 transition-transform hover:bg-red-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
+          <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
         </CardContent>
       </Card>
 
@@ -215,7 +215,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
             <p className="whitespace-nowrap text-lg font-black leading-none">{totalCartPrice.toLocaleString('fr-FR')} FCFA</p>
           </div>
-          <Button className="h-12 min-w-0 flex-1 rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500" onClick={handleAddToCart} disabled={product.stock === 0}>
+          <Button className="h-12 min-w-0 flex-1 rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}>
             <ShoppingCart className="mr-2 h-5 w-5 shrink-0" />
             <span className="truncate">{product.stock === 0 ? 'Épuisé' : 'Ajouter au panier'}</span>
           </Button>

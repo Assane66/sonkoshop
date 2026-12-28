@@ -46,7 +46,7 @@ export default function ContactPage() {
                                 <Label htmlFor="message">Message</Label>
                                 <Textarea id="message" placeholder="Écrivez votre message ici..." rows={5} name="message" className="rounded-xl" />
                             </div>
-                            <Button type="submit" className="h-12 w-full rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500">Envoyer via WhatsApp</Button>
+                            <Button type="submit" className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500">Envoyer via WhatsApp</Button>
                         </form>
                     </div>
 
@@ -60,7 +60,7 @@ export default function ContactPage() {
                             className="glass-card stagger-item flex items-center gap-4 p-5"
                             style={{ animationDelay: '60ms' }}
                         >
-                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-600/10 text-green-600 ring-4 ring-green-500/10">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-green-600/10 text-brand-green-600 ring-4 ring-brand-green-500/10">
                                 <Phone className="h-6 w-6" />
                             </span>
                             <span>
@@ -73,7 +73,7 @@ export default function ContactPage() {
                             className="glass-card stagger-item flex items-center gap-4 p-5"
                             style={{ animationDelay: '120ms' }}
                         >
-                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-600/10 text-red-600 ring-4 ring-red-500/10">
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-blue-600/10 text-brand-blue-600 ring-4 ring-brand-blue-500/10">
                                 <Mail className="h-6 w-6" />
                             </span>
                             <span>

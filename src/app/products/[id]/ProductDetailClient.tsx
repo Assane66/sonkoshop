@@ -195,7 +195,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
 
       toast({
         title: 'Produit ajouté au panier !',
-        action: <CheckCircle className="text-green-500" />
+        action: <CheckCircle className="text-brand-green-500" />
       });
     } catch (err) {
       console.error('Error adding to cart', err);
@@ -236,7 +236,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
               className="object-cover transition-transform duration-300 group-hover:scale-105"
               onError={handleImageError}
             />
-            {isPromo && <Badge className="absolute top-2 left-2 bg-red-600 text-white text-base px-3 py-1" variant="destructive">PROMO</Badge>}
+            {isPromo && <Badge className="absolute top-2 left-2 bg-brand-blue-600 text-white text-base px-3 py-1" variant="destructive">PROMO</Badge>}
             {product.stock === 0 && <div className="absolute inset-0 bg-black/60 flex items-center justify-center"><Badge variant="destructive" className="text-lg px-4 py-2">ÉPUISÉ</Badge></div>}
           </div>
 
@@ -344,8 +344,8 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
 
           <Card className="rounded-lg">
             <CardContent className="p-6 space-y-3">
-              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-green-500" /><span>Produit authentique garanti</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-blue-500" /><span>Paiement sécurisé</span></div>
+              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-brand-green-500" /><span>Produit authentique garanti</span></div>
+              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-brand-blue-500" /><span>Paiement sécurisé</span></div>
               <div className="flex items-center text-sm text-muted-foreground"><Tag className="h-5 w-5 mr-2 text-primary" /><span>Meilleur prix & Qualité</span></div>
             </CardContent>
           </Card>

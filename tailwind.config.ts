@@ -14,6 +14,19 @@ export default {
         mono: ['var(--font-geist-mono)', 'monospace'],
       },
   		colors: {
+			// Couleurs du logo Sonko Shop : vert « Sonko » et bleu « Shop »
+			brand: {
+				green: {
+					50: '#f2f8ec', 100: '#e0f0d2', 200: '#c2e1a6', 300: '#9ccb6e',
+					400: '#6fae3a', 500: '#3e8a12', 600: '#256d07', 700: '#1e5706',
+					800: '#174205', 900: '#102e04', 950: '#081a02',
+				},
+				blue: {
+					50: '#eef4fa', 100: '#dce9f4', 200: '#b9d2e8', 300: '#86aed3',
+					400: '#4a86b8', 500: '#25629b', 600: '#164573', 700: '#11365b',
+					800: '#0c2944', 900: '#071d31', 950: '#04101d',
+				},
+			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

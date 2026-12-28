@@ -79,7 +79,7 @@ export default async function ProductDetailPage({ params }: Props) {
         <Zap className="mx-auto h-24 w-24 text-destructive mb-4" />
         <h1 className="text-3xl font-black text-white">Produit non trouvé</h1>
         <p className="mt-2 text-white/70">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
-        <Button asChild className="mt-6 rounded-full bg-red-600 font-bold text-white hover:bg-red-500">
+        <Button asChild className="mt-6 rounded-full bg-brand-blue-600 font-bold text-white hover:bg-brand-blue-500">
           <Link href="/products" className="flex items-center"><ArrowLeft className="mr-2 h-4 w-4" />Retour aux produits</Link>
         </Button>
       </div></div>
@@ -110,8 +110,8 @@ export default async function ProductDetailPage({ params }: Props) {
           <p className="text-base text-foreground/80 leading-relaxed">{product.description}</p>
           <Card className="glass-card rounded-[1.75rem]">
             <CardContent className="p-6 space-y-3">
-              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-green-500" /><span>Produit authentique garanti</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-blue-500" /><span>Paiement sécurisé</span></div>
+              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-brand-green-500" /><span>Produit authentique garanti</span></div>
+              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-brand-blue-500" /><span>Paiement sécurisé</span></div>
               <div className="flex items-center text-sm text-muted-foreground"><Tag className="h-5 w-5 mr-2 text-primary" /><span>Meilleur prix & Qualité</span></div>
             </CardContent>
           </Card>
@@ -120,7 +120,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
       <Separator className="my-12" />
       <section>
-        <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-red-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
+        <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
         {suggestedProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {suggestedProducts.map((p, i) => (

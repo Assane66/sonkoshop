@@ -13,7 +13,7 @@ export default function AccountPage() {
   if (loading) {
     return (
       <div className="page-immersive flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-blue-600" />
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function AccountPage() {
             </p>
             <p className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
               <span className="block text-xs font-bold uppercase tracking-widest text-white/60">Rôle :</span>
-              <span className="mt-1.5 inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="mt-1.5 inline-flex rounded-full bg-brand-blue-600 px-2.5 py-0.5 text-xs font-bold text-white">
                 {userData.role === 'admin' ? 'Administrateur' : 'Client'}
               </span>
             </p>
@@ -75,7 +75,7 @@ export default function AccountPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <Button asChild className="h-11 rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-500">
+                <Button asChild className="h-11 rounded-full bg-brand-blue-600 px-6 font-bold text-white hover:bg-brand-blue-500">
                     <Link href="/account/orders">Voir mes commandes</Link>
                 </Button>
             </CardContent>

@@ -474,7 +474,7 @@ export default function AdminAssistantPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Sparkles className="h-6 w-6 text-red-600" /> Assistant rapide
+          <Sparkles className="h-6 w-6 text-brand-blue-600" /> Assistant rapide
         </h1>
         <p className="mt-2 rounded-2xl bg-neutral-900 p-4 font-medium text-white">
           Ajoute la photo : l'IA propose le nom et la description. Toi, donne prix, tailles et stock.
@@ -494,7 +494,7 @@ export default function AdminAssistantPage() {
         <CardContent className="space-y-4">
           <Label
             htmlFor="assistant-photo"
-            className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center transition-colors hover:border-red-500"
+            className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center transition-colors hover:border-brand-blue-500"
           >
             <Camera className="h-10 w-10 text-muted-foreground" />
             <span className="font-semibold">Ajouter des photos</span>
@@ -544,7 +544,7 @@ export default function AdminAssistantPage() {
                           )));
                           void uploadPhoto(photo);
                         }}
-                        className="absolute bottom-2 left-2 flex min-h-9 items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white"
+                        className="absolute bottom-2 left-2 flex min-h-9 items-center gap-1 rounded-full bg-brand-blue-600 px-3 py-1 text-xs font-bold text-white"
                       >
                         <RefreshCw className="h-3.5 w-3.5" /> Réessayer l&apos;envoi
                       </button>
@@ -635,12 +635,12 @@ export default function AdminAssistantPage() {
               type="button"
               onClick={analyze}
               size="lg"
-              className="min-h-14 flex-1 rounded-full bg-red-600 text-base font-bold text-white hover:bg-red-500"
+              className="min-h-14 flex-1 rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500"
             >
               <Wand2 className="mr-2 h-5 w-5" /> Préparer l&apos;aperçu
             </Button>
           </div>
-          {isListening && <p className="animate-pulse text-sm font-medium text-red-600">Je t&apos;écoute… parle maintenant.</p>}
+          {isListening && <p className="animate-pulse text-sm font-medium text-brand-blue-600">Je t&apos;écoute… parle maintenant.</p>}
           {!voiceSupported && (
             <p className="text-sm text-muted-foreground">
               La dictée vocale n&apos;est pas disponible dans ce navigateur : écris simplement la description ci-dessus.
@@ -700,7 +700,7 @@ export default function AdminAssistantPage() {
               <div className="space-y-2 p-4">
                 <p className="text-xs font-semibold uppercase tracking-widest text-white/60">{draft.category}</p>
                 <p className="text-xl font-bold leading-tight">{draft.name || 'Nom du produit'}</p>
-                <p className="text-2xl font-black text-red-500">
+                <p className="text-2xl font-black text-brand-blue-500">
                   {Number.isFinite(draftPrice) && draftPrice > 0 ? formatFCFA(draftPrice) : 'Prix à indiquer'}
                 </p>
                 {draftSizes.length > 0 && (
@@ -774,7 +774,7 @@ export default function AdminAssistantPage() {
                         aria-pressed={active}
                         className={`min-h-12 min-w-14 rounded-full border-2 px-4 text-base font-bold transition-colors ${
                           active
-                            ? 'border-red-600 bg-red-600 text-white'
+                            ? 'border-brand-blue-600 bg-brand-blue-600 text-white'
                             : 'border-border bg-background text-foreground'
                         }`}
                       >
@@ -820,7 +820,7 @@ export default function AdminAssistantPage() {
             </div>
 
             {publishedSlug ? (
-              <div className="space-y-3 rounded-2xl bg-green-50 p-4 text-green-900">
+              <div className="space-y-3 rounded-2xl bg-brand-green-50 p-4 text-brand-green-900">
                 <p className="flex items-center gap-2 font-bold">
                   <CheckCircle2 className="h-5 w-5" /> Produit publié et visible sur le site.
                 </p>
@@ -832,7 +832,7 @@ export default function AdminAssistantPage() {
                     type="button"
                     onClick={addAnother}
                     size="lg"
-                    className="min-h-14 flex-1 rounded-full bg-red-600 font-bold text-white hover:bg-red-500"
+                    className="min-h-14 flex-1 rounded-full bg-brand-blue-600 font-bold text-white hover:bg-brand-blue-500"
                   >
                     <Plus className="mr-2 h-5 w-5" /> Ajouter un autre produit
                   </Button>
@@ -845,7 +845,7 @@ export default function AdminAssistantPage() {
                 onClick={publish}
                 disabled={isPublishing}
                 size="lg"
-                className="min-h-16 w-full rounded-full bg-red-600 text-lg font-bold text-white hover:bg-red-500"
+                className="min-h-16 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white hover:bg-brand-blue-500"
               >
                 {isPublishing ? (
                   <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Publication en cours…</>

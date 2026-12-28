@@ -15,8 +15,8 @@ import { OrderStatus } from '@/types';
 
 const getStatusBadgeClass = (status: OrderStatus): string => {
   switch (status) {
-    case OrderStatus.Delivered: return 'bg-green-100 text-green-700 border border-green-200';
-    case OrderStatus.Shipped: return 'bg-blue-100 text-blue-700 border border-blue-200';
+    case OrderStatus.Delivered: return 'bg-brand-green-100 text-brand-green-700 border border-brand-green-200';
+    case OrderStatus.Shipped: return 'bg-brand-blue-100 text-brand-blue-700 border border-brand-blue-200';
     case OrderStatus.Processing: return 'bg-purple-100 text-purple-700 border border-purple-200';
     case OrderStatus.Pending: return 'bg-yellow-100 text-yellow-700 border border-yellow-200';
     case OrderStatus.Cancelled: return 'bg-red-100 text-red-700 border border-red-200';
@@ -114,21 +114,21 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {/* Total Products Card */}
-        <Card className="border-none shadow-md bg-gradient-to-br from-blue-600 to-blue-700 text-white overflow-hidden relative">
+        <Card className="border-none shadow-md bg-gradient-to-br from-brand-blue-600 to-brand-blue-700 text-white overflow-hidden relative">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <Archive className="h-24 w-24" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-            <CardTitle className="text-sm font-medium text-blue-100">
+            <CardTitle className="text-sm font-medium text-brand-blue-100">
               Produits Totaux
             </CardTitle>
-            <Archive className="h-4 w-4 text-blue-100" />
+            <Archive className="h-4 w-4 text-brand-blue-100" />
           </CardHeader>
           <CardContent className="relative z-10">
             <div className="text-3xl font-bold">
               {isLoadingData ? <Loader2 className="h-8 w-8 animate-spin" /> : totalProducts}
             </div>
-            <p className="text-xs text-blue-100 mt-1">
+            <p className="text-xs text-brand-blue-100 mt-1">
               Articles référencés
             </p>
           </CardContent>
@@ -155,12 +155,12 @@ export default function AdminDashboardPage() {
 
         {/* Sales Card (Placeholder for now, could be real total sales) */}
         <Card className="border-none shadow-md bg-white overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-1.5 h-full bg-green-500" />
+          <div className="absolute top-0 right-0 w-1.5 h-full bg-brand-green-500" />
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-slate-500">
               Ventes (Année)
             </CardTitle>
-            <LineChartIcon className="h-4 w-4 text-green-500" />
+            <LineChartIcon className="h-4 w-4 text-brand-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-slate-900">

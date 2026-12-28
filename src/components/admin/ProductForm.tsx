@@ -223,8 +223,8 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
         {errors.description && <p className="text-sm text-destructive mt-1">{errors.description.message}</p>}
       </div>
       
-       <div className="p-4 border border-blue-200 rounded-lg bg-blue-50/50 space-y-4">
-            <h4 className="text-md font-semibold text-blue-800 flex items-center"><Tag className="mr-2 h-5 w-5"/>Prix et Promotion</h4>
+       <div className="p-4 border border-brand-blue-200 rounded-lg bg-brand-blue-50/50 space-y-4">
+            <h4 className="text-md font-semibold text-brand-blue-800 flex items-center"><Tag className="mr-2 h-5 w-5"/>Prix et Promotion</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                 <Label htmlFor="price">Prix d'origine (FCFA)</Label>
@@ -337,8 +337,8 @@ export default function ProductForm({ product, onSubmit, onCancel }: ProductForm
         {errors.sizes && <p className="text-sm text-destructive mt-1">{errors.sizes.message}</p>}
       </div>
 
-      <div className="p-4 border border-green-200 rounded-lg bg-green-50/50 space-y-4">
-          <h4 className="text-md font-semibold text-green-800 flex items-center"><Star className="mr-2 h-5 w-5"/>Mise en avant sur l'accueil</h4>
+      <div className="p-4 border border-brand-green-200 rounded-lg bg-brand-green-50/50 space-y-4">
+          <h4 className="text-md font-semibold text-brand-green-800 flex items-center"><Star className="mr-2 h-5 w-5"/>Mise en avant sur l'accueil</h4>
             <div className="flex items-center space-x-2">
                 <Controller
                 name="featured"

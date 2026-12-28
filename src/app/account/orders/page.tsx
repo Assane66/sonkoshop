@@ -17,8 +17,8 @@ import Link from 'next/link';
 
 const getStatusBadgeClass = (status: OrderStatus): string => {
   switch (status) {
-    case OrderStatus.Delivered: return 'bg-green-100 text-green-700 border border-green-200';
-    case OrderStatus.Shipped: return 'bg-blue-100 text-blue-700 border border-blue-200';
+    case OrderStatus.Delivered: return 'bg-brand-green-100 text-brand-green-700 border border-brand-green-200';
+    case OrderStatus.Shipped: return 'bg-brand-blue-100 text-brand-blue-700 border border-brand-blue-200';
     case OrderStatus.Processing: return 'bg-purple-100 text-purple-700 border border-purple-200';
     case OrderStatus.Pending: return 'bg-yellow-100 text-yellow-700 border border-yellow-200';
     case OrderStatus.ReadyForPickup: return 'bg-indigo-100 text-indigo-700 border border-indigo-200';
@@ -68,7 +68,7 @@ export default function UserOrdersPage() {
   if (isLoading) {
     return (
         <div className="page-immersive flex h-64 flex-col items-center justify-center space-y-3">
-            <Loader2 className="h-12 w-12 animate-spin text-red-600" />
+            <Loader2 className="h-12 w-12 animate-spin text-brand-blue-600" />
             <p className="text-muted-foreground">Chargement de vos commandes...</p>
         </div>
     );
@@ -115,15 +115,15 @@ export default function UserOrdersPage() {
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground py-16">
                     <span className="relative mx-auto mb-5 flex w-fit">
-                      <span aria-hidden className="absolute -left-4 -top-3 h-12 w-12 rounded-full bg-red-500/25 blur-2xl" />
-                      <span aria-hidden className="absolute -bottom-3 -right-4 h-12 w-12 rounded-full bg-green-500/25 blur-2xl" />
+                      <span aria-hidden className="absolute -left-4 -top-3 h-12 w-12 rounded-full bg-brand-blue-500/25 blur-2xl" />
+                      <span aria-hidden className="absolute -bottom-3 -right-4 h-12 w-12 rounded-full bg-brand-green-500/25 blur-2xl" />
                       <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-neutral-950 text-white ring-8 ring-neutral-950/10">
                         <ShoppingCart className="h-7 w-7" />
                       </span>
                     </span>
                     <p className="text-lg font-black tracking-tight text-foreground">Vous n&apos;avez aucune commande.</p>
                     <p className="text-sm">Parcourez nos produits pour commencer.</p>
-                    <Button asChild size="sm" className="mt-5 h-11 rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-500">
+                    <Button asChild size="sm" className="mt-5 h-11 rounded-full bg-brand-blue-600 px-6 font-bold text-white hover:bg-brand-blue-500">
                       <Link href="/products">Voir les produits</Link>
                     </Button>
                   </TableCell>
