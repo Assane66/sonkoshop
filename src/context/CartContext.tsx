@@ -34,7 +34,8 @@ const calculateCurrentPrice = (product: Product): number => {
   return isPromo ? product.promotionPrice! : product.price;
 };
 
-const SHIPPING_COST_THRESHOLD = 25000;
+// Livraison offerte dès 50 000 FCFA de sous-total (décision de Lélé, 2026-12-28).
+export const FREE_SHIPPING_THRESHOLD = 50000;
 const DEFAULT_SHIPPING_COST = 1000;
 
 
@@ -176,7 +177,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const getShippingCost = (subtotal: number): number => {
     if (cartItems.length === 0) return 0; // Pas de frais si le panier est vide
-    return subtotal < SHIPPING_COST_THRESHOLD ? DEFAULT_SHIPPING_COST : 0;
+    return subtotal < FREE_SHIPPING_THRESHOLD ? DEFAULT_SHIPPING_COST : 0;
   };
 
   const getCartGrandTotal = () => {

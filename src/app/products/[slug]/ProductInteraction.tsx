@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShoppingCart, Minus, Plus, CheckCircle, X, ZoomIn } from 'lucide-react';
+import { ShoppingCart, Minus, Plus, X, ZoomIn } from 'lucide-react';
 import type { Product, CustomizationData } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,10 @@ import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { isJerseyProduct } from '@/lib/product-utils';
 import ProductImage from '@/components/ProductImage';
+import FavoriteButton from '@/components/FavoriteButton';
+import DeliveryEstimate from '@/components/DeliveryEstimate';
+import { flyToCart } from '@/lib/fly-to-cart';
+import StockAlert from '@/components/StockAlert';
 
 interface ProductInteractionProps {
   product: Product;
@@ -52,7 +56,9 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const customizationCost = flockable && customizationEnabled ? CUSTOMIZATION_COST : 0;
   const totalCartPrice = (basePrice * quantity) + (customizationCost * quantity);
 
-  const handleAddToCart = () => {
+  const imageRef = React.useRef<HTMLDivElement>(null);
+
+  const handleAddToCart = (e?: React.MouseEvent<HTMLButtonElement>) => {
     if (product.stock === 0) {
       toast({ variant: "destructive", title: "Produit épuisé" });
       return;
@@ -75,7 +81,10 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     }
 
     addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
-    toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-brand-green-500" /> });
+    const from = imageRef.current;
+    const rect = from?.getBoundingClientRect();
+    const visible = rect && rect.bottom > 0 && rect.top < window.innerHeight;
+    flyToCart(mainImageUrl, visible ? from : (e?.currentTarget ?? from));
   };
 
 
@@ -83,6 +92,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     <div className="space-y-6">
       <Card className="group overflow-hidden rounded-[2rem] border-0 shadow-2xl">
         <div
+          ref={imageRef}
           className="product-stage-dark scene-3d relative aspect-square w-full cursor-zoom-in overflow-hidden"
           role="button"
           tabIndex={0}
@@ -95,6 +105,19 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           }}
         >
           <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap text-6xl font-black leading-none">SONKO</p>
+          {product.videoUrl && (
+            <video
+              src={product.videoUrl}
+              poster={mainImageUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={`Vidéo de ${product.name}`}
+              className="absolute inset-0 z-[5] h-full w-full object-contain"
+            />
+          )}
           <div className="zoom-loop absolute inset-0">
             <div
               className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.55]"
@@ -103,17 +126,26 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
               <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-2" />
             </div>
           </div>
+          <FavoriteButton
+            productId={product.id}
+            productName={product.name}
+            className="absolute right-3 top-3 z-10"
+          />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
-            <ZoomIn className="h-3.5 w-3.5" /> Touche pour zoomer
+            <ZoomIn className="h-3.5 w-3.5" /> Touche pour zoomer la matière
           </span>
           {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
         </div>
         {product.imageUrls && product.imageUrls.length > 1 && (
           <div className="bg-neutral-950 p-3">
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:justify-center">
+            <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">
+              Photos du produit — touche pour changer
+            </p>
+            <div className="flex gap-2.5 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
-                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-brand-blue-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
+                <button key={index} aria-label={`Voir la photo ${index + 1} de ${product.name}`}
+                  aria-pressed={mainImageUrl === url} className={`product-stage-dark relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] transition-all ${mainImageUrl === url ? 'border-brand-green-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
                   <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
@@ -204,12 +236,16 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
           <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
 
-          <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
+          <DeliveryEstimate className="mt-4" />
+          <div className="mt-4">
+            <StockAlert productName={product.name} stock={product.stock} />
+          </div>
+          <Button size="lg" className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
         </CardContent>
       </Card>
 
       {/* Barre d'action sticky mobile : prix + ajout toujours sous le pouce */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-950/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)] backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-950/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)] backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 shrink-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
@@ -221,7 +257,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           </Button>
         </div>
       </div>
-      <div aria-hidden className="h-20 lg:hidden" />
+      <div aria-hidden className="h-20" />
 
       {lightboxOpen && (
         <div

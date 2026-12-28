@@ -11,6 +11,8 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input'; 
 import { Badge } from '@/components/ui/badge';
+import DeliveryEstimate from '@/components/DeliveryEstimate';
+import FreeShippingBar from '@/components/FreeShippingBar';
 
 export default function CartPage() {
   const { 
@@ -160,6 +162,8 @@ export default function CartPage() {
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>
               </div>
+              <FreeShippingBar subtotal={subtotal} dark />
+              <DeliveryEstimate className="rounded-2xl bg-white/10 px-3.5 py-3 !text-brand-green-300" />
               <Separator className="bg-white/15" />
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-bold">Total Général</span>

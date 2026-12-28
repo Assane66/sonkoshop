@@ -7,6 +7,8 @@ import Footer from '@/components/layout/Footer';
 import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
 import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/CartContext';
+import { FavoritesProvider } from '@/context/FavoritesContext';
+import CartDrawer from '@/components/CartDrawer';
 import { AuthProvider } from '@/context/AuthContext';
 
 const geistSans = Geist({
@@ -23,9 +25,9 @@ const geistMono = Geist_Mono({
   preload: true,
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
 const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
-const defaultDescription = 'Boutique en ligne de Sonko Shop: maillots, chaussures, pantalons, équipements sportifs et plus encore au Sénégal.';
+const defaultDescription = 'Ensembles, maillots et mode à Dakar. Livraison 24h, paiement Wave ou à la livraison.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
     siteName: 'Sonko Shop',
     images: [
       {
-        url: 'https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg', // OG Image
+        url: '/og-sonko-shop.png',
         width: 1200,
         height: 630,
         alt: 'Logo de Sonko Shop',
@@ -64,6 +66,12 @@ export const metadata: Metadata = {
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/apple-touch-icon.png',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: defaultTitle,
+    description: defaultDescription,
+    images: ['/og-sonko-shop.png'],
   },
   robots: {
     index: true,
@@ -88,7 +96,7 @@ export default function RootLayout({
     "@type": "Organization",
     "name": "Sonko Shop",
     "url": BASE_URL,
-    "logo": "https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg",
+    "logo": `${BASE_URL}/og-sonko-shop.png`,
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+221-78-451-36-33",
@@ -107,13 +115,16 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>
         <AuthProvider>
           <CartProvider>
+           <FavoritesProvider>
             <Header />
+            <CartDrawer />
             <main className="flex-grow">
               {children}
             </main>
             <Footer />
             <WhatsAppFloat />
             <Toaster />
+           </FavoritesProvider>
           </CartProvider>
         </AuthProvider>
       </body>

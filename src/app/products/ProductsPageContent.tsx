@@ -6,7 +6,8 @@ import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import type { Product, SiteCategory } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { PackageOpen, Loader2, Flame, Truck } from 'lucide-react';
+import { PackageOpen, Loader2, Flame, Truck, Heart } from 'lucide-react';
+import { useFavorites } from '@/context/FavoritesContext';
 import { db } from '@/lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -26,6 +27,8 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const promoOnly = searchParams.get('promo') === '1';
+  const { favoriteIds } = useFavorites();
+  const [favoritesOnly, setFavoritesOnly] = useState(searchParams.get('favoris') === '1');
 
   // Fetch all products from Firestore
   useEffect(() => {
@@ -57,6 +60,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
           isActive: data.isActive,
           isBonPlan: data.isBonPlan || false,
           slug: data.slug || '',
+          videoUrl: data.videoUrl || undefined,
         } as Product;
       });
       setAllProducts(fetchedProducts.filter(isProductVisible));
@@ -111,6 +115,11 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
         .sort((a, b) => getProductPricing(b).discountPercent - getProductPricing(a).discountPercent);
     }
 
+    // Favoris (sauvegardés sur l'appareil du client)
+    if (favoritesOnly) {
+      productsToFilter = productsToFilter.filter(p => favoriteIds.includes(p.id));
+    }
+
     // Size filter
     if (activeFilters.sizes.length > 0) {
       productsToFilter = productsToFilter.filter(p =>
@@ -149,7 +158,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
     });
 
     setFilteredProducts(sortedProducts);
-  }, [activeFilters, allProducts, sortBy, promoOnly]);
+  }, [activeFilters, allProducts, sortBy, promoOnly, favoritesOnly, favoriteIds]);
 
   const handleFilterChange = (filters: any) => {
     setActiveFilters(filters);
@@ -201,6 +210,15 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 <Truck className="h-4 w-4 text-brand-green-400" />
                 Livraison 24h partout au Sénégal
               </span>
+              <button
+                type="button"
+                aria-pressed={favoritesOnly}
+                onClick={() => setFavoritesOnly(v => !v)}
+                className={`flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors ${favoritesOnly ? 'border-brand-green-400 bg-brand-green-600 text-white' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
+              >
+                <Heart className={`h-4 w-4 ${favoritesOnly ? 'fill-white' : 'text-brand-green-400'}`} />
+                Mes favoris{favoriteIds.length > 0 ? ` (${favoriteIds.length})` : ''}
+              </button>
             </div>
           </div>
         </div>
@@ -271,8 +289,8 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-blue-600/10">
                   <PackageOpen className="h-8 w-8 text-brand-blue-600" />
                 </div>
-                <p className="mb-2 text-3xl font-black tracking-tight text-foreground">Aucun résultat</p>
-                <p className="mb-4 text-muted-foreground">Aucun produit ne correspond à vos critères</p>
+                <p className="mb-2 text-3xl font-black tracking-tight text-foreground">{favoritesOnly ? 'Aucun favori pour le moment' : 'Aucun résultat'}</p>
+                <p className="mb-4 text-muted-foreground">{favoritesOnly ? 'Touchez le cœur sur un produit pour le garder ici.' : 'Aucun produit ne correspond à vos critères'}</p>
                 {(activeFilters.categories.length > 0 || activeFilters.sizes.length > 0) && (
                   <p className="text-sm font-medium text-muted-foreground">
                     Essayez d'élargir votre recherche ou de modifier vos filtres

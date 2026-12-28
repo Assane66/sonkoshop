@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
+import FreeShippingBar from '@/components/FreeShippingBar';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
@@ -494,6 +495,7 @@ export default function CheckoutPage() {
                 </div>
               ))}
               <Separator className="bg-white/15" />
+              <FreeShippingBar subtotal={subtotal} dark />
               <div className="flex justify-between text-white/70">
                 <span>Sous-total</span>
                 <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>

@@ -5,11 +5,14 @@ import type { Product } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, CheckCircle, Truck } from 'lucide-react';
+import { ShoppingCart, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
 import ProductImage from '@/components/ProductImage';
 import { getProductPricing, productHref } from '@/lib/product-utils';
+import FavoriteButton from '@/components/FavoriteButton';
+import { flyToCart } from '@/lib/fly-to-cart';
+import { useRef } from 'react';
 
 interface ProductCardProps {
   product: Product;
@@ -18,8 +21,10 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const imageRef = useRef<HTMLDivElement>(null);
 
   const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
+  const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/600x400.png';
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -35,21 +40,29 @@ export default function ProductCard({ product }: ProductCardProps) {
     }
 
     addToCart(product, 1, undefined);
-    toast({
-      title: "Produit ajouté!",
-      description: `${product.name} a été ajouté à votre panier.`,
-      action: <CheckCircle className="text-brand-green-500" />,
-    });
+    flyToCart(displayImageUrl, imageRef.current);
   };
 
-  const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/600x400.png';
   const productLink = productHref(product);
 
   return (
     <Link href={productLink} className="block group h-full">
       <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-brand-blue-600/40 transition-all duration-300 hover:shadow-2xl">
         {/* Image Container */}
-        <div className="product-stage relative w-full aspect-square overflow-hidden">
+        <div ref={imageRef} className="product-stage relative w-full aspect-square overflow-hidden">
+          {product.videoUrl ? (
+            <video
+              src={product.videoUrl}
+              poster={displayImageUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={`Vidéo de ${product.name}`}
+              className="absolute inset-0 h-full w-full object-contain p-2"
+            />
+          ) : (
           <ProductImage
             src={displayImageUrl}
             alt={product.name}
@@ -58,6 +71,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
             loading="lazy"
           />
+          )}
 
           {/* Badges */}
           <div className="absolute left-2 top-2 flex flex-col gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
@@ -72,6 +86,12 @@ export default function ProductCard({ product }: ProductCardProps) {
               </Badge>
             )}
           </div>
+
+          <FavoriteButton
+            productId={product.id}
+            productName={product.name}
+            className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3"
+          />
 
           {/* Stock Overlay */}
           {product.stock === 0 && (

@@ -55,7 +55,8 @@ export default function ProductReviews({ reviews, isLoading }: ProductReviewsPro
                                             {[...Array(5)].map((_, i) => (
                                                 <Star
                                                     key={i}
-                                                    className={`h-4 w-4 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                                                    style={{ animationDelay: `${i * 120}ms` }}
+                                                    className={`star-animated h-4 w-4 ${i < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
                                                 />
                                             ))}
                                         </div>
@@ -64,6 +65,14 @@ export default function ProductReviews({ reviews, isLoading }: ProductReviewsPro
                                         {typeof review.createdAt === 'string' ? new Date(review.createdAt).toLocaleDateString() : 'Date inconnue'}
                                     </p>
                                     <p className="text-sm mt-2">{review.comment}</p>
+                                    {review.photoUrls && review.photoUrls.length > 0 && (
+                                        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                                            {review.photoUrls.map((url, i) => (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img key={i} src={url} alt={`Photo d'avis ${i + 1}`} loading="lazy" className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </CardContent>

@@ -218,10 +218,10 @@ export default function Header() {
 
             {/* Cart */}
             <Button variant="ghost" size="icon" asChild className={`relative ${iconButtonClass}`}>
-              <Link href="/cart">
+              <Link href="/cart" id="cart-icon-target">
                 <ShoppingBag className="h-5 w-5" />
                 {totalItems > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
+                  <span key={totalItems} className="cart-badge-pop absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
                     {totalItems > 9 ? '9+' : totalItems}
                   </span>
                 )}

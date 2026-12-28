@@ -290,3 +290,31 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
   /* Évite le zoom automatique iOS au focus des champs */
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* Cœur favori : petit battement au toucher. */
+@keyframes heart-beat {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.45); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.heart-beat { animation: heart-beat .45s cubic-bezier(.22,1,.36,1); }
+
+/* Badge panier : rebond quand un article arrive. */
+@keyframes cart-badge-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.55); }
+  100% { transform: scale(1); }
+}
+.cart-badge-pop { animation: cart-badge-pop .45s cubic-bezier(.22,1,.36,1); }
+
+/* Étoiles d'avis : remplissage une à une à l'apparition. */
+@keyframes star-fill-in {
+  from { transform: scale(0.3) rotate(-30deg); opacity: 0.2; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.star-animated { animation: star-fill-in .5s cubic-bezier(.22,1,.36,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .heart-beat, .cart-badge-pop, .star-animated { animation: none; }
+}
