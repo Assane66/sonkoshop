@@ -542,7 +542,7 @@ export default function HomePage() {
           </section>
         )}
 
-        {(isLoading || promoProducts.length > 0) && (
+        {promoProducts.length > 0 && (
         <section className="pb-14 md:pb-20">
           <div className="rounded-[2.5rem] bg-secondary p-6 md:p-12">
             <SectionTitle
