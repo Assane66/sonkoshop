@@ -111,9 +111,9 @@ export default async function ProductDetailPage({ params }: Props) {
           <p className="text-base text-foreground/80 leading-relaxed">{product.description}</p>
           <Card className="glass-card rounded-[1.75rem]">
             <CardContent className="p-6 space-y-3">
-              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-brand-green-500" /><span>Produit authentique garanti</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-brand-blue-500" /><span>Paiement sécurisé</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><Tag className="h-5 w-5 mr-2 text-primary" /><span>Meilleur prix & Qualité</span></div>
+              <div className="flex items-start text-sm text-muted-foreground"><CheckCircle className="mt-0.5 h-5 w-5 shrink-0 mr-2 text-brand-green-500" /><span>Retours sous 7 jours : article non porté, avec étiquettes. Frais de retour à ta charge sauf défaut ou erreur de la boutique. <Link href="/politique-de-retour" className="font-semibold text-brand-blue-600 hover:underline">Voir les conditions</Link></span></div>
+              <div className="flex items-start text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 mr-2 text-brand-blue-500" /><span>Paiement à la livraison, en boutique ou via Wave. Livraison offerte dès 50 000 FCFA d'achat.</span></div>
+              <div className="flex items-start text-sm text-muted-foreground"><Tag className="mt-0.5 h-5 w-5 shrink-0 mr-2 text-primary" /><span>Commandé avant 17h, livré demain à Dakar. Date estimée affichée avant l'ajout au panier.</span></div>
             </CardContent>
           </Card>
         </div>

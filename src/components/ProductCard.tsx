@@ -39,6 +39,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       return;
     }
 
+    // Taille obligatoire : on envoie vers la fiche pour choisir.
+    if (product.sizes && product.sizes.length > 0) {
+      window.location.href = productHref(product);
+      return;
+    }
     addToCart(product, 1, undefined);
     flyToCart(displayImageUrl, imageRef.current);
   };
@@ -82,7 +87,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             )}
             {product.stock > 0 && (
               <Badge className="bg-primary text-primary-foreground border-0 font-medium px-3 py-1 text-xs flex items-center gap-1">
-                <Truck className="h-3 w-3" /> 24h
+                <Truck className="h-3 w-3" /> Dès demain
               </Badge>
             )}
           </div>
@@ -115,6 +120,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
 
+          {product.sizes && product.sizes.length > 0 && (
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">Tailles : {product.sizes.join(' · ')}</p>
+          )}
           {/* Pricing */}
           <div className="mb-3 mt-auto sm:mb-4">
             {isPromo ? (
@@ -140,7 +148,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             disabled={product.stock === 0}
           >
             <ShoppingCart className="mr-2 h-4 w-4" />
-            {product.stock === 0 ? 'Épuisé' : 'Ajouter'}
+            {product.stock === 0 ? 'Épuisé' : product.sizes && product.sizes.length > 0 ? 'Choisir la taille' : 'Ajouter'}
           </Button>
         </div>
       </div>

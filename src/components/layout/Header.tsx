@@ -154,7 +154,7 @@ export default function Header() {
                   <div className="flex items-start gap-2.5">
                     <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
                     <p className="leading-snug text-white/80">
-                      <span className="block font-black text-white">Livraison 24h</span>
+                      <span className="block font-black text-white">Livraison dès demain</span>
                       Partout au Sénégal
                     </p>
                   </div>

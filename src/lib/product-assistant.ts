@@ -369,7 +369,7 @@ export function buildDescription(
   const flocage = category === 'Maillots'
     ? ' Flocage nom + numéro disponible (+2 000 FCFA).'
     : '';
-  return `${intro}${sizeText} Livraison rapide au Sénégal (24h), paiement à la livraison, Wave ou Orange Money.${flocage}`;
+  return `${intro}${sizeText} Livraison estimée demain à Dakar si tu commandes avant 17h, offerte dès 50 000 FCFA. Paiement à la livraison ou Wave.${flocage}`;
 }
 
 /** Analyse une dictée/description libre et produit un brouillon éditable. */

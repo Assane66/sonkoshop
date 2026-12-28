@@ -248,14 +248,14 @@ export default function HomePage() {
         <div className="container relative mx-auto grid h-[calc(100svh-4rem)] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 pb-5 pt-5 md:h-auto md:min-h-[92svh] md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-4 md:pb-16 md:pt-20">
           <div className="order-1 min-w-0 max-w-full md:order-none md:self-end">
             <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] md:mb-4 md:px-4 md:py-1.5 md:text-xs">
-              <BadgeCheck className="h-4 w-4 text-brand-green-400" /> Livraison 24h au Sénégal
+              <BadgeCheck className="h-4 w-4 text-brand-green-400" /> Livraison offerte dès 50 000 FCFA
             </p>
             <h1 className="max-w-full break-words text-[clamp(2.1rem,10vw,3.75rem)] font-black leading-[0.95] tracking-tight lg:text-7xl">
               Try the <br className="hidden md:block" />Look<span className="text-brand-blue-500">.</span>
             </h1>
             <p className="mt-5 hidden max-w-md break-words pr-2 text-base text-white/75 sm:text-lg md:block">
               Maillots, crampons et équipements sportifs — choisis ton style,
-              paie à la livraison ou via Wave, on te livre en 24h.
+              paie à la livraison ou via Wave. Commandé avant 17h, livré demain à Dakar.
             </p>
           </div>
 
@@ -413,7 +413,7 @@ export default function HomePage() {
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-500">Le look du moment</p>
               <h2 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">Compose ton fit</h2>
               <p className="mx-auto mt-3 max-w-md text-white/70">
-                Un produit vedette au centre, les pièces qui vont avec autour. Tout est en stock, livraison 24h.
+                Un produit vedette au centre, les pièces qui vont avec autour. Tout est en stock, date de livraison estimée sur chaque fiche.
               </p>
             </div>
 
@@ -510,7 +510,7 @@ export default function HomePage() {
             <SectionTitle
               kicker="Collections"
               title="Explorez nos Catégories"
-              text="Maillots, chaussures, équipements, mode et trophées : choisis ta catégorie, on te livre en 24h."
+              text="Maillots, chaussures, équipements, mode et trophées : choisis ta catégorie, livraison offerte dès 50 000 FCFA."
               href="/products"
               linkLabel="Toute la boutique"
             />
@@ -542,6 +542,7 @@ export default function HomePage() {
           </section>
         )}
 
+        {(isLoading || promoProducts.length > 0) && (
         <section className="pb-14 md:pb-20">
           <div className="rounded-[2.5rem] bg-secondary p-6 md:p-12">
             <SectionTitle
@@ -567,13 +568,14 @@ export default function HomePage() {
             )}
           </div>
         </section>
+        )}
 
         <section className="grid grid-cols-2 gap-3 pb-16 sm:gap-4 lg:grid-cols-4">
           {[
-            { icon: Truck, title: 'Livraison 24h', text: 'Partout au Sénégal, rapide et suivie.' },
+            { icon: Truck, title: 'Livraison rapide', text: 'Commandé avant 17h, livré demain à Dakar. Offerte dès 50 000 FCFA.' },
             { icon: Banknote, title: 'Paiement à la livraison', text: 'Tu paies quand tu reçois ton produit.' },
-            { icon: Smartphone, title: 'Paiement Wave', text: 'Paie en quelques secondes avec Wave.' },
-            { icon: RotateCcw, title: 'Retour 7 jours', text: 'Un souci de taille ? On échange.' },
+            { icon: Smartphone, title: 'Paiement Wave', text: 'Paie avec Wave, on confirme ensemble sur WhatsApp.' },
+            { icon: RotateCcw, title: 'Retours sous 7 jours', text: 'Article non porté, avec étiquettes. Voir les conditions.' },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="glass-card p-4 sm:p-5">
               <Icon className="mb-3 h-7 w-7 text-brand-blue-600" />

@@ -1,6 +1,6 @@
 // Date de livraison estimée, calculée à l'heure de Dakar :
 // commande avant 17h -> livraison estimée demain ; après 17h -> après-demain.
-// Cohérent avec la « Livraison 24h » affichée sur le site, formulé en
+// Promesse honnête affichée sur le site : avant 17h Dakar = demain,
 // « estimée » pour rester honnête.
 export function estimatedDeliveryLabel(now: Date = new Date()): string {
   const dakar = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Dakar' }));

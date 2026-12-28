@@ -27,7 +27,7 @@ const geistMono = Geist_Mono({
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
 const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
-const defaultDescription = 'Ensembles, maillots et mode à Dakar. Livraison 24h, paiement Wave ou à la livraison.';
+const defaultDescription = 'Ensembles, maillots et mode à Dakar. Livraison estimée demain à Dakar si tu commandes avant 17h, paiement Wave ou à la livraison.';
 
 export const viewport: Viewport = {
   width: 'device-width',

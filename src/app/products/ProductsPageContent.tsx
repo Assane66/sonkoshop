@@ -208,7 +208,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
               </span>
               <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
                 <Truck className="h-4 w-4 text-brand-green-400" />
-                Livraison 24h partout au Sénégal
+                Commandé avant 17h, livré demain à Dakar
               </span>
               <button
                 type="button"

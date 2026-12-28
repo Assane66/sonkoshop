@@ -56,7 +56,7 @@ interface ProductFormProps {
   onCancel: () => void;
 }
 
-const availableSizes = ['S', 'M', 'L', 'XL', 'XXL', '38', '39', '40', '41', '42', '43', '44', '45', 'Taille unique'];
+const availableSizes = ['S', 'M', 'L', 'XL', '2XL', 'XXL', '38', '39', '40', '41', '42', '43', '44', '45', 'Taille unique'];
 
 export default function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   const [categories, setCategories] = useState<SiteCategory[]>([]);

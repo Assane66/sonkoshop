@@ -20,6 +20,7 @@ export default function CartDrawer() {
     updateQuantity,
     removeFromCart,
     getCartSubtotal,
+    getShippingCost,
     getCartTotalItems,
   } = useCart();
 
@@ -30,6 +31,8 @@ export default function CartDrawer() {
   }, []);
 
   const subtotal = getCartSubtotal();
+  const shippingCost = getShippingCost(subtotal);
+  const grandTotal = subtotal + shippingCost;
   const totalItems = getCartTotalItems();
 
   const lineKey = (item: CartItem, index: number) =>
@@ -134,11 +137,24 @@ export default function CartDrawer() {
             </div>
 
             <div className="border-t border-neutral-950/10 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-              <div className="flex items-baseline justify-between">
-                <span className="font-bold">Sous-total</span>
-                <span className="text-2xl font-black tracking-tight text-brand-blue-600">
-                  {subtotal.toLocaleString('fr-FR')} FCFA
-                </span>
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="font-semibold text-muted-foreground">Sous-total</span>
+                  <span className="font-bold">{subtotal.toLocaleString('fr-FR')} FCFA</span>
+                </div>
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="font-semibold text-muted-foreground">Livraison</span>
+                  <span className={shippingCost === 0 ? 'font-black text-brand-green-700' : 'font-bold'}>
+                    {shippingCost === 0 ? 'Offerte' : `${shippingCost.toLocaleString('fr-FR')} FCFA`}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-neutral-950/10 pt-2">
+                  <span className="font-black">Total à payer</span>
+                  <span className="text-2xl font-black tracking-tight text-brand-blue-600">
+                    {grandTotal.toLocaleString('fr-FR')} FCFA
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">Retrait en boutique gratuit : tu pourras le choisir à la commande.</p>
               </div>
               <FreeShippingBar subtotal={subtotal} className="mt-3" />
               <DeliveryEstimate className="mt-3" />

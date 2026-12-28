@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ShoppingCart, Minus, Plus, X, ZoomIn } from 'lucide-react';
 import type { Product, CustomizationData } from '@/types';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/context/CartContext';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -34,7 +33,8 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const { addToCart } = useCart();
 
   const [mainImageUrl, setMainImageUrl] = useState(product.imageUrls?.[0] || 'https://placehold.co/600x600.png');
-  const [selectedSize, setSelectedSize] = useState<string | undefined>(product.sizes?.[0]);
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
+  const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   // Zoom fiche produit : survol desktop (origine suit la souris),
   // tap mobile = plein écran, double tap = zoom x2 déplaçable.
@@ -64,7 +64,9 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       return;
     }
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
-      toast({ variant: "destructive", title: "Veuillez sélectionner une taille" });
+      setSizeError(true);
+      toast({ variant: "destructive", title: "Choisis ta taille", description: "Touche une taille (M, L, XL ou 2XL) avant d'ajouter au panier." });
+      document.getElementById('size-selector')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
@@ -169,12 +171,29 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           </div>
 
           {product.sizes && product.sizes.length > 0 && (
-            <div className="grid grid-cols-3 items-center gap-4">
-              <Label htmlFor="size" className="text-base font-medium">Taille:</Label>
-              <Select value={selectedSize} onValueChange={setSelectedSize} disabled={product.stock === 0}>
-                <SelectTrigger id="size" className="col-span-2 text-base"><SelectValue placeholder="Choisir une taille" /></SelectTrigger>
-                <SelectContent>{product.sizes.map(size => <SelectItem key={size} value={size} className="text-base">{size}</SelectItem>)}</SelectContent>
-              </Select>
+            <div id="size-selector" className="scroll-mt-24">
+              <p className="text-base font-bold">
+                Choisis ta taille <span className="text-brand-blue-600">*</span>
+                {selectedSize && <span className="ml-2 rounded-full bg-brand-green-600 px-2.5 py-0.5 text-sm font-black text-white">{selectedSize}</span>}
+              </p>
+              <div className="mt-2.5 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Choisir une taille">
+                {product.sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedSize === size}
+                    disabled={product.stock === 0}
+                    onClick={() => { setSelectedSize(size); setSizeError(false); }}
+                    className={`flex min-h-14 items-center justify-center rounded-2xl border-2 text-lg font-black transition active:scale-95 disabled:opacity-40 ${selectedSize === size ? 'border-brand-green-600 bg-brand-green-600 text-white shadow-lg shadow-brand-green-600/25' : sizeError ? 'border-red-400 bg-white text-neutral-950' : 'border-neutral-950/15 bg-white text-neutral-950 hover:border-brand-blue-600'}`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+              {sizeError && !selectedSize && (
+                <p className="mt-2 text-sm font-semibold text-red-600">Touche une taille pour continuer.</p>
+              )}
             </div>
           )}
           <div className="grid grid-cols-3 items-center gap-4">
@@ -253,7 +272,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           </div>
           <Button className="h-12 min-w-0 flex-1 rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}>
             <ShoppingCart className="mr-2 h-5 w-5 shrink-0" />
-            <span className="truncate">{product.stock === 0 ? 'Épuisé' : 'Ajouter au panier'}</span>
+            <span className="truncate">{product.stock === 0 ? 'Épuisé' : product.sizes && product.sizes.length > 0 && !selectedSize ? 'Choisis ta taille' : `Ajouter au panier${selectedSize ? ` — ${selectedSize}` : ''}`}</span>
           </Button>
         </div>
       </div>

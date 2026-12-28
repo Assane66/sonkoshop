@@ -23,25 +23,25 @@ const reassurances = [
   {
     icon: Truck,
     title: 'Livraison Rapide',
-    text: 'Livraison partout au Sénégal en 24h',
+    text: 'Commandé avant 17h, livré demain à Dakar',
     tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: CreditCard,
-    title: 'Paiement Sécurisé',
-    text: 'À la livraison ou via Wave',
+    title: 'Paiement simple',
+    text: 'À la livraison, en boutique ou via Wave',
     tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
   {
     icon: ShieldCheck,
-    title: 'Satisfaction Garantie',
-    text: 'Retour facile sous 7 jours',
+    title: 'Retours sous 7 jours',
+    text: 'Article non porté, avec étiquettes. Conditions sur la page retours.',
     tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: BadgeCheck,
     title: 'Service Client',
-    text: 'Support disponible 24/7',
+    text: 'Écris-nous sur WhatsApp, on te répond vite',
     tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
 ];
@@ -153,7 +153,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className={linkClass}>
+                <Link href="/contact" className={linkClass}>
                   FAQ
                 </Link>
               </li>
@@ -178,7 +178,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/stores" className={linkClass}>
+                <Link href="/about" className={linkClass}>
                   Toutes les boutiques
                 </Link>
               </li>
@@ -203,7 +203,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className={linkClass}>
+                <Link href="/termes-et-conditions" className={linkClass}>
                   Politique de confidentialité
                 </Link>
               </li>
