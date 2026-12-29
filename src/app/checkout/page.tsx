@@ -51,7 +51,7 @@ const checkoutFormSchema = z.object({
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
-const WHATSAPP_NUMBER = "221784513633";
+const WHATSAPP_NUMBER = "221787596518";
 
 const generateWhatsAppMessage = (order: Order) => {
   const itemsText = order.items.map(item => {

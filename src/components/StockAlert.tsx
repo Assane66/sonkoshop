@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 // refusent toute collection non prévue (pas de collection publique
 // lisible), donc la demande part en message WhatsApp prérempli vers
 // Sonko Shop, que Lélé voit directement. Aucune donnée stockée sur le site.
-const WHATSAPP_NUMBER = '221784513633';
+const WHATSAPP_NUMBER = '221787596518';
 
 export default function StockAlert({
   productName,
