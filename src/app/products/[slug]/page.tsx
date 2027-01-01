@@ -114,7 +114,7 @@ export default async function ProductDetailPage({ params }: Props) {
                   className="block overflow-hidden rounded-3xl border border-border bg-white"
                   aria-label={`Voir ${similar.name?.trim() || 'ce produit'}`}
                 >
-                  <span className="relative block aspect-square w-full overflow-hidden bg-neutral-50">
+                  <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
                     <ProductImage
                       src={similar.imageUrls?.[0] || ''}
                       alt={similar.name?.trim() || 'Produit Sonko Shop'}
@@ -122,7 +122,6 @@ export default async function ProductDetailPage({ params }: Props) {
                       sizes="(max-width: 640px) 50vw, 300px"
                       className="object-contain"
                       loading="lazy"
-                      originalOnly
                     />
                   </span>
                   <span className="block px-3 pb-3 pt-3 sm:px-4 sm:pb-4">

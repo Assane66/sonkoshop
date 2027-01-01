@@ -243,7 +243,7 @@ function CartLine({
         <Link
           href={productHref(item)}
           aria-label={`Voir ${item.name?.trim() || 'ce produit'}`}
-          className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-neutral-50"
+          className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-2xl product-photo-bg"
         >
           <ProductImage
             src={item.imageUrls?.[0] || ''}
@@ -252,7 +252,6 @@ function CartLine({
             sizes="96px"
             className="object-contain"
             loading="lazy"
-            originalOnly
           />
         </Link>
         <div className="min-w-0 flex-1">

@@ -208,11 +208,12 @@ export default function HomePage() {
                   className="block overflow-hidden rounded-3xl bg-white ring-1 ring-border"
                   aria-label={`Voir ${heroProduct.name?.trim() || 'ce produit'}`}
                 >
-                  <span className="relative block aspect-square w-full bg-neutral-50">
+                  <span className="relative block aspect-square w-full product-photo-bg">
                     <ProductImage
                       src={heroProduct.imageUrls[0]}
                       alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
                       width={1000}
+                      cutoutWidth={600}
                       sizes="(max-width: 768px) 92vw, 520px"
                       className="object-contain"
                       priority

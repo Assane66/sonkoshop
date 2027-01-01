@@ -9,7 +9,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, limit, onSnapshot, orderBy } from 'firebase/firestore';
 import type { Product } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link from 'next/link';
 import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
@@ -100,13 +100,14 @@ export default function SearchPopover({ onResultClick, isSheet = false }: Search
                 className="flex items-center gap-4 p-2 rounded-md hover:bg-accent"
                 onClick={onResultClick}
               >
-                <div className="relative h-12 w-12 flex-shrink-0">
-                  <Image
+                <div className="product-photo-bg relative h-12 w-12 flex-shrink-0 overflow-hidden rounded">
+                  <ProductImage
                     src={displayImageUrl}
                     alt={product.name}
-                    fill
-                    sizes="50px"
-                    className="object-cover rounded"
+                    width={600}
+                    sizes="48px"
+                    className="object-contain"
+                    loading="lazy"
                   />
                 </div>
                 <div className="flex-grow overflow-hidden">

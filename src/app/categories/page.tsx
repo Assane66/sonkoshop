@@ -47,7 +47,7 @@ export default async function CategoriesPage() {
                   <span className="mt-1 block text-sm font-semibold text-neutral-600">{category.count} produit{category.count > 1 ? 's' : ''}</span>
                   <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-brand-blue-600 ring-1 ring-border">Voir <ArrowRight className="h-4 w-4" aria-hidden /></span>
                 </span>
-                <span className="relative block h-[132px] w-32 shrink-0 bg-white/60 sm:w-44">
+                <span className="relative block h-[132px] w-32 shrink-0 product-photo-bg sm:w-44">
                   {category.image && <ProductImage src={category.image} alt={category.name} width={600} sizes="176px" className="object-contain" loading="lazy" />}
                 </span>
               </Link>

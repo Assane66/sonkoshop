@@ -125,7 +125,7 @@ export default function FavorisPage() {
                     className="block"
                     aria-label={`Voir ${product.name?.trim() || 'ce produit'}`}
                   >
-                    <span className="relative block aspect-square w-full overflow-hidden bg-neutral-50">
+                    <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
                       <ProductImage
                         src={product.imageUrls?.[0] || ''}
                         alt={product.name?.trim() || 'Produit Sonko Shop'}
@@ -133,7 +133,6 @@ export default function FavorisPage() {
                         sizes="(max-width: 640px) 50vw, 300px"
                         className="object-contain"
                         loading="lazy"
-                        originalOnly
                       />
                     </span>
                     <span className="block px-3 pt-3 sm:px-4">

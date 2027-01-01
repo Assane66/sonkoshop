@@ -291,6 +291,10 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
   input, select, textarea { font-size: 16px !important; }
 }
 
+/* Fond derriere produit detoure : vert-gris tres pale, jamais blanc pur
+   (un t-shirt blanc doit rester visible). Couleur pleine, aucun degrade. */
+.product-photo-bg { background-color: #e7eee4; }
+
 /* Mobile Apple-like SAFE (2027-01-01) : liste blanche seulement.
    Jamais d'animation au scroll, jamais backdrop-blur, jamais ombre lourde.
    Seuls transform/opacity courts au toucher et a l'entree de page. */

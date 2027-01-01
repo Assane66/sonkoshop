@@ -159,7 +159,7 @@ export default function SearchBar({ onResultClick, isSheet = false }: SearchBarP
       onClick={closeAndNotify}
       className="flex min-h-[56px] items-center gap-3 rounded-2xl px-2 py-2 hover:bg-neutral-100"
     >
-      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-neutral-50">
+      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl product-photo-bg">
         <ProductImage
           src={product.imageUrls?.[0] || ''}
           alt=""
@@ -167,7 +167,6 @@ export default function SearchBar({ onResultClick, isSheet = false }: SearchBarP
           sizes="48px"
           className="object-contain"
           loading="lazy"
-          originalOnly
         />
       </span>
       <span className="min-w-0 flex-1">

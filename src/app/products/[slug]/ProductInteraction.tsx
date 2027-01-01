@@ -50,9 +50,10 @@ export default function ProductInteraction({ product }: { product: Product }) {
   const lineTotal = (displayPrice + flockingCost) * quantity;
   const favorite = isFavorite(product.id);
   const [shareMsg, setShareMsg] = useState('');
-  // Detourage fiche : originale par defaut (anti-trainees), version sans fond
-  // prechargee en arriere-plan en 600px (cache cartes) puis bascule visible.
-  const [showCutout, setShowCutout] = useState(false);
+  // Detourage AUTOMATIQUE (demande Lele) : aucun bouton client.
+  // Cloudinary supprime l'arriere-plan, image prechargee en 600px
+  // (variante cartes deja cachee), bascule une couche des qu'elle est
+  // prete, originale en repli si le detourage echoue.
   useEffect(() => {
     try {
       const key = 'sonko-recently-viewed';
@@ -106,24 +107,18 @@ export default function ProductInteraction({ product }: { product: Product }) {
 
   return (
     <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
-      {/* Photo originale entière, fond plein, statique */}
+      {/* Photo detouree automatiquement, fond teinte pale */}
       <div>
-        <div key={`${mainImageUrl}-${showCutout ? 'cutout' : 'original'}`} className="apple-product-photo relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-neutral-50">
+        <div key={mainImageUrl} className="apple-product-photo product-photo-bg relative aspect-square w-full overflow-hidden rounded-3xl border border-border">
           <ProductImage
             src={mainImageUrl}
             alt={product.name?.trim() || 'Produit Sonko Shop'}
             width={1000}
             cutoutWidth={600}
-            preloadCutout
             priority
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-contain"
-            originalOnly={!showCutout}
           />
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Arrière-plan de la photo">
-          <button type="button" aria-pressed={!showCutout} onClick={() => setShowCutout(false)} className={`apple-pressable min-h-11 rounded-full border px-3 text-sm font-bold ${!showCutout ? 'border-brand-green-600 bg-brand-green-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>Photo originale</button>
-          <button type="button" aria-pressed={showCutout} onClick={() => setShowCutout(true)} className={`apple-pressable min-h-11 rounded-full border px-3 text-sm font-bold ${showCutout ? 'border-brand-green-600 bg-brand-green-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>Sans arrière-plan</button>
         </div>
         {images.length > 1 && (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Photos du produit">
@@ -134,7 +129,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                 aria-label={`Photo ${index + 1}`}
                 aria-pressed={mainImageUrl === url}
                 onClick={() => setMainImageUrl(url)}
-                className={`apple-thumb relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-neutral-50 ${
+                className={`apple-thumb product-photo-bg relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 ${
                   mainImageUrl === url ? 'border-brand-green-600' : 'border-border'
                 }`}
               >
@@ -145,7 +140,6 @@ export default function ProductInteraction({ product }: { product: Product }) {
                   sizes="64px"
                   className="object-contain"
                   loading="lazy"
-                  originalOnly
                 />
               </button>
             ))}

@@ -38,7 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <div className="apple-card relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-white">
       <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10" />
       <Link href={productHref(product)} className="block" aria-label={`Voir ${product.name?.trim() || 'ce produit'}`}>
-        <span className="relative block aspect-square w-full overflow-hidden bg-neutral-50">
+        <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
           <ProductImage
             src={product.imageUrls?.[0] || ''}
             alt={product.name?.trim() || 'Produit Sonko Shop'}
