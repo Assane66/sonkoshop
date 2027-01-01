@@ -235,9 +235,6 @@ export default function SearchBar({ onResultClick, isSheet = false }: SearchBarP
               className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl px-3 py-2 hover:bg-neutral-100"
             >
               <span className="font-semibold text-neutral-900">{category.name}</span>
-              <span className="text-sm text-muted-foreground">
-                {category.count} produit{category.count > 1 ? 's' : ''}
-              </span>
             </Link>
           ))}
         </div>

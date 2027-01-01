@@ -197,7 +197,7 @@ export default function ProductsPageContent({
         <p className="mt-1 text-sm text-muted-foreground">
           {isLoading
             ? 'Chargement des produits…'
-            : `${filteredProducts.length} produit${filteredProducts.length > 1 ? 's' : ''} · prix affichés en FCFA, commande sans compte.`}
+            : 'Prix affichés en FCFA, commande sans compte.'}
         </p>
 
         {/* Recherche nom / catégorie */}
@@ -262,9 +262,6 @@ export default function ProductsPageContent({
                   }`}
                 >
                   {category.name}
-                  <span className={active ? 'text-white/80' : 'text-muted-foreground'}>
-                    ({category.count})
-                  </span>
                 </button>
               );
             })}
@@ -284,9 +281,7 @@ export default function ProductsPageContent({
 
           <main className="min-w-0 flex-1">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-neutral-600">
-                {filteredProducts.length} résultat{filteredProducts.length > 1 ? 's' : ''}
-              </p>
+              <p className="text-sm font-semibold text-neutral-600">Produits</p>
               <label className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-neutral-600">Trier</span>
                 <select

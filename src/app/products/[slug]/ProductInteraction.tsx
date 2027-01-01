@@ -178,11 +178,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
         </h1>
 
         <p className={`mt-2 text-sm font-semibold ${outOfStock ? 'text-red-600' : 'text-brand-green-700'}`}>
-          {outOfStock
-            ? 'Épuisé pour le moment'
-            : product.stock <= 3
-              ? `Plus que ${product.stock} en stock`
-              : `En stock (${product.stock} disponibles)`}
+          {outOfStock ? 'Rupture de stock' : 'En stock'}
         </p>
 
         {/* Un seul prix ; ancien prix seulement si la promo est réelle */}

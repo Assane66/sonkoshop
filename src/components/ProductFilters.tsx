@@ -136,9 +136,6 @@ export default function ProductFilters({
                     className={chipClass(active)}
                   >
                     {category.name}
-                    <span className={active ? 'text-white/80' : 'text-muted-foreground'}>
-                      ({category.count})
-                    </span>
                   </button>
                 );
               })}

@@ -56,10 +56,6 @@ export default function ProductCard({ product }: { product: Product }) {
             <span className="absolute bottom-2 left-2 rounded-full bg-neutral-900 px-2.5 py-1 text-xs font-bold text-white">
               Épuisé
             </span>
-          ) : product.stock <= 3 ? (
-            <span className="absolute bottom-2 left-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-brand-green-700 ring-1 ring-border">
-              Plus que {product.stock}
-            </span>
           ) : null}
         </span>
         <span className="block px-3 pt-3 sm:px-4">

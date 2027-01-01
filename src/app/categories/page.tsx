@@ -7,7 +7,7 @@ import { isProductVisible, summarizeCategories } from '@/lib/product-utils';
 export const dynamic = 'force-dynamic';
 
 /**
- * Catégories réelles de la boutique : cartes photo + compteur, seules
+ * Catégories réelles de la boutique : cartes photo, seules
  * les familles qui contiennent des produits visibles sont montrées.
  */
 export default async function CategoriesPage() {
@@ -24,11 +24,7 @@ export default async function CategoriesPage() {
     <div className="bg-white text-neutral-950">
       <div className="container mx-auto px-4 pb-16 pt-6 md:pt-10">
         <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Catégories</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {visible.length > 0
-            ? `${visible.length} produit${visible.length > 1 ? 's' : ''} en boutique. Choisis une famille.`
-            : 'Choisis une famille de produits.'}
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Choisis une famille de produits.</p>
 
         {categories.length > 0 ? (
           <>
@@ -44,7 +40,6 @@ export default async function CategoriesPage() {
                 <span aria-hidden className="pointer-events-none absolute -left-1 top-1/2 -translate-y-1/2 whitespace-nowrap text-6xl font-black uppercase tracking-tight text-neutral-950/5">{category.name}</span>
                 <span className="relative z-10 min-w-0 flex-1 px-5 py-5">
                   <span className="block break-words text-xl font-black tracking-tight text-neutral-950">{category.name}</span>
-                  <span className="mt-1 block text-sm font-semibold text-neutral-600">{category.count} produit{category.count > 1 ? 's' : ''}</span>
                   <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-brand-blue-600 ring-1 ring-border">Voir <ArrowRight className="h-4 w-4" aria-hidden /></span>
                 </span>
                 <span className="relative block h-[132px] w-32 shrink-0 product-photo-bg sm:w-44">

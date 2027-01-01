@@ -266,7 +266,7 @@ export default function ProductDetailClient({ initialProduct }: { initialProduct
                   {product.category && <Badge variant="secondary" className="mb-2 inline-flex items-center gap-1.5 py-1 px-2.5 text-xs"><CategoryIconComponent className="h-3.5 w-3.5" />{product.category}</Badge>}
                   <h1 className="text-3xl lg:text-4xl font-bold text-primary">{product.name}</h1>
                 </div>
-                <Badge variant={product.stock > 0 ? 'default' : 'destructive'} className={`text-sm py-1 px-3 ${product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}`}>{product.stock > 0 ? `En Stock (${product.stock})` : 'Épuisé'}</Badge>
+                <Badge variant={product.stock > 0 ? 'default' : 'destructive'} className={`text-sm py-1 px-3 ${product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}`}>{product.stock > 0 ? 'En stock' : 'Rupture de stock'}</Badge>
               </div>
             </CardHeader>
 

@@ -84,7 +84,7 @@ function LoadingGrid() {
 
 /**
  * Accueil mobile simple et clair : recherche visible, bannière carrousel
- * produits réels toutes les ~5 secondes, vraies catégories avec compteurs, produits
+ * produits réels toutes les ~5 secondes, vraies catégories, produits
  * populaires, nouveautés (dates réelles), promotions seulement si elles
  * existent, et raisons de commander sans fausse promesse.
  */
@@ -191,11 +191,6 @@ export default function HomePage() {
                   Catégories
                 </Link>
               </div>
-              {products.length > 0 && (
-                <p className="mt-4 text-sm font-semibold text-white/75">
-                  {products.length} produit{products.length > 1 ? 's' : ''} en boutique
-                </p>
-              )}
             </div>
             <div>
               {isLoading && popular.length === 0 ? (
@@ -244,7 +239,6 @@ export default function HomePage() {
                   <Link key={category.name} href={`/products?category=${encodeURIComponent(category.name)}`} className="apple-card flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-3xl bg-neutral-50 px-2 py-4 text-center ring-1 ring-border">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-blue-600 ring-1 ring-border"><Icon className="h-6 w-6" aria-hidden /></span>
                     <span className="text-xs font-bold leading-tight text-neutral-900 sm:text-sm">{category.name}</span>
-                    <span className="text-[11px] font-semibold text-muted-foreground">{category.count} produit{category.count > 1 ? 's' : ''}</span>
                   </Link>
                   );
                 })}
