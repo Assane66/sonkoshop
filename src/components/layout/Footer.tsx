@@ -19,7 +19,7 @@ const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const linkClass =
-  'inline-flex min-h-11 items-center text-sm text-neutral-500 transition-all duration-300 hover:translate-x-1 hover:text-brand-blue-600';
+  'inline-flex min-h-11 items-center text-sm text-neutral-500 hover:text-brand-blue-600';
 
 const headingClass =
   'mb-5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.25em] text-neutral-900';
@@ -37,7 +37,7 @@ export default function Footer() {
             <Link href="/" className="group mb-6 flex items-baseline gap-1" aria-label="Sonko Shop — accueil">
               <span className="text-2xl font-black leading-none tracking-tight text-brand-green-300">SONKO</span>
               <span className="text-2xl font-black leading-none tracking-tight text-brand-blue-300">SHOP</span>
-              <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-500 transition-transform duration-300 group-hover:scale-150" />
+              <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-500" />
             </Link>
             <p className="mb-6 max-w-xs text-sm leading-relaxed text-neutral-500">
               Votre destination pour les vêtements et équipements sportifs de qualité premium.
@@ -47,7 +47,7 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61556322727649"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
@@ -56,7 +56,7 @@ export default function Footer() {
                 href="https://www.tiktok.com/@sonkoshop24"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="TikTok"
               >
                 <TikTokIcon className="h-5 w-5" />
@@ -65,7 +65,7 @@ export default function Footer() {
                 href="https://www.instagram.com/sonko24shop/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue-600 hover:bg-brand-blue-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 hover:border-brand-blue-600 hover:bg-brand-blue-600"
                 aria-label="Instagram"
               >
                 <Instagram className="h-5 w-5" />

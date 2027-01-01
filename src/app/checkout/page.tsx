@@ -340,16 +340,16 @@ export default function CheckoutPage() {
           <p className="band-kicker">Dernière étape</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Finaliser la Commande</h1>
           <ol className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
+            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">1</span>
               Informations
             </li>
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
+            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">2</span>
               Livraison &amp; paiement
             </li>
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white/70 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs font-black text-white">3</span>
+            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5 text-white/70">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-700 text-xs font-black text-white">3</span>
               Confirmation
             </li>
           </ol>
@@ -428,7 +428,7 @@ export default function CheckoutPage() {
                       <FormItem className="space-y-3">
                         <FormControl>
                           <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-3" disabled={isProcessing}>
-                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                               <FormControl><RadioGroupItem value="delivery" disabled={isProcessing} className="mt-1" /></FormControl>
                               <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                 <Truck className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
@@ -440,7 +440,7 @@ export default function CheckoutPage() {
                               </FormLabel>
                             </FormItem>
                             {settings?.pickupEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl><RadioGroupItem value="pickup" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Store className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
@@ -475,7 +475,7 @@ export default function CheckoutPage() {
                         <FormControl>
                           <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-3" disabled={isProcessing}>
                             {!isPickup && settings?.codEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl><RadioGroupItem value="cod" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
@@ -484,7 +484,7 @@ export default function CheckoutPage() {
                               </FormItem>
                             )}
                             {isPickup && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl><RadioGroupItem value="onsite" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
@@ -493,7 +493,7 @@ export default function CheckoutPage() {
                               </FormItem>
                             )}
                             {settings?.waveEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
                                 <FormControl><RadioGroupItem value="wave" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <WaveLogo className="mr-3 h-10 w-10 shrink-0" />
@@ -525,7 +525,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="lg:col-span-1">
-          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
+          <Card className="overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white">
             <CardHeader>
               <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>

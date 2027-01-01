@@ -98,7 +98,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
       <Input
         type="search"
         placeholder="Rechercher produits, catégories..."
-        className="min-h-11 w-full rounded-full py-2.5 pl-11 pr-4 text-base bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background transition-all"
+        className="min-h-11 w-full rounded-full py-2.5 pl-11 pr-4 text-base bg-secondary border-0 focus:ring-2 focus:ring-primary focus:bg-background"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
         onFocus={() => setIsOpen(true)}
@@ -139,7 +139,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
                     <Link
                       key={category.id}
                       href={`/products?category=${encodeURIComponent(category.name)}`}
-                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary transition-colors"
+                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary"
                       onClick={handleResultClick}
                     >
                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
@@ -166,7 +166,7 @@ export default function SearchBar({ onResultClick, isSheet = false, categories =
                       <Link
                         key={product.id}
                         href={productLink}
-                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary transition-colors"
+                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-secondary"
                         onClick={handleResultClick}
                       >
                         <div className="product-stage relative h-12 w-12 flex-shrink-0 rounded-lg overflow-hidden">

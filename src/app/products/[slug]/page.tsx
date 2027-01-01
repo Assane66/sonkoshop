@@ -12,7 +12,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle, ShieldCheck, Tag } from 'lucide-react';
 import { categoryIcons } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import ProductReviewsSection from '@/components/ProductReviewsSection';
 
 
 type Props = {
@@ -111,8 +110,6 @@ export default async function ProductDetailPage({ params }: Props) {
           <p className="text-base text-foreground/80 leading-relaxed">{product.description}</p>
         </div>
       </div>
-
-      <ProductReviewsSection productId={product.id} />
 
       <Separator className="my-12" />
       <section>

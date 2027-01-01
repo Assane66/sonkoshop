@@ -4,12 +4,11 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
 import BottomNav from '@/components/layout/BottomNav';
+import CartDrawer from '@/components/CartDrawer';
 import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
-import CartDrawer from '@/components/CartDrawer';
 import { AuthProvider } from '@/context/AuthContext';
 
 const geistSans = Geist({
@@ -28,7 +27,7 @@ const geistMono = Geist_Mono({
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
 const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
-const defaultDescription = 'Ensembles, maillots et mode à Dakar. Livraison estimée demain à Dakar si tu commandes avant 17h, paiement Wave ou à la livraison.';
+const defaultDescription = 'Ensembles, maillots et mode à Dakar. Paiement Wave ou à la livraison à Dakar.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -127,7 +126,6 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
-            <WhatsAppFloat />
             <BottomNav />
             <Toaster />
            </FavoritesProvider>

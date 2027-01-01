@@ -203,10 +203,10 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 : 'Découvrez notre collection complète de vêtements et équipements sportifs de qualité premium.'}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
-              <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
+              <span className="rounded-full border border-white/20 bg-neutral-800 px-4 py-1.5 text-sm font-bold">
                 {filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''}
               </span>
-              <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-bold backdrop-blur-sm">
+              <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-neutral-800 px-4 py-1.5 text-sm font-bold">
                 <Truck className="h-4 w-4 text-brand-green-400" />
                 Commandé avant 17h, livré demain à Dakar
               </span>
@@ -214,7 +214,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 type="button"
                 aria-pressed={favoritesOnly}
                 onClick={() => setFavoritesOnly(v => !v)}
-                className={`flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors ${favoritesOnly ? 'border-brand-green-400 bg-brand-green-600 text-white' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
+                className={`flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-bold ${favoritesOnly ? 'border-brand-green-400 bg-brand-green-600 text-white' : 'border-white/20 bg-neutral-800 text-white hover:bg-neutral-700'}`}
               >
                 <Heart className={`h-4 w-4 ${favoritesOnly ? 'fill-white' : 'text-brand-green-400'}`} />
                 Mes favoris{favoriteIds.length > 0 ? ` (${favoriteIds.length})` : ''}
@@ -247,7 +247,7 @@ export default function ProductsPageContent({ initialCategories }: { initialCate
                 <div className="flex items-center gap-3">
                   <span className="shrink-0 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">Trier par</span>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold transition-colors hover:border-neutral-950/40 focus:ring-brand-blue-600">
+                    <SelectTrigger className="h-11 w-full min-w-0 flex-1 sm:w-48 sm:flex-none rounded-full border-neutral-950/15 font-semibold hover:border-neutral-950/40 focus:ring-brand-blue-600">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

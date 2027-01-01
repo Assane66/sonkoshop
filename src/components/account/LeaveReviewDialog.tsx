@@ -126,7 +126,7 @@ export default function LeaveReviewDialog({ order, isOpen, onOpenChange }: Leave
                     <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map(star => (
                         <button key={star} onClick={() => handleReviewChange(item.productId, star, reviews[item.productId]?.comment || '')}>
-                        <Star className={cn("h-6 w-6 cursor-pointer transition-colors", (reviews[item.productId]?.rating || 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />
+                        <Star className={cn("h-6 w-6 cursor-pointer", (reviews[item.productId]?.rating || 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />
                         </button>
                     ))}
                     </div>

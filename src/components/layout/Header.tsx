@@ -15,7 +15,7 @@ import { CATEGORY_ORDER } from '@/lib/categories';
 import { isProductVisible } from '@/lib/product-utils';
 
 const iconButtonClass =
-  'rounded-full text-neutral-800 transition-all duration-300 hover:bg-neutral-950 hover:text-white active:scale-95';
+  'rounded-full text-neutral-800 hover:bg-neutral-950 hover:text-white';
 
 export default function Header() {
   const { getCartTotalItems } = useCart();
@@ -82,7 +82,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="w-full max-w-none overflow-x-hidden overflow-y-auto border-0 bg-neutral-950 p-0 text-white sm:max-w-none [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-full [&>button]:border [&>button]:border-white/25 [&>button]:p-2.5 [&>button]:text-white [&>button]:opacity-100 [&>button]:transition-colors [&>button]:hover:bg-white/10 [&>button>svg]:h-5 [&>button>svg]:w-5"
+              className="w-full max-w-none overflow-x-hidden overflow-y-auto border-0 bg-neutral-950 p-0 text-white sm:max-w-none [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-full [&>button]:border [&>button]:border-white/25 [&>button]:p-2.5 [&>button]:text-white [&>button]:opacity-100 [&>button]: [&>button]:hover:bg-neutral-800 [&>button>svg]:h-5 [&>button>svg]:w-5"
             >
               <SheetHeader className="sr-only">
                 <SheetTitle>Menu</SheetTitle>
@@ -108,16 +108,16 @@ export default function Header() {
                     <Link
                       key={category.id}
                       href={`/products?category=${encodeURIComponent(category.name)}`}
-                      className="group flex items-baseline gap-3 border-b border-white/10 py-3.5 transition-transform duration-300 hover:translate-x-2"
+                      className="group flex items-baseline gap-3 border-b border-white/10 py-3.5"
                       onClick={handleMobileLinkClick}
                     >
                       <span className="text-xs font-black tabular-nums text-brand-blue-500">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <span className="min-w-0 break-words text-[1.65rem] font-black uppercase leading-none tracking-tight text-white transition-colors group-hover:text-brand-blue-500 min-[400px]:text-4xl">
+                      <span className="min-w-0 break-words text-[1.65rem] font-black uppercase leading-none tracking-tight text-white group-hover:text-brand-blue-500 min-[400px]:text-4xl">
                         {category.name.trim()}
                       </span>
-                      <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 self-center text-white/30 transition-all group-hover:text-brand-blue-500" />
+                      <ArrowUpRight className="ml-auto h-6 w-6 shrink-0 self-center text-white/30 group-hover:text-brand-blue-500" />
                     </Link>
                   ))}
                 </nav>
@@ -128,7 +128,7 @@ export default function Header() {
                       key={href + label}
                       href={href}
                       onClick={handleMobileLinkClick}
-                      className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-colors hover:border-brand-blue-500/60 hover:bg-brand-blue-600/15"
+                      className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm font-bold text-white hover:border-brand-blue-500/60 hover:bg-brand-blue-600/15"
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0 text-brand-blue-400" />
                       {label}
@@ -150,7 +150,7 @@ export default function Header() {
           <Link href="/" className="group flex flex-shrink-0 items-baseline gap-1" aria-label="Sonko Shop — accueil">
             <span className="text-[21px] font-black leading-none tracking-tight text-brand-green-600 min-[400px]:text-[26px]">SONKO</span>
             <span className="text-[21px] font-black leading-none tracking-tight text-brand-blue-600 min-[400px]:text-[26px]">SHOP</span>
-            <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-600 transition-transform duration-300 group-hover:scale-150" />
+            <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-600" />
           </Link>
 
           {/* Search Bar - Desktop */}
@@ -170,7 +170,7 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent
                 side="top"
-                className="overflow-hidden rounded-b-[2rem] border-0 bg-neutral-950 px-6 pb-10 pt-6 text-white shadow-2xl [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-full [&>button]:border [&>button]:border-white/25 [&>button]:p-2.5 [&>button]:text-white [&>button]:opacity-100 [&>button]:transition-colors [&>button]:hover:bg-white/10 [&>button>svg]:h-5 [&>button>svg]:w-5"
+                className="overflow-hidden rounded-b-[2rem] border-0 bg-neutral-950 px-6 pb-10 pt-6 text-white shadow-2xl [&>button]:right-5 [&>button]:top-5 [&>button]:rounded-full [&>button]:border [&>button]:border-white/25 [&>button]:p-2.5 [&>button]:text-white [&>button]:opacity-100 [&>button]: [&>button]:hover:bg-neutral-800 [&>button>svg]:h-5 [&>button>svg]:w-5"
               >
                 <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-blue-600/30 blur-3xl" />
                 <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-brand-green-600/25 blur-3xl" />
@@ -197,7 +197,7 @@ export default function Header() {
               <Link href="/cart" id="cart-icon-target">
                 <ShoppingBag className="h-5 w-5" />
                 {totalItems > 0 && (
-                  <span key={totalItems} className="cart-badge-pop absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
+                  <span key={totalItems} className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-blue-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">
                     {totalItems > 9 ? '9+' : totalItems}
                   </span>
                 )}
@@ -211,7 +211,7 @@ export default function Header() {
         <nav className="hidden h-12 items-center justify-center gap-6 overflow-x-auto border-t border-neutral-950/10 [scrollbar-width:none] md:flex lg:gap-9 [&::-webkit-scrollbar]:hidden">
           <Link
             href="/products"
-            className="nav-link whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-neutral-800 transition-colors hover:text-neutral-950 lg:text-[13px]"
+            className="nav-link whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-neutral-800 hover:text-neutral-950 lg:text-[13px]"
           >
             Boutique
           </Link>
@@ -219,14 +219,14 @@ export default function Header() {
             <Link
               key={category.id}
               href={`/products?category=${encodeURIComponent(category.name)}`}
-              className="nav-link whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-neutral-600 transition-colors hover:text-neutral-950 lg:text-[13px]"
+              className="nav-link whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-neutral-600 hover:text-neutral-950 lg:text-[13px]"
             >
               {category.name.trim()}
             </Link>
           ))}
           <Link
             href="/products?promo=1"
-            className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-brand-blue-600 transition-colors hover:text-brand-blue-700 lg:text-[13px]"
+            className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-brand-blue-600 hover:text-brand-blue-700 lg:text-[13px]"
           >
             <Flame className="h-3.5 w-3.5" />
             Bons plans

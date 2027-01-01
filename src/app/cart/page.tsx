@@ -98,7 +98,7 @@ export default function CartPage() {
                   alt={item.name}
                   width={600}
                   sizes="100px"
-                  className="product-shadow object-contain p-1.5"
+                  className=" object-contain p-1.5"
                   loading="lazy"
                 />
               </div>
@@ -144,7 +144,7 @@ export default function CartPage() {
           ))}
         </div>
         <div className="lg:col-span-1">
-          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl"> {/* Sticky summary */}
+          <Card className="overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white"> {/* Sticky summary */}
             <CardHeader>
               <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de la commande</CardTitle>
@@ -173,7 +173,7 @@ export default function CartPage() {
                     Passer à la caisse
                 </Link>
               </Button>
-               <Button asChild variant="outline" className="h-11 w-full rounded-full border-white/25 bg-transparent font-semibold text-white hover:bg-white/10 hover:text-white">
+               <Button asChild variant="outline" className="h-11 w-full rounded-full border-white/25 bg-transparent font-semibold text-white hover:bg-neutral-800 hover:text-white">
                 <Link href="/products">Continuer les achats</Link>
               </Button>
             </CardFooter>

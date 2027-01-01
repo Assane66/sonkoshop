@@ -7,7 +7,7 @@ import { useCart } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
 
 // Navigation fixe en bas, mobile uniquement (priorité Lélé 2027-01-01) :
-// Accueil, Catégories, Favoris, Panier. Fond plein, aucun backdrop-blur
+// Accueil, Catégories, Favoris, Panier. Fond plein, aucun
 // (évite les traînées de repeinture Chrome Android).
 export default function BottomNav() {
   const pathname = usePathname();
@@ -53,7 +53,7 @@ export default function BottomNav() {
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors active:bg-neutral-100 ${
+            className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-bold active:bg-neutral-100 ${
               active ? 'text-brand-green-600' : 'text-neutral-500'
             }`}
           >

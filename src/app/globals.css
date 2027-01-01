@@ -106,24 +106,15 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:opacity-90 transition-opacity duration-200;
+    @apply px-6 py-3 bg-primary text-primary-foreground rounded-full font-medium hover:opacity-90 ;
   }
   
   .btn-secondary {
-    @apply px-6 py-3 bg-secondary text-secondary-foreground rounded-full font-medium border border-border hover:bg-muted transition-colors duration-200;
+    @apply px-6 py-3 bg-secondary text-secondary-foreground rounded-full font-medium border border-border hover:bg-muted ;
   }
   
-  .glass-effect {
-    @apply bg-white/70 backdrop-blur-md border border-white/20;
-  }
   
-  .glass-effect-dark {
-    @apply dark:bg-black/40 dark:backdrop-blur-md dark:border dark:border-white/10;
-  }
   
-  .card-hover {
-    @apply transition-all duration-300 hover:shadow-lg hover:scale-105;
-  }
   
   .text-gradient {
     @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
@@ -134,38 +125,10 @@ body {
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-.scene-3d { perspective: 1200px; }
-.hero-product-3d {
-  transform-style: preserve-3d;
-  animation: hero-float 6s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes hero-float {
-  0%, 100% { transform: rotateY(-7deg) rotateX(2deg) translateY(0); }
-  50% { transform: rotateY(7deg) rotateX(-2deg) translateY(-14px); }
-}
-.orbit-card { transform-style: preserve-3d; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-@media (hover: hover) {
-  .tilt-card { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s; transform-style: preserve-3d; }
-  .tilt-card:hover { transform: perspective(900px) rotateY(-4deg) rotateX(3deg) translateY(-6px); }
-  .orbit-card:hover { transform: perspective(800px) rotateY(8deg) translateY(-8px) scale(1.04); }
-}
 .text-outline {
   -webkit-text-stroke: 2px rgba(255,255,255,.22);
   color: transparent;
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-product-3d { animation: none; }
-  .tilt-card, .orbit-card { transition: none; }
-  .tilt-card:hover, .orbit-card:hover { transform: none; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 /* --- Flocage maillot (fiche produit) --- */
 /* Flocage foncé par défaut (le plus courant, lisible sur maillot clair)
    avec fin contour clair pour rester visible sur maillot foncé. */
@@ -187,16 +150,7 @@ body {
 /* --- Passe immersive toutes pages (2026-12-23) --- */
 /* Langage commun : scènes sombres, halos bleu/vert du logo, cartes douces,
    entrées en fondu, micro-interactions légères. CSS seul, aucune librairie. */
-.page-immersive {
-  position: relative;
-  animation: page-fade-up .55s cubic-bezier(.22,1,.36,1) both;
-}
-@keyframes page-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
-}
-.animate-fade-up { animation: page-fade-up .55s cubic-bezier(.22,1,.36,1) both; }
-.stagger-item { animation: page-fade-up .5s cubic-bezier(.22,1,.36,1) both; }
+.page-immersive { position: relative; }
 
 /* Bandeau de titre sombre, même scène que le hero d'accueil. */
 .immersive-hero-band {
@@ -219,24 +173,11 @@ body {
   border-radius: 1.5rem;
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
-  box-shadow: 0 10px 30px -18px rgba(0,0,0,.25);
-  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
-}
-@media (hover: hover) {
-  .glass-card:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -20px rgba(0,0,0,.35); }
 }
 
 /* Fond de scène produit : dégradé doux + ombre au sol, pensé pour les
    photos détourées (arrière-plan supprimé via Cloudinary). */
 .product-stage, .product-stage-dark { background: #f5f5f5; }
-.product-shadow { filter: drop-shadow(0 10px 14px rgba(0,0,0,.12)); }
-
-/* Petit loop doux sur l'image principale de la fiche produit. */
-.zoom-loop { animation: none; }
-@keyframes zoom-loop {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.075) translateY(-10px); }
-}
 
 /* Lien de navigation : soulignement animé. */
 .nav-link { position: relative; }
@@ -247,20 +188,8 @@ body {
 }
 .nav-link:hover::after, .nav-link:focus-visible::after { right: 0; }
 
-/* Menu mobile plein écran : liens géants en cascade. */
-.menu-stagger > * { animation: page-fade-up .45s cubic-bezier(.22,1,.36,1) both; }
-.menu-stagger > *:nth-child(2) { animation-delay: .04s; }
-.menu-stagger > *:nth-child(3) { animation-delay: .08s; }
-.menu-stagger > *:nth-child(4) { animation-delay: .12s; }
-.menu-stagger > *:nth-child(5) { animation-delay: .16s; }
-.menu-stagger > *:nth-child(6) { animation-delay: .20s; }
-.menu-stagger > *:nth-child(7) { animation-delay: .24s; }
-.menu-stagger > *:nth-child(8) { animation-delay: .28s; }
-.menu-stagger > *:nth-child(9) { animation-delay: .32s; }
-.menu-stagger > *:nth-child(10) { animation-delay: .36s; }
-
 @media (prefers-reduced-motion: reduce) {
-  .page-immersive, .animate-fade-up, .stagger-item, .zoom-loop,
+  .page-immersive, .animate-fade-up, .stagger-item,
   .menu-stagger > * { animation: none; }
   .glass-card { transition: none; }
   .glass-card:hover { transform: none; }
@@ -276,60 +205,18 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
   input, select, textarea { font-size: 16px !important; }
 }
 
-/* Cœur favori : petit battement au toucher. */
-@keyframes heart-beat {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.45); }
-  60% { transform: scale(0.9); }
-  100% { transform: scale(1); }
-}
-.heart-beat { animation: heart-beat .45s cubic-bezier(.22,1,.36,1); }
 
-/* Badge panier : rebond quand un article arrive. */
-@keyframes cart-badge-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.55); }
-  100% { transform: scale(1); }
-}
-.cart-badge-pop { animation: cart-badge-pop .45s cubic-bezier(.22,1,.36,1); }
 
-/* Étoiles d'avis : remplissage une à une à l'apparition. */
-@keyframes star-fill-in {
-  from { transform: scale(0.3) rotate(-30deg); opacity: 0.2; }
-  to { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-.star-animated { animation: star-fill-in .5s cubic-bezier(.22,1,.36,1) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .heart-beat, .cart-badge-pop, .star-animated { animation: none; }
-}
-
-/* Correctif mobile 2027-01-01 (vidéo de Lélé) : sur Chrome Android,
-   l'animation d'entrée en transform + le zoom-loop en will-change +
-   les backdrop-blur provoquaient des traînées au scroll sur la fiche
-   produit (prix/total répétés en chevauchement). Sur mobile, on coupe
-   ces effets : affichage net, prix et total une seule fois. */
-@media (max-width: 767px) {
-  .page-immersive, .animate-fade-up, .stagger-item { animation: none; }
-  .zoom-loop { animation: none; will-change: auto; }
-  .glass-card { transition: none; }
-  .glass-effect, .glass-effect-dark {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* Correctif radical mobile 2027-01-01 (captures Quetta de Lélé, prix en
-   traînées au scroll malgré le premier correctif) : sur mobile, AUCUNE
-   animation ni transition ni filtre ni backdrop, fonds pleins partout.
-   Le design reste simple et propre ; la stabilité passe avant l'effet. */
+/* Mobile : aucune animation, transition, filtre ni backdrop.
+   Fonds pleins partout, stabilité au scroll avant tout effet
+   (bug prix en traînées sur le téléphone de Lélé, 2027-01-01). */
 @media (max-width: 767px) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    filter: none !important;
   }
-  .product-shadow { filter: none; }
-  .glass-card, .glass-effect, .glass-effect-dark { box-shadow: none; }
+  .glass-card { box-shadow: none; }
 }

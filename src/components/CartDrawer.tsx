@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProductImage from '@/components/ProductImage';
 import { useCart, type CartItem } from '@/context/CartContext';
-import { OPEN_CART_DRAWER_EVENT } from '@/lib/fly-to-cart';
+import { OPEN_CART_DRAWER_EVENT } from '@/lib/cart-drawer';
 
-// Panier sur le côté : glisse depuis la droite après chaque ajout.
-// Sur petit téléphone il prend presque tout l'écran, lisible au pouce.
+// Panier sur le côté (détail 2 gardé par Lélé), version STATIQUE :
+// panneau fixe sans glissement ni animation, fond plein. L'ancien
+// Sheet animé repeignait au scroll mobile (bug prix en traînées).
 export default function CartDrawer() {
   const [open, setOpen] = useState(false);
   const {
@@ -36,14 +36,14 @@ export default function CartDrawer() {
   const lineKey = (item: CartItem, index: number) =>
     `${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`;
 
+  if (!open) return null;
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent
-        side="right"
-        className="flex w-full max-w-none flex-col gap-0 p-0 sm:max-w-md [&>button]:right-4 [&>button]:top-4 [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:bg-neutral-950/5 [&>button]:opacity-100"
-      >
-        <SheetHeader className="border-b border-neutral-950/10 px-5 py-4 text-left">
-          <SheetTitle className="flex items-center gap-2 text-xl font-black tracking-tight">
+    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Mon panier">
+      <button type="button" aria-label="Fermer le panier" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
+      <div className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white">
+        <div className="flex items-center justify-between border-b border-neutral-950/10 px-5 py-4">
+          <p className="flex items-center gap-2 text-xl font-black tracking-tight">
             <ShoppingBag className="h-5 w-5 text-brand-blue-600" />
             Mon panier
             {totalItems > 0 && (
@@ -51,8 +51,11 @@ export default function CartDrawer() {
                 {totalItems} article{totalItems > 1 ? 's' : ''}
               </span>
             )}
-          </SheetTitle>
-        </SheetHeader>
+          </p>
+          <button type="button" aria-label="Fermer" className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100" onClick={() => setOpen(false)}>
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
         {cartItems.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -80,7 +83,7 @@ export default function CartDrawer() {
                         alt={item.name}
                         width={600}
                         sizes="80px"
-                        className="product-shadow object-contain p-1.5"
+                        className="object-contain p-1.5"
                         loading="lazy"
                       />
                     </div>
@@ -103,7 +106,7 @@ export default function CartDrawer() {
                           aria-label={`Diminuer la quantité de ${item.name}`}
                           disabled={item.quantity <= 1}
                           onClick={() => updateQuantity(item.id, item.quantity - 1, item.selectedSize, item.customization)}
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-blue-600 ring-2 ring-brand-blue-600/30 transition active:scale-95 disabled:opacity-40"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-blue-600 ring-2 ring-brand-blue-600/30 disabled:opacity-40"
                         >
                           <Minus className="h-5 w-5" strokeWidth={3} />
                         </button>
@@ -115,7 +118,7 @@ export default function CartDrawer() {
                           aria-label={`Augmenter la quantité de ${item.name}`}
                           disabled={item.quantity >= item.stock}
                           onClick={() => updateQuantity(item.id, item.quantity + 1, item.selectedSize, item.customization)}
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-green-600 text-white transition active:scale-95 disabled:opacity-40"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-green-600 text-white disabled:opacity-40"
                         >
                           <Plus className="h-5 w-5" strokeWidth={3} />
                         </button>
@@ -123,7 +126,7 @@ export default function CartDrawer() {
                           type="button"
                           aria-label={`Retirer ${item.name} du panier`}
                           onClick={() => removeFromCart(item.id, item.selectedSize, item.customization)}
-                          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-red-600 transition hover:bg-red-50 active:scale-95"
+                          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
@@ -170,7 +173,7 @@ export default function CartDrawer() {
             </div>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+      </div>
+    </div>
   );
 }

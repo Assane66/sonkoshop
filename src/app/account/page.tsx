@@ -44,19 +44,19 @@ export default function AccountPage() {
             C&apos;est votre espace personnel. Gérez vos informations et commandes ici.
           </p>
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <p className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
+            <p className="rounded-2xl bg-neutral-800 px-4 py-3">
               <span className="block text-xs font-bold uppercase tracking-widest text-white/60">Email :</span>
               <span className="mt-0.5 block break-all font-semibold">{userData.email}</span>
             </p>
-            <p className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
+            <p className="rounded-2xl bg-neutral-800 px-4 py-3">
               <span className="block text-xs font-bold uppercase tracking-widest text-white/60">Téléphone :</span>
               <span className="mt-0.5 block font-semibold">{userData.phone || 'Non renseigné'}</span>
             </p>
-            <p className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
+            <p className="rounded-2xl bg-neutral-800 px-4 py-3">
               <span className="block text-xs font-bold uppercase tracking-widest text-white/60">Adresse :</span>
               <span className="mt-0.5 block font-semibold">{userData.address || 'Non renseignée'}</span>
             </p>
-            <p className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
+            <p className="rounded-2xl bg-neutral-800 px-4 py-3">
               <span className="block text-xs font-bold uppercase tracking-widest text-white/60">Rôle :</span>
               <span className="mt-1.5 inline-flex rounded-full bg-brand-blue-600 px-2.5 py-0.5 text-xs font-bold text-white">
                 {userData.role === 'admin' ? 'Administrateur' : 'Client'}

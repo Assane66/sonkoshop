@@ -73,19 +73,19 @@ export default function HomePage() {
         <section className="pt-4 md:pt-8">
           <div className="md:hidden"><SearchBar /></div>
           <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:mt-0 md:px-0">
-            <Link href="/products" className="flex min-h-11 shrink-0 items-center rounded-full bg-neutral-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-neutral-700">
+            <Link href="/products" className="flex min-h-11 shrink-0 items-center rounded-full bg-neutral-900 px-4 text-sm font-semibold text-white hover:bg-neutral-700">
               Tout
             </Link>
             {categories.map((cat) => (
               <Link
                 key={cat.name}
                 href={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="flex min-h-11 shrink-0 items-center rounded-full bg-neutral-100 px-4 text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-200"
+                className="flex min-h-11 shrink-0 items-center rounded-full bg-neutral-100 px-4 text-sm font-semibold text-neutral-800 hover:bg-neutral-200"
               >
                 {cat.name}
               </Link>
             ))}
-            <Link href="/products?promo=1" className="flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-green-500">
+            <Link href="/products?promo=1" className="flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-600 px-4 text-sm font-semibold text-white hover:bg-brand-green-500">
               Bons plans
             </Link>
           </div>
@@ -94,7 +94,7 @@ export default function HomePage() {
         {hero && (
           <Link
             href={productHref(hero)}
-            className="group relative mt-4 block overflow-hidden rounded-3xl bg-neutral-100 transition-shadow duration-300 hover:shadow-lg md:mt-6"
+            className="group relative mt-4 block overflow-hidden rounded-3xl bg-neutral-100 md:mt-6"
             aria-label={`Voir ${hero.name?.trim() || 'ce produit'}`}
           >
             <span className="relative block aspect-[4/3] sm:aspect-[16/7]">
@@ -104,7 +104,7 @@ export default function HomePage() {
                 width={1000}
                 priority
                 sizes="(max-width: 768px) 100vw, 1100px"
-                className="object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.03] md:p-10"
+                className="object-contain p-6 md:p-10"
               />
             </span>
             <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 md:p-7">
@@ -115,7 +115,7 @@ export default function HomePage() {
                   {formatFCFA(getProductPricing(hero).displayPrice)}
                 </span>
               </span>
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white transition-transform duration-300 group-hover:translate-x-1">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white">
                 <ArrowRight className="h-5 w-5" />
               </span>
             </span>
@@ -153,7 +153,7 @@ export default function HomePage() {
                 <Link
                   key={cat.name}
                   href={`/products?category=${encodeURIComponent(cat.name)}`}
-                  className="group relative flex items-center justify-between overflow-hidden rounded-3xl bg-neutral-100 transition-shadow duration-300 hover:shadow-md"
+                  className="group relative flex items-center justify-between overflow-hidden rounded-3xl bg-neutral-100"
                 >
                   <span className="relative z-10 p-5 md:p-7">
                     <span className="block text-xl font-black tracking-tight md:text-2xl">{cat.name}</span>
@@ -167,7 +167,7 @@ export default function HomePage() {
                       alt={cat.name}
                       width={600}
                       sizes="180px"
-                      className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105"
+                      className="object-contain p-3"
                       loading="lazy"
                     />
                   </span>

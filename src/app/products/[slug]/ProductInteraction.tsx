@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShoppingCart, Minus, Plus, X, ZoomIn } from 'lucide-react';
+import { ShoppingCart, Minus, Plus } from 'lucide-react';
 import type { Product, CustomizationData } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/context/CartContext';
@@ -18,8 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { isJerseyProduct } from '@/lib/product-utils';
 import ProductImage from '@/components/ProductImage';
 import FavoriteButton from '@/components/FavoriteButton';
-import { flyToCart } from '@/lib/fly-to-cart';
 import StockAlert from '@/components/StockAlert';
+import { openCartDrawer } from '@/lib/cart-drawer';
 
 interface ProductInteractionProps {
   product: Product;
@@ -35,10 +35,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  // Zoom fiche produit : survol desktop (origine suit la souris),
-  // tap mobile = plein écran, double tap = zoom x2 déplaçable.
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxZoom, setLightboxZoom] = useState(false);
 
   // State for customization
   const [customizationEnabled, setCustomizationEnabled] = useState(false);
@@ -54,9 +50,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const customizationCost = flockable && customizationEnabled ? CUSTOMIZATION_COST : 0;
   const totalCartPrice = (basePrice * quantity) + (customizationCost * quantity);
 
-  const imageRef = React.useRef<HTMLDivElement>(null);
-
-  const handleAddToCart = (e?: React.MouseEvent<HTMLButtonElement>) => {
+  const handleAddToCart = () => {
     if (product.stock === 0) {
       toast({ variant: "destructive", title: "Produit épuisé" });
       return;
@@ -64,7 +58,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
       setSizeError(true);
       toast({ variant: "destructive", title: "Choisis ta taille", description: "Touche une taille (M, L, XL ou 2XL) avant d'ajouter au panier." });
-      document.getElementById('size-selector')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('size-selector')?.scrollIntoView();
       return;
     }
 
@@ -81,47 +75,20 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     }
 
     addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
-    const from = imageRef.current;
-    const rect = from?.getBoundingClientRect();
-    const visible = rect && rect.bottom > 0 && rect.top < window.innerHeight;
-    flyToCart(mainImageUrl, visible ? from : (e?.currentTarget ?? from));
+    openCartDrawer();
   };
 
 
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden rounded-[2rem] border border-neutral-950/10 bg-white shadow-none">
-        <div
-          ref={imageRef}
-          className="bg-neutral-100 relative aspect-square w-full cursor-zoom-in overflow-hidden"
-          role="button"
-          tabIndex={0}
-          aria-label="Agrandir la photo du produit"
-          onClick={() => { setLightboxOpen(true); setLightboxZoom(false); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') { setLightboxOpen(true); setLightboxZoom(false); } }}
-        >
-          {product.videoUrl && (
-            <video
-              src={product.videoUrl}
-              poster={mainImageUrl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label={`Vidéo de ${product.name}`}
-              className="absolute inset-0 z-[5] h-full w-full object-contain"
-            />
-          )}
+        <div className="bg-neutral-100 relative aspect-square w-full overflow-hidden">
           <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-2" />
           <FavoriteButton
             productId={product.id}
             productName={product.name}
             className="absolute right-3 top-3 z-10"
           />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white">
-            <ZoomIn className="h-3.5 w-3.5" /> Zoom
-          </span>
           {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
         </div>
@@ -130,7 +97,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <div className="flex gap-2.5 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
                 <button key={index} aria-label={`Voir la photo ${index + 1} de ${product.name}`}
-                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] transition-all ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
+                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
                   <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
@@ -204,7 +171,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
               </RadioGroup>
 
               {customizationEnabled && (
-                <div className="p-4 bg-muted/50 rounded-lg space-y-4 animate-accordion-down">
+                <div className="p-4 bg-muted/50 rounded-lg space-y-4 ">
                   <div>
                     <Label htmlFor="flocage-nom">Nom (haut du maillot)</Label>
                     <Input id="flocage-nom" value={customizationName} onChange={(e) => setCustomizationName(e.target.value.toUpperCase().slice(0, 14))} placeholder="Ex: GASSAMA" maxLength={14} required />
@@ -248,38 +215,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           Les éléments fixes empilés créaient des traînées au scroll
           sur le téléphone de Lélé (Quetta / Chrome Android). */}
 
-      {lightboxOpen && (
-        <div
-          className="fixed inset-0 z-[90] flex h-[100dvh] items-center justify-center overflow-hidden bg-black"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Photo agrandie : ${product.name}`}
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            aria-label="Fermer"
-            className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/25"
-            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); }}
-          >
-            <X className="h-6 w-6" />
-          </button>
-          <div
-            className={`relative h-[100dvh] w-full max-w-4xl ${lightboxZoom ? 'cursor-zoom-out overflow-auto' : 'cursor-zoom-in overflow-hidden'}`}
-            onClick={(e) => { e.stopPropagation(); setLightboxZoom((z) => !z); }}
-            onDoubleClick={(e) => e.stopPropagation()}
-          >
-            {/* Non zoomé : produit entier visible, object-contain dans 100dvh.
-                Zoomé : zone 200% déplaçable au doigt/souris (pan par scroll). */}
-            <div className={`relative ${lightboxZoom ? 'h-[200dvh] w-[200%]' : 'h-full w-full'}`}>
-              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="object-contain p-4" />
-            </div>
-          </div>
-          <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white">
-            {lightboxZoom ? 'Touche pour revenir' : 'Touche la photo pour zoomer'}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

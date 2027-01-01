@@ -64,30 +64,30 @@ export default function CategoriesPage() {
     <div className="mx-auto max-w-3xl bg-white px-4 py-8 text-neutral-900 sm:py-10">
       <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Catégories</h1>
       <div className="mt-6 flex flex-col gap-3">
-        <Link href="/products" className="group flex items-center justify-between rounded-3xl bg-neutral-900 p-5 text-white transition-shadow duration-300 hover:shadow-md md:p-7">
+        <Link href="/products" className="group flex items-center justify-between rounded-3xl bg-neutral-900 p-5 text-white md:p-7">
           <span>
             <span className="block text-xl font-black tracking-tight md:text-2xl">Toute la boutique</span>
             <span className="mt-1 block text-sm font-medium text-white/70">{products.length} article{products.length > 1 ? 's' : ''}</span>
           </span>
-          <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+          <ArrowRight className="h-6 w-6 shrink-0" />
         </Link>
-        <Link href="/products?promo=1" className="group flex items-center justify-between rounded-3xl bg-brand-green-600 p-5 text-white transition-shadow duration-300 hover:shadow-md md:p-7">
+        <Link href="/products?promo=1" className="group flex items-center justify-between rounded-3xl bg-brand-green-600 p-5 text-white md:p-7">
           <span>
             <span className="block text-xl font-black tracking-tight md:text-2xl">Bons plans</span>
             <span className="mt-1 block text-sm font-medium text-white/80">Promotions</span>
           </span>
-          <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+          <ArrowRight className="h-6 w-6 shrink-0" />
         </Link>
         {isLoading
           ? [...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-3xl bg-neutral-100" />)
           : categories.map((cat) => (
-              <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`} className="group relative flex items-center justify-between overflow-hidden rounded-3xl bg-neutral-100 transition-shadow duration-300 hover:shadow-md">
+              <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`} className="group relative flex items-center justify-between overflow-hidden rounded-3xl bg-neutral-100">
                 <span className="relative z-10 p-5 md:p-7">
                   <span className="block text-xl font-black tracking-tight md:text-2xl">{cat.name}</span>
                   <span className="mt-1 block text-sm font-medium text-neutral-500">{cat.count} article{cat.count > 1 ? 's' : ''}</span>
                 </span>
                 <span className="relative block h-28 w-32 shrink-0 sm:h-32 sm:w-44">
-                  <ProductImage src={cat.image} alt={cat.name} width={600} sizes="180px" className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105" loading="lazy" />
+                  <ProductImage src={cat.image} alt={cat.name} width={600} sizes="180px" className="object-contain p-3" loading="lazy" />
                 </span>
               </Link>
             ))}

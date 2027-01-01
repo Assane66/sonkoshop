@@ -11,8 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import ProductImage from '@/components/ProductImage';
 import { getProductPricing, productHref } from '@/lib/product-utils';
 import FavoriteButton from '@/components/FavoriteButton';
-import { flyToCart } from '@/lib/fly-to-cart';
-import { useRef } from 'react';
+import { openCartDrawer } from '@/lib/cart-drawer';
 
 interface ProductCardProps {
   product: Product;
@@ -21,7 +20,6 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { toast } = useToast();
-  const imageRef = useRef<HTMLDivElement>(null);
 
   const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
   const displayImageUrl = product.imageUrls?.[0] || 'https://placehold.co/600x400.png';
@@ -45,38 +43,24 @@ export default function ProductCard({ product }: ProductCardProps) {
       return;
     }
     addToCart(product, 1, undefined);
-    flyToCart(displayImageUrl, imageRef.current);
+    openCartDrawer();
   };
 
   const productLink = productHref(product);
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-300 hover:shadow-md">
+      <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white">
         {/* Image Container */}
-        <div ref={imageRef} className="relative aspect-square w-full overflow-hidden rounded-3xl bg-neutral-100">
-          {product.videoUrl ? (
-            <video
-              src={product.videoUrl}
-              poster={displayImageUrl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label={`Vidéo de ${product.name}`}
-              className="absolute inset-0 h-full w-full object-contain p-2"
-            />
-          ) : (
+        <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-neutral-100">
           <ProductImage
             src={displayImageUrl}
             alt={product.name}
             width={600}
             sizes="(max-width: 640px) 50vw, (max-width: 1200px) 50vw, 33vw"
-            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
+            className="object-contain p-2"
             loading="lazy"
           />
-          )}
 
           {/* Badges */}
           <div className="absolute left-2 top-2 flex flex-col gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
@@ -130,7 +114,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Add to Cart Button */}
           <Button
-            className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
             disabled={product.stock === 0}
           >
