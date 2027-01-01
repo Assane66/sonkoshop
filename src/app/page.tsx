@@ -9,6 +9,7 @@ import {
   PackageOpen, RotateCcw, Smartphone, Truck,
 } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
+import SearchBar from '@/components/SearchBar';
 import ProductImage from '@/components/ProductImage';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/firebase';
@@ -234,6 +235,28 @@ export default function HomePage() {
 
   return (
     <div className="bg-background text-foreground">
+      {/* Mobile d'abord : recherche rapide + catégories accessibles */}
+      <section className="bg-neutral-50 px-4 pb-3 pt-4 md:hidden">
+        <SearchBar />
+        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          <Link href="/products" className="flex min-h-11 shrink-0 items-center rounded-full bg-brand-blue-600 px-4 text-sm font-bold text-white">
+            Tout
+          </Link>
+          {categoryCards.map((cat) => (
+            <Link
+              key={cat.name}
+              href={`/products?category=${encodeURIComponent(cat.name)}`}
+              className="flex min-h-11 shrink-0 items-center rounded-full border border-neutral-950/10 bg-white px-4 text-sm font-bold text-neutral-800 shadow-sm"
+            >
+              {cat.name}
+            </Link>
+          ))}
+          <Link href="/products?promo=1" className="flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white">
+            Bons plans
+          </Link>
+        </div>
+      </section>
+
       <section
         className="scene-3d relative overflow-hidden bg-neutral-950 text-white"
         onMouseEnter={() => setHeroPaused(true)}
@@ -245,7 +268,7 @@ export default function HomePage() {
           SONKO
         </p>
 
-        <div className="container relative mx-auto grid h-[calc(100svh-4rem)] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 pb-5 pt-5 md:h-auto md:min-h-[92svh] md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-4 md:pb-16 md:pt-20">
+        <div className="container relative mx-auto grid min-h-[34rem] grid-rows-[auto_minmax(0,1fr)_auto] sm:min-h-[38rem] items-center gap-2 px-4 pb-5 pt-5 md:h-auto md:min-h-[92svh] md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-10 md:gap-y-4 md:pb-16 md:pt-20">
           <div className="order-1 min-w-0 max-w-full md:order-none md:self-end">
             <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] md:mb-4 md:px-4 md:py-1.5 md:text-xs">
               <BadgeCheck className="h-4 w-4 text-brand-green-400" /> Livraison offerte dès 50 000 FCFA

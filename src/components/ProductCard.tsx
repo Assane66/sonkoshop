@@ -81,7 +81,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Badges */}
           <div className="absolute left-2 top-2 flex flex-col gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
             {isPromo && (
-              <Badge className="bg-destructive text-white border-0 font-semibold px-3 py-1 text-xs">
+              <Badge className="bg-brand-blue-600 text-white border-0 font-bold px-3 py-1 text-xs">
                 -{discountPercent}%
               </Badge>
             )}
@@ -130,12 +130,12 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <p className="text-sm text-muted-foreground line-through">
                   {originalPrice?.toLocaleString('fr-FR')} FCFA
                 </p>
-                <p className="text-base font-bold text-foreground sm:text-lg">
+                <p className="text-lg font-black tracking-tight text-brand-green-600 sm:text-xl">
                   {displayPrice.toLocaleString('fr-FR')} FCFA
                 </p>
               </div>
             ) : (
-              <p className="text-base font-bold text-foreground sm:text-lg">
+              <p className="text-lg font-black tracking-tight text-brand-green-600 sm:text-xl">
                 {displayPrice.toLocaleString('fr-FR')} FCFA
               </p>
             )}

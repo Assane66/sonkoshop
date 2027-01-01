@@ -5,6 +5,7 @@ import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
+import BottomNav from '@/components/layout/BottomNav';
 import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
@@ -118,11 +119,12 @@ export default function RootLayout({
            <FavoritesProvider>
             <Header />
             <CartDrawer />
-            <main className="flex-grow">
+            <main className="flex-grow pb-20 md:pb-0">
               {children}
             </main>
             <Footer />
             <WhatsAppFloat />
+            <BottomNav />
             <Toaster />
            </FavoritesProvider>
           </CartProvider>

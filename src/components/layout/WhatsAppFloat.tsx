@@ -23,7 +23,7 @@ export default function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Discuter avec Sonko Shop sur WhatsApp"
-      className={`fixed right-3 z-40 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#25D366]/95 p-2.5 ${onProductPage ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-5' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'} font-semibold text-white shadow-xl transition-transform duration-300 hover:scale-105 active:scale-95 sm:right-5 sm:px-4 sm:py-3`}
+      className={`fixed right-3 z-40 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#25D366]/95 p-2.5 ${onProductPage ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-5' : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]'} font-semibold text-white shadow-xl transition-transform duration-300 hover:scale-105 active:scale-95 sm:right-5 sm:px-4 sm:py-3`}
     >
       <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
       <span className="hidden sm:inline">WhatsApp</span>
