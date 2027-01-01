@@ -298,20 +298,22 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
 /* Mobile Apple-like SAFE (2027-01-01) : liste blanche seulement.
    Jamais d'animation au scroll, jamais backdrop-blur, jamais ombre lourde.
    Seuls transform/opacity courts au toucher et a l'entree de page. */
-.apple-pressable { transition: transform .18s cubic-bezier(.22,1,.36,1), opacity .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
-.apple-pressable:active { transform: scale(.97); }
-.apple-card { transition: transform .22s cubic-bezier(.22,1,.36,1), border-color .22s ease; }
-.apple-card:active { transform: scale(.985); }
-.apple-page-enter { animation: apple-page-in .28s cubic-bezier(.22,1,.36,1) both; }
-@keyframes apple-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.apple-pressable { transition: transform .34s cubic-bezier(.34,1.56,.64,1), opacity .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+.apple-pressable:active { transform: scale(.93); transition-duration: .09s; }
+.apple-card { transition: transform .38s cubic-bezier(.34,1.4,.64,1), border-color .22s ease; }
+.apple-card:active { transform: scale(.965); transition-duration: .1s; }
+.apple-page-enter { animation: apple-page-in .38s cubic-bezier(.22,1,.36,1) both; }
+@keyframes apple-page-in { from { opacity: 0; transform: translateY(12px) scale(.995); } to { opacity: 1; transform: none; } }
 .apple-rise { animation: apple-page-in .32s cubic-bezier(.22,1,.36,1) both; }
-.apple-heart-pop { animation: apple-heart .28s cubic-bezier(.22,1,.36,1); }
-@keyframes apple-heart { 0%{transform:scale(1)} 45%{transform:scale(1.25)} 100%{transform:scale(1)} }
-.apple-badge-pop { animation: apple-heart .25s cubic-bezier(.22,1,.36,1); }
+.apple-heart-pop { animation: apple-heart .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes apple-heart { 0%{transform:scale(.6) rotate(-10deg)} 55%{transform:scale(1.45) rotate(4deg)} 100%{transform:scale(1)} }
+.apple-badge-pop { animation: apple-heart .45s cubic-bezier(.34,1.56,.64,1); }
 .apple-skeleton { animation: apple-pulse 1.4s ease-in-out infinite; }
 @keyframes apple-pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
-.apple-nav-pill { transition: background-color .22s ease, color .22s ease, transform .22s cubic-bezier(.22,1,.36,1); }
-.apple-nav-pill:active { transform: scale(.96); }
+.apple-nav-pill { transition: color .25s ease, transform .34s cubic-bezier(.34,1.56,.64,1); }
+.apple-nav-slider { transition: transform .42s cubic-bezier(.34,1.35,.4,1); will-change: transform; }
+.apple-nav-icon { transition: transform .38s cubic-bezier(.34,1.56,.64,1); }
+.apple-nav-pill:active { transform: scale(.9); transition-duration: .09s; }
 /* Fiche produit (2027-01-01) : techniques Motion/Embla en CSS pur,
    transform/opacity seulement, aucun scroll, aucun fixe. */
 .apple-product-photo { animation: apple-product-photo .38s cubic-bezier(.22,1,.36,1) both; }
@@ -319,30 +321,42 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
 .apple-product-rise { animation: apple-page-in .34s cubic-bezier(.22,1,.36,1) both; }
 .apple-product-rise-1 { animation-delay: .04s; }
 .apple-product-rise-2 { animation-delay: .09s; }
-.apple-size-pop { animation: apple-heart .26s cubic-bezier(.22,1,.36,1); }
+.apple-size-pop { animation: apple-heart .4s cubic-bezier(.34,1.56,.64,1); }
 .apple-qty-pop { animation: apple-heart .22s cubic-bezier(.22,1,.36,1); display: inline-block; }
 .apple-accordion > summary .apple-chevron { transition: transform .24s cubic-bezier(.22,1,.36,1); }
 .apple-accordion[open] > summary .apple-chevron { transform: rotate(180deg); }
 .apple-accordion[open] > *:not(summary) { animation: apple-page-in .26s cubic-bezier(.22,1,.36,1) both; }
 .apple-thumb { transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s ease, opacity .2s ease; }
-.apple-thumb:active { transform: scale(.94); }
+.apple-thumb:active { transform: scale(.9); }
+/* Confirmation ajout panier visible, sans envol : ressort doux + coche pop. */
+.apple-added-pop { animation: apple-added .5s cubic-bezier(.34,1.45,.64,1) both; }
+@keyframes apple-added { 0%{opacity:0; transform:translateY(10px) scale(.96)} 60%{opacity:1; transform:translateY(-2px) scale(1.015)} 100%{opacity:1; transform:none} }
+.apple-check-pop { animation: apple-heart .5s cubic-bezier(.34,1.56,.64,1); }
+/* Hero accueil qui tourne (2027-01-01) : une seule couche, entree douce
+   opacity + leger deplacement horizontal, aucun fondu double couche. */
+.apple-hero-slide { animation: apple-hero-in .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes apple-hero-in { from { opacity: .25; transform: translateX(14px) scale(.992); } to { opacity: 1; transform: none; } }
+.apple-hero-dot { transition: width .3s cubic-bezier(.22,1,.36,1), background-color .3s ease; }
+/* Zoom plein ecran fiche : transform seulement, ecran separe de la fiche. */
+.apple-zoom-img { transition: transform .28s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.apple-zoom-open { animation: apple-page-in .24s cubic-bezier(.22,1,.36,1) both; }
 @media (max-width: 767px) {
   *, *::before, *::after {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
   /* Hors liste blanche, aucune animation mobile heritee. */
-  *:not(.apple-page-enter):not(.apple-rise):not(.apple-heart-pop):not(.apple-badge-pop):not(.apple-skeleton):not(.apple-product-photo):not(.apple-product-rise):not(.apple-size-pop):not(.apple-qty-pop) {
+  *:not(.apple-page-enter):not(.apple-rise):not(.apple-heart-pop):not(.apple-badge-pop):not(.apple-skeleton):not(.apple-product-photo):not(.apple-product-rise):not(.apple-size-pop):not(.apple-qty-pop):not(.apple-hero-slide):not(.apple-zoom-open):not(.apple-added-pop):not(.apple-check-pop) {
     animation: none !important;
   }
-  *:not(.apple-pressable):not(.apple-card):not(.apple-nav-pill):not(.apple-thumb):not(.apple-chevron) {
+  *:not(.apple-pressable):not(.apple-card):not(.apple-nav-pill):not(.apple-thumb):not(.apple-chevron):not(.apple-hero-dot):not(.apple-zoom-img):not(.apple-nav-slider):not(.apple-nav-icon) {
     transition: none !important;
   }
   .apple-accordion[open] > *:not(summary) { animation: apple-page-in .26s cubic-bezier(.22,1,.36,1) both !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .apple-page-enter,.apple-rise,.apple-heart-pop,.apple-badge-pop,.apple-skeleton,.apple-product-photo,.apple-product-rise,.apple-size-pop,.apple-qty-pop { animation: none !important; }
+  .apple-page-enter,.apple-rise,.apple-heart-pop,.apple-badge-pop,.apple-skeleton,.apple-product-photo,.apple-product-rise,.apple-size-pop,.apple-qty-pop,.apple-hero-slide,.apple-zoom-open,.apple-added-pop,.apple-check-pop { animation: none !important; }
   .apple-accordion[open] > *:not(summary) { animation: none !important; }
-  .apple-pressable,.apple-card,.apple-nav-pill,.apple-thumb,.apple-accordion > summary .apple-chevron { transition: none !important; }
+  .apple-pressable,.apple-card,.apple-nav-pill,.apple-thumb,.apple-hero-dot,.apple-zoom-img,.apple-nav-slider,.apple-nav-icon,.apple-accordion > summary .apple-chevron { transition: none !important; }
   .apple-pressable:active,.apple-card:active,.apple-nav-pill:active { transform: none !important; }
 }

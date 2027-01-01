@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Heart, MessageCircle, Minus, Plus, Share2, ShoppingCart } from 'lucide-react';
+import { CheckCircle2, Heart, MessageCircle, Minus, Plus, Share2, ShoppingCart, ZoomIn } from 'lucide-react';
 import type { CustomizationData, Product } from '@/types';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
 import ProductImage from '@/components/ProductImage';
+import ProductZoom from '@/components/ProductZoom';
 import { categoryMatches, formatFCFA, getProductPricing } from '@/lib/product-utils';
 
 /**
@@ -50,6 +51,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
   const lineTotal = (displayPrice + flockingCost) * quantity;
   const favorite = isFavorite(product.id);
   const [shareMsg, setShareMsg] = useState('');
+  const [zoomOpen, setZoomOpen] = useState(false);
   // Detourage AUTOMATIQUE (demande Lele) : aucun bouton client.
   // Cloudinary supprime l'arriere-plan, image prechargee en 600px
   // (variante cartes deja cachee), bascule une couche des qu'elle est
@@ -109,7 +111,13 @@ export default function ProductInteraction({ product }: { product: Product }) {
     <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
       {/* Photo detouree automatiquement, fond teinte pale */}
       <div>
-        <div key={mainImageUrl} className="apple-product-photo product-photo-bg relative aspect-square w-full overflow-hidden rounded-3xl border border-border">
+        <button
+          key={mainImageUrl}
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          aria-label="Zoomer la photo du produit"
+          className="apple-product-photo product-photo-bg relative block aspect-square w-full overflow-hidden rounded-3xl border border-border"
+        >
           <ProductImage
             src={mainImageUrl}
             alt={product.name?.trim() || 'Produit Sonko Shop'}
@@ -119,7 +127,18 @@ export default function ProductInteraction({ product }: { product: Product }) {
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-contain"
           />
-        </div>
+          <span className="absolute bottom-3 right-3 flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-bold text-neutral-900 ring-1 ring-border">
+            <ZoomIn className="h-5 w-5 text-brand-blue-600" aria-hidden /> Zoom
+          </span>
+        </button>
+        {zoomOpen && images.length > 0 && (
+          <ProductZoom
+            images={images}
+            initialIndex={Math.max(0, images.indexOf(mainImageUrl))}
+            alt={product.name?.trim() || 'Produit Sonko Shop'}
+            onClose={() => setZoomOpen(false)}
+          />
+        )}
         {images.length > 1 && (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Photos du produit">
             {images.map((url, index) => (
@@ -408,10 +427,10 @@ export default function ProductInteraction({ product }: { product: Product }) {
         {added && (
           <p
             role="status"
-            className="apple-product-rise mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-brand-green-50 px-4 py-3 text-sm font-semibold text-brand-green-800"
+            className="apple-added-pop mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-brand-green-50 px-4 py-3 text-sm font-semibold text-brand-green-800"
           >
             <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden />
+              <CheckCircle2 className="apple-check-pop h-6 w-6 shrink-0 text-brand-green-600" aria-hidden />
               Ajouté au panier{selectedSize ? ` (taille ${selectedSize})` : ''}.
             </span>
             <Link href="/cart" className="inline-flex min-h-11 items-center font-bold text-brand-blue-600 underline">

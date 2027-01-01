@@ -16,16 +16,14 @@ import {
   Truck,
   Wind,
 } from 'lucide-react';
+import HeroCarousel from '@/components/HeroCarousel';
 import ProductCard from '@/components/ProductCard';
-import ProductImage from '@/components/ProductImage';
 import SearchBar from '@/components/SearchBar';
 import { db } from '@/lib/firebase';
 import {
-  formatFCFA,
   getProductPricing,
   isProductVisible,
   pickPopularProducts,
-  productHref,
   sortProductsByNewest,
   summarizeCategories,
 } from '@/lib/product-utils';
@@ -85,8 +83,8 @@ function LoadingGrid() {
 }
 
 /**
- * Accueil mobile simple et clair : recherche visible, bannière statique
- * avec un produit réel, vraies catégories avec compteurs, produits
+ * Accueil mobile simple et clair : recherche visible, bannière carrousel
+ * produits réels toutes les ~5 secondes, vraies catégories avec compteurs, produits
  * populaires, nouveautés (dates réelles), promotions seulement si elles
  * existent, et raisons de commander sans fausse promesse.
  */
@@ -128,7 +126,6 @@ export default function HomePage() {
 
   const categories = useMemo(() => summarizeCategories(products), [products]);
   const popular = useMemo(() => pickPopularProducts(products, 8), [products]);
-  const heroProduct = popular[0];
   const newest = useMemo(() => {
     const popularIds = new Set(popular.map((p) => p.id));
     const sorted = sortProductsByNewest(products.filter((p) => p.imageUrls?.[0]));
@@ -200,33 +197,11 @@ export default function HomePage() {
               )}
             </div>
             <div>
-              {isLoading && !heroProduct ? (
+              {isLoading && popular.length === 0 ? (
                 <div className="aspect-square w-full rounded-3xl bg-neutral-100" aria-hidden />
-              ) : heroProduct ? (
-                <Link
-                  href={productHref(heroProduct)}
-                  className="block overflow-hidden rounded-3xl bg-white ring-1 ring-border"
-                  aria-label={`Voir ${heroProduct.name?.trim() || 'ce produit'}`}
-                >
-                  <span className="relative block aspect-square w-full product-photo-bg">
-                    <ProductImage
-                      src={heroProduct.imageUrls[0]}
-                      alt={heroProduct.name?.trim() || 'Produit Sonko Shop'}
-                      width={1000}
-                      cutoutWidth={600}
-                      sizes="(max-width: 768px) 92vw, 520px"
-                      className="object-contain"
-                      priority
-                    />
-                  </span>
-                  <span className="flex items-center justify-between gap-3 px-4 py-3">
-                    <span className="min-w-0 truncate font-semibold">{heroProduct.name?.trim()}</span>
-                    <span className="shrink-0 text-lg font-black text-brand-green-700">
-                      {formatFCFA(getProductPricing(heroProduct).displayPrice)}
-                    </span>
-                  </span>
-                </Link>
-              ) : null}
+              ) : (
+                <HeroCarousel products={popular} />
+              )}
             </div>
           </div>
         </section>
