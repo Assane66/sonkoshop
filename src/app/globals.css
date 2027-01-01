@@ -318,3 +318,18 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
 @media (prefers-reduced-motion: reduce) {
   .heart-beat, .cart-badge-pop, .star-animated { animation: none; }
 }
+
+/* Correctif mobile 2027-01-01 (vidéo de Lélé) : sur Chrome Android,
+   l'animation d'entrée en transform + le zoom-loop en will-change +
+   les backdrop-blur provoquaient des traînées au scroll sur la fiche
+   produit (prix/total répétés en chevauchement). Sur mobile, on coupe
+   ces effets : affichage net, prix et total une seule fois. */
+@media (max-width: 767px) {
+  .page-immersive, .animate-fade-up, .stagger-item { animation: none; }
+  .zoom-loop { animation: none; will-change: auto; }
+  .glass-card { transition: none; }
+  .glass-effect, .glass-effect-dark {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
