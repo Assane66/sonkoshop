@@ -23,19 +23,27 @@ export interface ParsedProductDraft {
 }
 
 export const ASSISTANT_CATEGORIES = [
+  'T-shirts',
+  'Ensembles',
   'Maillots',
-  'Chaussures',
+  'Shorts',
+  'Jogging et Pantalons',
+  'Sweats',
+  'Accessoires',
   'Équipements sportifs',
-  'Mode',
-  'Trophées',
 ] as const;
 
+// Ordre important : « ensemble t-shirt et pantalon » doit tomber dans
+// Ensembles, pas T-shirts ; « maillot » avant le reste.
 const CATEGORY_KEYWORDS: Array<{ category: string; keywords: string[] }> = [
-  { category: 'Chaussures', keywords: ['crampon', 'chaussure', 'basket', 'sneaker', 'sandale', 'claquette'] },
-  { category: 'Trophées', keywords: ['trophée', 'trophee', 'médaille', 'medaille', 'coupe'] },
   { category: 'Maillots', keywords: ['maillot'] },
-  { category: 'Mode', keywords: ['t-shirt', 'tshirt', 'tee-shirt', 'polo', 'chemise', 'survêtement', 'survetement', 'ensemble', 'jogging', 'hoodie', 'sweat', 'short', 'pantalon', 'blouson', 'veste', 'pull', 'tissu', 'wax', 'robe', 'jupe', 'boubou', 'jean', 'manteau', 'cardigan', 'débardeur', 'debardeur'] },
-  { category: 'Équipements sportifs', keywords: ['ballon', 'gant', 'protège', 'protege', 'sifflet', 'sac', 'équipement', 'equipement', 'chaussette', 'casquette', 'gourde', 'bande'] },
+  { category: 'Ensembles', keywords: ['ensemble', 'survêtement', 'survetement', 'deux pièces', 'deux pieces'] },
+  { category: 'Shorts', keywords: ['short'] },
+  { category: 'Jogging et Pantalons', keywords: ['pantalon', 'jogging', 'cargo', 'jean', 'legging'] },
+  { category: 'Sweats', keywords: ['sweat', 'hoodie', 'pull', 'blouson', 'veste', 'manteau', 'cardigan'] },
+  { category: 'T-shirts', keywords: ['t-shirt', 'tshirt', 'tee-shirt', 'polo', 'chemise', 'débardeur', 'debardeur', 'robe', 'jupe', 'boubou', 'tissu', 'wax'] },
+  { category: 'Accessoires', keywords: ['casquette', 'chapeau', 'sac', 'ceinture', 'lunettes', 'montre'] },
+  { category: 'Équipements sportifs', keywords: ['ballon', 'gant', 'protège', 'protege', 'sifflet', 'équipement', 'equipement', 'chaussette', 'gourde', 'bande', 'crampon', 'chaussure', 'basket', 'sneaker'] },
 ];
 
 const SMALL_NUMBERS: Record<string, number> = {
@@ -248,7 +256,7 @@ function guessCategory(text: string): string {
   for (const { category, keywords } of CATEGORY_KEYWORDS) {
     if (keywords.some((k) => lower.includes(stripAccents(k)))) return category;
   }
-  return 'Équipements sportifs';
+  return 'Ensembles';
 }
 
 function cleanName(text: string): string {
@@ -363,8 +371,8 @@ export function buildDescription(
     : '';
   const intro = category === 'Maillots'
     ? `${name} — maillot de football léger et respirant, coupe confortable pour jouer ou supporter ton équipe au quotidien.`
-    : category === 'Chaussures'
-      ? `${name} — chaussures de sport confortables, bonne accroche et maintien pour le terrain.`
+    : category === 'Équipements sportifs'
+      ? `${name} — équipement de sport pratique, prêt pour le terrain.`
       : `${name} — disponible chez Sonko Shop.`;
   const flocage = category === 'Maillots'
     ? ' Flocage nom + numéro disponible (+2 000 FCFA).'

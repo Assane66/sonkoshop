@@ -9,6 +9,7 @@ import SearchBar from '@/components/SearchBar';
 import ProductImage from '@/components/ProductImage';
 import { db } from '@/lib/firebase';
 import { formatFCFA, getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
+import { CATEGORY_ORDER } from '@/lib/categories';
 import type { Product } from '@/types';
 
 // Accueil simple (demande de Lélé, 2027-01-01) : fond blanc, recherche,
@@ -40,7 +41,7 @@ export default function HomePage() {
   }, []);
 
   const categories = useMemo(() => {
-    const order = ['Mode', 'Maillots', 'Chaussures', 'Équipements sportifs', 'Trophées'];
+    const order = CATEGORY_ORDER as readonly string[];
     const byCategory = new Map<string, Product[]>();
     for (const p of catalogue) {
       const cat = p.category?.trim();

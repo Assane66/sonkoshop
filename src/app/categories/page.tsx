@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import ProductImage from '@/components/ProductImage';
 import { db } from '@/lib/firebase';
 import { isProductVisible } from '@/lib/product-utils';
+import { CATEGORY_ORDER } from '@/lib/categories';
 import type { Product } from '@/types';
 
 // Page Catégories : grille mobile simple, chaque catégorie avec la photo
@@ -43,7 +44,7 @@ export default function CategoriesPage() {
   }, []);
 
   const categories = useMemo(() => {
-    const order = ['Maillots', 'Mode', 'Chaussures', 'Équipements sportifs', 'Trophées'];
+    const order = CATEGORY_ORDER as readonly string[];
     const byCategory = new Map<string, Product[]>();
     for (const p of products) {
       const cat = p.category?.trim();

@@ -11,6 +11,8 @@ import { db } from '@/lib/firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import type { SiteCategory } from '@/types';
 import SearchBar from '@/components/SearchBar';
+import { CATEGORY_ORDER } from '@/lib/categories';
+import { isProductVisible } from '@/lib/product-utils';
 
 const iconButtonClass =
   'rounded-full text-neutral-800 transition-all duration-300 hover:bg-neutral-950 hover:text-white active:scale-95';
@@ -19,45 +21,35 @@ export default function Header() {
   const { getCartTotalItems } = useCart();
   const totalItems = getCartTotalItems();
   const { toast } = useToast();
-  const [navCategories, setNavCategories] = useState<SiteCategory[]>([]);
+  const [allCategories, setAllCategories] = useState<SiteCategory[]>([]);
+  const [categoriesWithProducts, setCategoriesWithProducts] = useState<Set<string>>(new Set());
+  // Catégories vides (Maillots, Shorts...) : pas affichées côté public.
+  const navCategories = allCategories.filter((c) => categoriesWithProducts.has(c.name));
   const [isMenuSheetOpen, setIsMenuSheetOpen] = useState(false);
   const [isSearchSheetOpen, setIsSearchSheetOpen] = useState(false);
 
   useEffect(() => {
-    const categoriesCollection = collection(db, 'categories');
-    const q = query(categoriesCollection, orderBy('name', 'asc'));
-
+    const q = query(collection(db, 'categories'), orderBy('name', 'asc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedCategories: SiteCategory[] = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as SiteCategory));
-
-      const customOrder = ["Maillots", "Chaussures", "Équipements sportifs", "Mode", "Trophées", "Modes", "trophée"];
-
-      const sortedCategories = [...fetchedCategories].sort((a, b) => {
-        const indexA = customOrder.indexOf(a.name);
-        const indexB = customOrder.indexOf(b.name);
-
-        if (indexA !== -1 && indexB !== -1) {
-          return indexA - indexB;
-        }
-        if (indexA !== -1) {
-          return -1;
-        }
-        if (indexB !== -1) {
-          return 1;
-        }
-        return 0;
-      });
-
-      setNavCategories(sortedCategories);
+      const fetched = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as SiteCategory);
+      const order = CATEGORY_ORDER as readonly string[];
+      setAllCategories([...fetched].sort((a, b) => {
+        const ia = order.indexOf(a.name); const ib = order.indexOf(b.name);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      }));
     }, (error) => {
       console.error("Error fetching categories for header:", error);
       toast({ variant: "destructive", title: "Erreur", description: "Impossible de charger les catégories de navigation." });
     });
-
-    return () => unsubscribe();
+    const unsubProducts = onSnapshot(collection(db, 'products'), (snap) => {
+      setCategoriesWithProducts(new Set(
+        snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }) as never)
+          .filter(isProductVisible)
+          .map((prod: { category?: string }) => prod.category?.trim() || ''),
+      ));
+    });
+    return () => { unsubscribe(); unsubProducts(); };
   }, [toast]);
 
   const handleMobileLinkClick = () => {
