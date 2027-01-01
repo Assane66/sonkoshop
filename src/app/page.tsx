@@ -29,7 +29,7 @@ import {
 } from '@/lib/product-utils';
 import type { Product } from '@/types';
 
-const WHATSAPP_URL = `https://wa.me/221784513633?text=${encodeURIComponent(
+const WHATSAPP_URL = `https://wa.me/221787596518?text=${encodeURIComponent(
   'Bonjour Sonko Shop, j’ai une question sur un produit.',
 )}`;
 
@@ -333,7 +333,7 @@ export default function HomePage() {
               </span>
               <h3 className="mt-3 text-base font-bold">Une question ? WhatsApp</h3>
               <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-                Écris-nous au <span className="font-bold text-brand-blue-600">78 451 36 33</span>, on te répond.
+                Écris-nous au <span className="font-bold text-brand-blue-600">78 759 65 18</span>, on te répond.
               </p>
             </a>
           </div>

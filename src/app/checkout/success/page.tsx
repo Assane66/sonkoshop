@@ -229,7 +229,7 @@ function SuccessPageContent() {
           <CardDescription>1. Paie <strong>{formatFCFA(order.totalAmount)}</strong> sur le lien Wave qui vient de s'ouvrir. 2. Reviens ici et envoie la confirmation sur WhatsApp avec ton numéro de commande. Ta commande part dès que le paiement est vu dans notre Wave Business.</CardDescription></CardHeader>
           <CardContent>
             <Button asChild className="w-full min-h-[48px] bg-brand-green-600 hover:bg-brand-green-700">
-              <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
+              <a target="_blank" rel="noreferrer" href={`https://wa.me/221787596518?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
             </Button>
           </CardContent>
         </Card>
@@ -294,7 +294,7 @@ function SuccessPageContent() {
             </ol>
           </div>
           <Button asChild className="h-12 w-full rounded-full bg-brand-green-600 text-base font-bold text-white hover:bg-brand-green-700">
-            <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je suis ${order.customerInfo.fullName}. Ma commande : ${order.id} (${formatFCFA(order.totalAmount)}).`)}`}>
+            <a target="_blank" rel="noreferrer" href={`https://wa.me/221787596518?text=${encodeURIComponent(`Bonjour Sonko Shop, je suis ${order.customerInfo.fullName}. Ma commande : ${order.id} (${formatFCFA(order.totalAmount)}).`)}`}>
               <MessageCircle className="mr-2 h-5 w-5" aria-hidden /> Écrire à la boutique sur WhatsApp
             </a>
           </Button>
@@ -346,7 +346,7 @@ function SuccessPageContent() {
                 <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-blue-600">Sonko Shop</p>
                 <p className="mt-2 text-sm text-neutral-600">Tivaouane Peulh, Quartier Diawrine<br />Dakar, Sénégal</p>
                 <p className="break-all text-sm text-neutral-600">sonkoshop1@gmail.com</p>
-                <p className="text-sm font-semibold">78 451 36 33 / 78 139 58 93</p>
+                <p className="text-sm font-semibold">78 759 65 18 / 78 451 36 33</p>
               </div>
             </div>
 
@@ -406,7 +406,7 @@ function SuccessPageContent() {
           {/* Pied */}
           <div className="border-t border-neutral-950/10 bg-neutral-50 px-5 py-5 text-center sm:px-8">
             <p className="font-black tracking-tight">Merci pour ta confiance, à bientôt sur Sonko Shop !</p>
-            <p className="mt-1 text-sm text-neutral-600">Une question sur ta commande ? WhatsApp : <span className="font-bold text-brand-green-700">78 451 36 33</span></p>
+            <p className="mt-1 text-sm text-neutral-600">Une question sur ta commande ? WhatsApp : <span className="font-bold text-brand-green-700">78 759 65 18</span></p>
           </div>
         </div>
       )}

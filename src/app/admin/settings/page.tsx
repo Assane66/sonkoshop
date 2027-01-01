@@ -18,7 +18,7 @@ const initialSettings: SiteSettings = {
   siteName: 'Sonko Shop',
   siteDescription: 'Boutique en ligne de Sonko Shop: maillots, chaussures, etc.',
   contactEmail: 'sonkoshop1@gmail.com',
-  contactPhone: '784513633',
+  contactPhone: '787596518',
   codEnabled: true,
   waveEnabled: true,
   wavePaymentUrl: 'https://pay.wave.com/m/M_pIXmQ2smGxRM/c/sn/',

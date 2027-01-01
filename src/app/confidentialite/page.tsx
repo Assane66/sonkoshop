@@ -28,7 +28,7 @@ export default function ConfidentialitePage() {
       </section>
       <section>
         <h2>Suppression</h2>
-        <p>Pour demander la suppression des informations d’une commande, écris-nous sur WhatsApp au 78 451 36 33 avec ton numéro de commande et ton téléphone.</p>
+        <p>Pour demander la suppression des informations d’une commande, écris-nous sur WhatsApp au 78 759 65 18 avec ton numéro de commande et ton téléphone.</p>
       </section>
     </InfoPage>
   );

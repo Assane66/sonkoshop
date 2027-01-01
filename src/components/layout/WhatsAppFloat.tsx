@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 
 // Même numéro public que les pages contact et checkout existantes.
-const WHATSAPP_NUMBER = '221784513633';
+const WHATSAPP_NUMBER = '221787596518';
 
 export default function WhatsAppFloat() {
   const pathname = usePathname();

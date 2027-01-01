@@ -28,7 +28,7 @@ export default function FaqPage() {
       </section>
       <section>
         <h2>Comment suivre ma commande ?</h2>
-        <p>Sur la page <a className="font-bold text-brand-blue-600" href="/suivi">Suivi de commande</a>, avec ton numéro de commande complet et ton téléphone. Tu peux aussi nous écrire sur WhatsApp.</p>
+        <p>Sur la page <a className="font-bold text-brand-blue-600" href="/suivi">Suivi de commande</a>, avec ton numéro de commande complet et ton téléphone. Tu peux aussi nous écrire sur WhatsApp au 78 759 65 18.</p>
       </section>
       <section>
         <h2>Et si la taille ne convient pas ?</h2>

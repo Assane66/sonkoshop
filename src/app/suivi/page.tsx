@@ -32,7 +32,7 @@ export default function SuiviPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const whatsappUrl = `https://wa.me/221784513633?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/221787596518?text=${encodeURIComponent(
     `Bonjour Sonko Shop, je veux suivre ma commande.${orderNumber.trim() ? ` Numéro : ${orderNumber.trim()}.` : ''}${phone.trim() ? ` Téléphone : ${phone.trim()}.` : ''}`,
   )}`;
 

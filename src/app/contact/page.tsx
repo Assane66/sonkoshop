@@ -8,8 +8,8 @@ export default function ContactPage() {
     <InfoPage title="Contact" intro="Le plus rapide : WhatsApp. Écris-nous, on te répond directement.">
       <section>
         <h2>WhatsApp boutique</h2>
-        <p><a className="font-bold text-brand-blue-600" href="https://wa.me/221787596518" target="_blank" rel="noreferrer">78 759 65 18</a> — commandes et questions sur les produits.</p>
-        <p><a className="font-bold text-brand-blue-600" href="https://wa.me/221784513633" target="_blank" rel="noreferrer">78 451 36 33</a> — confirmation et suivi de commande.</p>
+        <p><a className="font-bold text-brand-blue-600" href="https://wa.me/221787596518" target="_blank" rel="noreferrer">78 759 65 18</a> — numéro commercial : commandes, questions et suivi.</p>
+        <p><a className="font-bold text-brand-blue-600" href="https://wa.me/221784513633" target="_blank" rel="noreferrer">78 451 36 33</a> — autre numéro.</p>
       </section>
       <section>
         <h2>Boutique</h2>

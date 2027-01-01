@@ -41,7 +41,7 @@ const reassurances = [
   {
     icon: BadgeCheck,
     title: 'Service Client',
-    text: 'WhatsApp : 78 451 36 33',
+    text: 'WhatsApp : 78 759 65 18',
     tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
 ];

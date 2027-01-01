@@ -22,7 +22,7 @@ import { categoryMatches, dedupeSizeLabels, formatFCFA, getProductPricing, norma
  */
 
 const FLOCKING_COST = 2000;
-const WHATSAPP_NUMBER = '221784513633'; // numéro public déjà affiché sur le site
+const WHATSAPP_NUMBER = '221787596518'; // numéro public déjà affiché sur le site
 
 export default function ProductInteraction({ product }: { product: Product }) {
   const router = useRouter();
@@ -509,7 +509,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                 rel="noopener noreferrer"
                 className="font-bold text-brand-blue-600 underline"
               >
-                78 451 36 33
+                78 759 65 18
               </a>
             </li>
           </ul>

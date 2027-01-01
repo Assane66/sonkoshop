@@ -19,7 +19,7 @@ import { db } from '@/lib/firebase';
 import { OrderStatus, type CustomerInfo, type Order, type OrderItem, type SiteSettings } from '@/types';
 import WaveLogo from '@/components/WaveLogo';
 
-const WHATSAPP_NUMBER = '221784513633';
+const WHATSAPP_NUMBER = '221787596518';
 const fmt = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
 
 /** Téléphone sénégalais raisonnable : 9 chiffres commençant par 7, +221 accepté. */
@@ -367,7 +367,7 @@ export default function CheckoutPage() {
                 </p>
               ) : (
                 <p className="mt-2 font-semibold">
-                  Si le lien Wave ne s’ouvre pas, confirme ta commande puis écris-nous sur WhatsApp au 78 451 36 33 : on t’enverra le lien marchand Sonko Shop.
+                  Si le lien Wave ne s’ouvre pas, confirme ta commande puis écris-nous sur WhatsApp au 78 759 65 18 : on t’enverra le lien marchand Sonko Shop.
                 </p>
               )}
             </div>
