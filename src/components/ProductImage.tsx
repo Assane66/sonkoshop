@@ -17,6 +17,14 @@ interface ProductImageProps {
   /** Photo originale seule, sans détourage : cartes et listes mobiles
    *  (plus léger, aucun fondu pendant le défilement). */
   originalOnly?: boolean;
+  /** Largeur de la version detouree (defaut = width). Sur la fiche,
+   *  600 = meme variante que les cartes : deja generee/cachee par
+   *  Cloudinary, donc quasi instantanee (mesure 2027-01-01 : 0,5 s
+   *  en 600 deja cache, generation 423 plusieurs secondes en 1000). */
+  cutoutWidth?: number;
+  /** Precharge la version detouree en arriere-plan meme si
+   *  originalOnly affiche l'originale : la bascule devient instantanee. */
+  preloadCutout?: boolean;
 }
 
 // Cache de session : une version détourée déjà générée par Cloudinary
@@ -46,21 +54,22 @@ const RETRY_DELAYS_MS = [2000, 2500, 3500, 4500, 5500, 6500, 7500];
  * Le parent doit être `relative` (les deux couches sont en fill).
  */
 export default function ProductImage({
-  src, alt, width = 600, sizes, className, priority, loading, draggable, originalOnly = false,
+  src, alt, width = 600, sizes, className, priority, loading, draggable, originalOnly = false, cutoutWidth, preloadCutout = false,
 }: ProductImageProps) {
-  const cutoutUrl = productImageUrl(src, width);
+  const cutoutUrl = productImageUrl(src, cutoutWidth ?? width);
   const originalUrl = productImageFallbackUrl(src, width);
-  const hasCutout = !originalOnly && cutoutUrl !== originalUrl && cutoutUrl !== src;
+  const hasCutout = cutoutUrl !== originalUrl && cutoutUrl !== src;
+  const showCutout = hasCutout && !originalOnly;
 
   const [cutoutReady, setCutoutReady] = useState(
-    () => hasCutout && cutoutReadyCache.has(cutoutUrl),
+    () => showCutout && cutoutReadyCache.has(cutoutUrl),
   );
   const [originalFailed, setOriginalFailed] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     setOriginalFailed(false);
-    if (!hasCutout) {
+    if (!hasCutout || (originalOnly && !preloadCutout)) {
       setCutoutReady(false);
       return;
     }
@@ -121,14 +130,14 @@ export default function ProductImage({
       if (timer) clearTimeout(timer);
       observer?.disconnect();
     };
-  }, [cutoutUrl, hasCutout, priority, loading]);
+  }, [cutoutUrl, hasCutout, originalOnly, preloadCutout, priority, loading]);
 
   // Une seule couche : bascule directe originale -> détourée quand prête,
   // aucun fondu double couche (suspect des traînées au scroll mobile).
   return (
     <span ref={wrapRef} className="absolute inset-0 block">
       <Image
-        src={hasCutout && cutoutReady ? cutoutUrl : originalFailed ? src : originalUrl}
+        src={showCutout && cutoutReady ? cutoutUrl : originalFailed ? src : originalUrl}
         alt={alt}
         fill
         sizes={sizes}

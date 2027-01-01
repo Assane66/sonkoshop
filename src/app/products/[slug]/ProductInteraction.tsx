@@ -50,6 +50,9 @@ export default function ProductInteraction({ product }: { product: Product }) {
   const lineTotal = (displayPrice + flockingCost) * quantity;
   const favorite = isFavorite(product.id);
   const [shareMsg, setShareMsg] = useState('');
+  // Detourage fiche : originale par defaut (anti-trainees), version sans fond
+  // prechargee en arriere-plan en 600px (cache cartes) puis bascule visible.
+  const [showCutout, setShowCutout] = useState(false);
   useEffect(() => {
     try {
       const key = 'sonko-recently-viewed';
@@ -105,16 +108,22 @@ export default function ProductInteraction({ product }: { product: Product }) {
     <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
       {/* Photo originale entière, fond plein, statique */}
       <div>
-        <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-neutral-50">
+        <div key={`${mainImageUrl}-${showCutout ? 'cutout' : 'original'}`} className="apple-product-photo relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-neutral-50">
           <ProductImage
             src={mainImageUrl}
             alt={product.name?.trim() || 'Produit Sonko Shop'}
             width={1000}
+            cutoutWidth={600}
+            preloadCutout
             priority
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-contain"
-            originalOnly
+            originalOnly={!showCutout}
           />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Arrière-plan de la photo">
+          <button type="button" aria-pressed={!showCutout} onClick={() => setShowCutout(false)} className={`apple-pressable min-h-11 rounded-full border px-3 text-sm font-bold ${!showCutout ? 'border-brand-green-600 bg-brand-green-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>Photo originale</button>
+          <button type="button" aria-pressed={showCutout} onClick={() => setShowCutout(true)} className={`apple-pressable min-h-11 rounded-full border px-3 text-sm font-bold ${showCutout ? 'border-brand-green-600 bg-brand-green-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>Sans arrière-plan</button>
         </div>
         {images.length > 1 && (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Photos du produit">
@@ -125,7 +134,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                 aria-label={`Photo ${index + 1}`}
                 aria-pressed={mainImageUrl === url}
                 onClick={() => setMainImageUrl(url)}
-                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-neutral-50 ${
+                className={`apple-thumb relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-neutral-50 ${
                   mainImageUrl === url ? 'border-brand-green-600' : 'border-border'
                 }`}
               >
@@ -145,7 +154,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
       </div>
 
       {/* Détails et achat */}
-      <div>
+      <div className="apple-product-rise apple-product-rise-1">
         {product.category?.trim() && (
           <p className="text-xs font-bold uppercase tracking-wider text-brand-blue-600">
             {product.category.trim()}
@@ -201,7 +210,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                     setSizeError(false);
                     setAdded(false);
                   }}
-                  className={`apple-pressable min-h-12 min-w-12 rounded-full border px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`apple-pressable ${selectedSize === size ? 'apple-size-pop ' : ''}min-h-12 min-w-12 rounded-full border px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50 ${
                     selectedSize === size
                       ? 'border-brand-green-600 bg-brand-green-600 text-white'
                       : 'border-neutral-300 bg-white text-neutral-900'
@@ -236,7 +245,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
             >
               <Minus className="h-5 w-5" aria-hidden />
             </button>
-            <span aria-live="polite" className="w-10 text-center text-lg font-black text-neutral-950">
+            <span key={quantity} aria-live="polite" className="apple-qty-pop w-10 text-center text-lg font-black text-neutral-950">
               {quantity}
             </span>
             <button
@@ -405,7 +414,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
         {added && (
           <p
             role="status"
-            className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-brand-green-50 px-4 py-3 text-sm font-semibold text-brand-green-800"
+            className="apple-product-rise mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-brand-green-50 px-4 py-3 text-sm font-semibold text-brand-green-800"
           >
             <span className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden />
@@ -424,7 +433,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
           className="apple-pressable mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
         >
           <Heart
-            className={`h-5 w-5 ${favorite ? 'fill-brand-blue-600 text-brand-blue-600' : 'text-neutral-700'}`}
+            className={`h-5 w-5 ${favorite ? 'apple-heart-pop fill-brand-blue-600 text-brand-blue-600' : 'text-neutral-700'}`}
             aria-hidden
           />
           {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
@@ -436,14 +445,14 @@ export default function ProductInteraction({ product }: { product: Product }) {
         {shareMsg && <p role="status" className="mt-2 text-center text-sm font-semibold text-brand-green-700">{shareMsg}</p>}
 
         {product.description?.trim() && (
-          <details open className="mt-8 border-t border-border pt-2">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Description <span aria-hidden className="text-brand-blue-600">⌄</span></summary>
+          <details open className="apple-accordion mt-8 border-t border-border pt-2">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Description <span aria-hidden className="apple-chevron text-brand-blue-600">⌄</span></summary>
             <p className="whitespace-pre-line pb-3 text-base leading-relaxed text-neutral-700">{product.description.trim()}</p>
           </details>
         )}
 
-        <details className="mt-2 border-t border-border pt-2">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Livraison, paiement et retours <span aria-hidden className="text-brand-blue-600">⌄</span></summary>
+        <details className="apple-accordion mt-2 border-t border-border pt-2">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Livraison, paiement et retours <span aria-hidden className="apple-chevron text-brand-blue-600">⌄</span></summary>
           <ul className="space-y-2.5 pb-3 text-sm leading-relaxed text-neutral-700">
             <li>
               <strong className="text-neutral-950">Livraison :</strong> {formatFCFA(SHIPPING_COST)},
