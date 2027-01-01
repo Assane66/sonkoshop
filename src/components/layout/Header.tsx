@@ -8,9 +8,10 @@ import { useToast } from '@/hooks/use-toast';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import type { SiteCategory } from '@/types';
+import { collection, getDocs, limit, query, orderBy, onSnapshot } from 'firebase/firestore';
+import type { Product, SiteCategory } from '@/types';
 import SearchBar from '@/components/SearchBar';
+import { categoryMatches, categoryOrderIndex, isProductVisible } from '@/lib/product-utils';
 
 const iconButtonClass =
   'rounded-full text-neutral-800 transition-all duration-300 hover:bg-neutral-950 hover:text-white active:scale-95';
@@ -27,29 +28,52 @@ export default function Header() {
     const categoriesCollection = collection(db, 'categories');
     const q = query(categoriesCollection, orderBy('name', 'asc'));
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const unsubscribe = onSnapshot(q, async (snapshot) => {
       const fetchedCategories: SiteCategory[] = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       } as SiteCategory));
 
-      const customOrder = ["Maillots", "Chaussures", "Équipements sportifs", "Mode", "Trophées", "Modes", "trophée"];
+      // Vraies familles d'abord, et catégories vides masquées : on ne
+      // montre que celles qui contiennent des produits visibles.
+      let presentNames: string[] | null = null;
+      try {
+        const productsSnap = await getDocs(
+          query(collection(db, 'products'), orderBy('name', 'asc'), limit(300)),
+        );
+        presentNames = [
+          ...new Set(
+            productsSnap.docs
+              .map((docSnap) => {
+                const data = docSnap.data();
+                const imageUrls =
+                  Array.isArray(data.imageUrls) && data.imageUrls.length > 0
+                    ? (data.imageUrls as string[])
+                    : typeof data.imageUrl === 'string' && data.imageUrl
+                      ? [data.imageUrl]
+                      : [];
+                return { id: docSnap.id, ...data, imageUrls } as Product;
+              })
+              .filter(isProductVisible)
+              .map((p) => p.category?.trim())
+              .filter(Boolean) as string[],
+          ),
+        ];
+      } catch {
+        presentNames = null; // repli : toutes les catégories restent visibles
+      }
 
-      const sortedCategories = [...fetchedCategories].sort((a, b) => {
-        const indexA = customOrder.indexOf(a.name);
-        const indexB = customOrder.indexOf(b.name);
+      const visibleCategories = presentNames && presentNames.length > 0
+        ? fetchedCategories.filter((category) =>
+            presentNames!.some((name) => categoryMatches(name, category.name)),
+          )
+        : fetchedCategories;
 
-        if (indexA !== -1 && indexB !== -1) {
-          return indexA - indexB;
-        }
-        if (indexA !== -1) {
-          return -1;
-        }
-        if (indexB !== -1) {
-          return 1;
-        }
-        return 0;
-      });
+      const sortedCategories = [...visibleCategories].sort(
+        (a, b) =>
+          categoryOrderIndex(a.name) - categoryOrderIndex(b.name) ||
+          a.name.localeCompare(b.name, 'fr'),
+      );
 
       setNavCategories(sortedCategories);
     }, (error) => {
@@ -154,15 +178,15 @@ export default function Header() {
                   <div className="flex items-start gap-2.5">
                     <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
                     <p className="leading-snug text-white/80">
-                      <span className="block font-black text-white">Livraison 24h</span>
-                      Partout au Sénégal
+                      <span className="block font-black text-white">Livraison ou retrait</span>
+                      Confirmé avec toi avant l’envoi
                     </p>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
                     <p className="leading-snug text-white/80">
                       <span className="block font-black text-white">Paiement Wave</span>
-                      Ou à la livraison
+                      Commande sans compte
                     </p>
                   </div>
                 </div>

@@ -22,26 +22,26 @@ const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
 const reassurances = [
   {
     icon: Truck,
-    title: 'Livraison Rapide',
-    text: 'Livraison partout au Sénégal en 24h',
+    title: 'Livraison ou retrait',
+    text: 'Confirmé avec toi avant l’envoi',
     tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: CreditCard,
-    title: 'Paiement Sécurisé',
-    text: 'À la livraison ou via Wave',
+    title: 'Paiement Wave',
+    text: 'Confirmé dès que l’argent est reçu',
     tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
   {
     icon: ShieldCheck,
-    title: 'Satisfaction Garantie',
-    text: 'Retour facile sous 7 jours',
+    title: 'Commande sans compte',
+    text: 'Simple et rapide, sans inscription',
     tint: 'bg-brand-blue-600/15 text-brand-blue-400',
   },
   {
     icon: BadgeCheck,
     title: 'Service Client',
-    text: 'Support disponible 24/7',
+    text: 'WhatsApp : 78 451 36 33',
     tint: 'bg-brand-green-600/15 text-brand-green-400',
   },
 ];
@@ -97,7 +97,7 @@ export default function Footer() {
               <span aria-hidden className="ml-0.5 h-2 w-2 self-center rounded-full bg-brand-blue-500 transition-transform duration-300 group-hover:scale-150" />
             </Link>
             <p className="mb-6 max-w-xs text-sm leading-relaxed text-white/60">
-              Votre destination pour les vêtements et équipements sportifs de qualité premium.
+              T-shirts, ensembles, joggings et sweats, prix affichés en FCFA.
             </p>
             <div className="flex gap-3">
               <Link

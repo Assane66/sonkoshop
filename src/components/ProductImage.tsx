@@ -14,6 +14,9 @@ interface ProductImageProps {
   priority?: boolean;
   loading?: 'lazy' | 'eager';
   draggable?: boolean;
+  /** Photo originale seule, sans détourage : cartes et listes mobiles
+   *  (plus léger, aucun fondu pendant le défilement). */
+  originalOnly?: boolean;
 }
 
 // Cache de session : une version détourée déjà générée par Cloudinary
@@ -43,11 +46,11 @@ const RETRY_DELAYS_MS = [2000, 2500, 3500, 4500, 5500, 6500, 7500];
  * Le parent doit être `relative` (les deux couches sont en fill).
  */
 export default function ProductImage({
-  src, alt, width = 600, sizes, className, priority, loading, draggable,
+  src, alt, width = 600, sizes, className, priority, loading, draggable, originalOnly = false,
 }: ProductImageProps) {
   const cutoutUrl = productImageUrl(src, width);
   const originalUrl = productImageFallbackUrl(src, width);
-  const hasCutout = cutoutUrl !== originalUrl && cutoutUrl !== src;
+  const hasCutout = !originalOnly && cutoutUrl !== originalUrl && cutoutUrl !== src;
 
   const [cutoutReady, setCutoutReady] = useState(
     () => hasCutout && cutoutReadyCache.has(cutoutUrl),
@@ -129,7 +132,7 @@ export default function ProductImage({
         alt={alt}
         fill
         sizes={sizes}
-        className={`${baseClass} ${baseClass.includes('transition-[') ? '' : 'transition-opacity'} duration-500 ${cutoutReady ? 'opacity-0' : 'opacity-100'}`}
+        className={originalOnly ? className : `${baseClass} ${baseClass.includes('transition-[') ? '' : 'transition-opacity'} duration-500 ${cutoutReady ? 'opacity-0' : 'opacity-100'}`}
         priority={priority}
         loading={priority ? undefined : loading}
         draggable={draggable}

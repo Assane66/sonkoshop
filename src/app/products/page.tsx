@@ -13,13 +13,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   if (categoryName) {
     return {
       title: `${decodeURIComponent(categoryName)} - Sonko Shop`,
-      description: `Découvrez notre sélection de ${decodeURIComponent(categoryName)} chez Sonko Shop. Qualité et meilleurs prix garantis.`,
+      description: `Découvrez notre sélection de ${decodeURIComponent(categoryName)} chez Sonko Shop, prix affichés en FCFA.`,
     };
   }
 
   return {
     title: 'Tous nos produits - Sonko Shop',
-    description: 'Parcourez toute la collection de produits de Sonko Shop. Maillots, chaussures, équipements sportifs et bien plus encore.',
+    description: 'Parcourez les produits de Sonko Shop : t-shirts, ensembles, joggings, pantalons et sweats, prix affichés en FCFA.',
   };
 }
 

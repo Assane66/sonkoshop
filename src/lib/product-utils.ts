@@ -250,3 +250,142 @@ export function resolveProductBySlug<T extends Pick<Product, 'id' | 'slug' | 'na
   );
   return compactMatches.length === 1 ? compactMatches[0] : null;
 }
+
+/** Texte normalisé sans accents, pour la recherche (nom, catégorie…). */
+export function normalizeSearchText(value: string): string {
+  return normalizeText(value || '').trim().replace(/\s+/g, ' ');
+}
+
+/** Recherche simple : chaque mot cherché doit apparaître (sans accents). */
+export function productMatchesSearch(
+  product: Pick<Product, 'name' | 'category' | 'description'>,
+  query: string,
+): boolean {
+  const words = normalizeSearchText(query).split(' ').filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = normalizeSearchText(
+    `${product.name || ''} ${product.category || ''} ${product.description || ''}`,
+  );
+  return words.every((word) => haystack.includes(word));
+}
+
+/** Horodatage d'ajout en millisecondes, 0 si absent ou illisible. */
+export function productCreatedAtValue(product: Pick<Product, 'createdAt'>): number {
+  const value = product.createdAt;
+  if (!value) return 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof value.toDate === 'function') {
+    const time = value.toDate().getTime();
+    return Number.isNaN(time) ? 0 : time;
+  }
+  if (typeof value.seconds === 'number') return value.seconds * 1000;
+  return 0;
+}
+
+/** Plus récents d'abord (date réelle), nom en départage stable. */
+export function sortProductsByNewest<T extends Pick<Product, 'createdAt' | 'name'>>(
+  products: T[],
+): T[] {
+  return [...products].sort(
+    (a, b) =>
+      productCreatedAtValue(b) - productCreatedAtValue(a) ||
+      (a.name || '').localeCompare(b.name || '', 'fr'),
+  );
+}
+
+/** Vraies familles de la boutique, dans l'ordre d'affichage voulu. */
+export const CATEGORY_ORDER = [
+  'T-shirts',
+  'Ensembles',
+  'Jogging et Pantalons',
+  'Sweats',
+  'Maillots',
+  'Shorts',
+  'Accessoires',
+  'Équipements sportifs',
+];
+
+export function categoryOrderIndex(name: string): number {
+  const index = CATEGORY_ORDER.findIndex((entry) => categoryMatches(entry, name));
+  return index === -1 ? 99 : index;
+}
+
+export interface CategorySummary {
+  name: string;
+  count: number;
+  image: string;
+}
+
+/**
+ * Catégories réellement présentes dans les produits visibles, avec
+ * compteur et photo d'un produit. Les catégories vides n'apparaissent pas.
+ */
+export function summarizeCategories(products: Product[]): CategorySummary[] {
+  const byCategory = new Map<string, Product[]>();
+  for (const product of products) {
+    const name = product.category?.trim();
+    if (!name) continue;
+    byCategory.set(name, [...(byCategory.get(name) || []), product]);
+  }
+  return [...byCategory.entries()]
+    .map(([name, items]) => ({
+      name,
+      count: items.length,
+      image: items.find((p) => p.imageUrls?.[0])?.imageUrls[0] || '',
+    }))
+    .sort(
+      (a, b) =>
+        categoryOrderIndex(a.name) - categoryOrderIndex(b.name) ||
+        a.name.localeCompare(b.name, 'fr'),
+    );
+}
+
+/**
+ * Sélection « populaires » honnête : produits vedettes marqués en admin
+ * d'abord ; à défaut, sélection variée en stock (une par catégorie à
+ * tour de rôle) plutôt que de prétendre à des ventes non mesurées.
+ */
+export function pickPopularProducts(
+  products: Product[],
+  limit: number,
+  excludeIds: Set<string> = new Set(),
+): Product[] {
+  const pool = products.filter((p) => p.imageUrls?.[0] && !excludeIds.has(p.id));
+  const inStock = pool.filter((p) => p.stock > 0);
+  const base = inStock.length > 0 ? inStock : pool;
+  const featured = base.filter((p) => p.featured);
+  const picked: Product[] = [];
+  const seen = new Set<string>();
+  for (const product of featured) {
+    if (picked.length >= limit) break;
+    picked.push(product);
+    seen.add(product.id);
+  }
+  if (picked.length < limit) {
+    const byCategory = new Map<string, Product[]>();
+    for (const product of sortProductsByNewest(base)) {
+      if (seen.has(product.id)) continue;
+      const key = product.category?.trim() || 'Autres';
+      byCategory.set(key, [...(byCategory.get(key) || []), product]);
+    }
+    const queues = [...byCategory.entries()]
+      .sort((a, b) => categoryOrderIndex(a[0]) - categoryOrderIndex(b[0]))
+      .map(([, items]) => items);
+    let added = true;
+    while (picked.length < limit && added) {
+      added = false;
+      for (const queue of queues) {
+        const next = queue.shift();
+        if (next) {
+          picked.push(next);
+          added = true;
+          if (picked.length >= limit) break;
+        }
+      }
+    }
+  }
+  return picked.slice(0, limit);
+}

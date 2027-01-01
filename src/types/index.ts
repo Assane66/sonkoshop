@@ -16,6 +16,8 @@ export type Product = {
   isActive?: boolean; // undefined = actif (compatibilité anciens produits)
   featured?: boolean; // Pour la section "TOP PRODUITS"
   isBonPlan?: boolean; // Pour la section "BONS PLANS"
+  // Date d'ajout réelle (Firestore) : chaîne ISO via REST, Timestamp via SDK.
+  createdAt?: string | { seconds?: number; toDate?: () => Date } | null;
   imageAiHint?: string;
 
   // Promotion fields now managed directly on the product
