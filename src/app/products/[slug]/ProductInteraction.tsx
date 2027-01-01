@@ -1,187 +1,463 @@
-
 'use client';
-import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ShoppingCart, Minus, Plus, CheckCircle } from 'lucide-react';
-import type { Product, CustomizationData } from '@/types';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
-import { useCart } from '@/context/CartContext';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Separator } from '@/components/ui/separator';
-import { Card, CardContent } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { cn } from '@/lib/utils';
-import { Textarea } from '@/components/ui/textarea';
-import { isJerseyProduct } from '@/lib/product-utils';
+
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, Heart, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react';
+import type { CustomizationData, Product } from '@/types';
+import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/context/CartContext';
+import { useFavorites } from '@/context/FavoritesContext';
 import ProductImage from '@/components/ProductImage';
+import { categoryMatches, formatFCFA, getProductPricing } from '@/lib/product-utils';
 
-interface ProductInteractionProps {
-  product: Product;
-}
+/**
+ * Fiche produit mobile simple et statique (phase 2) :
+ * - photo originale entière, fond plein, aucun détourage, aucun overlay,
+ *   aucun élément fixe, aucune animation ;
+ * - un seul prix (ancien prix barré seulement si promo réelle) ;
+ * - taille en boutons, aucune présélection, choix obligatoire si tailles ;
+ * - flocage 2 000 FCFA réservé à la catégorie Maillots ;
+ * - informations livraison / retrait / Wave / retours courtes et honnêtes.
+ */
 
-const CUSTOMIZATION_COST = 2000;
+const FLOCKING_COST = 2000;
+const WHATSAPP_NUMBER = '221784513633'; // numéro public déjà affiché sur le site
 
-export default function ProductInteraction({ product }: ProductInteractionProps) {
-  const { toast } = useToast();
+export default function ProductInteraction({ product }: { product: Product }) {
+  const router = useRouter();
   const { addToCart } = useCart();
+  const { isFavorite, toggle } = useFavorites();
 
-  const [mainImageUrl, setMainImageUrl] = useState(product.imageUrls?.[0] || 'https://placehold.co/600x600.png');
-  const [selectedSize, setSelectedSize] = useState<string | undefined>(product.sizes?.[0]);
+  const images = (product.imageUrls || []).filter(Boolean);
+  const [mainImageUrl, setMainImageUrl] = useState(images[0] || '');
+  const sizes = (product.sizes || []).map((s) => s?.trim()).filter(Boolean) as string[];
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
+  const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const sizeGroupRef = useRef<HTMLDivElement>(null);
 
-  // State for customization
-  const [customizationEnabled, setCustomizationEnabled] = useState(false);
-  const [customizationName, setCustomizationName] = useState('');
-  const [customizationNumber, setCustomizationNumber] = useState('');
+  const [flockingEnabled, setFlockingEnabled] = useState(false);
+  const [flockingName, setFlockingName] = useState('');
+  const [flockingNumber, setFlockingNumber] = useState('');
+  const [flockingError, setFlockingError] = useState(false);
 
-  const isPromo = product.promotionPrice && product.promotionPrice > 0 && product.promotionPrice < product.price;
-  const basePrice = isPromo ? product.promotionPrice! : product.price;
-  const originalPrice = isPromo ? product.price : null;
+  const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
+  const outOfStock = !(product.stock > 0);
+  // Flocage seulement pour la catégorie Maillots (jamais les t-shirts).
+  const flockable = categoryMatches(product.category || '', 'Maillots');
+  const flockingCost = flockable && flockingEnabled ? FLOCKING_COST : 0;
+  const lineTotal = (displayPrice + flockingCost) * quantity;
+  const favorite = isFavorite(product.id);
 
-  // Flocage réservé aux maillots (jamais les t-shirts).
-  const flockable = isJerseyProduct(product);
-  const customizationCost = flockable && customizationEnabled ? CUSTOMIZATION_COST : 0;
-  const totalCartPrice = (basePrice * quantity) + (customizationCost * quantity);
-
-  const handleAddToCart = () => {
-    if (product.stock === 0) {
-      toast({ variant: "destructive", title: "Produit épuisé" });
-      return;
+  /** Valide taille + flocage, ajoute au panier. Retourne vrai si ajouté. */
+  const tryAddToCart = (): boolean => {
+    if (outOfStock) return false;
+    if (sizes.length > 0 && !selectedSize) {
+      setSizeError(true);
+      setAdded(false);
+      sizeGroupRef.current?.scrollIntoView({ block: 'center' });
+      return false;
     }
-    if (product.sizes && product.sizes.length > 0 && !selectedSize) {
-      toast({ variant: "destructive", title: "Veuillez sélectionner une taille" });
-      return;
-    }
-
-    let customizationData: CustomizationData | undefined = undefined;
-    if (flockable && customizationEnabled) {
-      if (!customizationName || !customizationNumber) {
-        toast({ variant: "destructive", title: "Champs de flocage requis", description: "Veuillez entrer un nom et un numéro pour la personnalisation." });
-        return;
+    let customization: CustomizationData | null = null;
+    if (flockable && flockingEnabled) {
+      if (!flockingName.trim() || !flockingNumber.trim()) {
+        setFlockingError(true);
+        setAdded(false);
+        return false;
       }
-      customizationData = {
-        name: customizationName,
-        number: customizationNumber,
-      };
+      customization = { name: flockingName.trim(), number: flockingNumber.trim() };
     }
-
-    addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
-    toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-brand-green-500" /> });
+    return addToCart(product, quantity, selectedSize, customization, flockingCost);
   };
 
+  const handleAddToCart = () => {
+    if (tryAddToCart()) setAdded(true);
+  };
+
+  const handleOrderNow = () => {
+    if (tryAddToCart()) router.push('/checkout');
+  };
+
+  const stockAlertUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Bonjour Sonko Shop, je veux être prévenu quand « ${product.name?.trim()} » revient en stock.`,
+  )}`;
 
   return (
-    <div className="space-y-6">
-      <Card className="group overflow-hidden rounded-[2rem] border-0 shadow-2xl">
-        <div className="product-stage-dark relative aspect-square w-full overflow-hidden">
-          <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap text-6xl font-black leading-none">SONKO</p>
-          <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-2" />
-          {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
-          {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
+    <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
+      {/* Photo originale entière, fond plein, statique */}
+      <div>
+        <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-neutral-50">
+          <ProductImage
+            src={mainImageUrl}
+            alt={product.name?.trim() || 'Produit Sonko Shop'}
+            width={1000}
+            priority
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-contain"
+            originalOnly
+          />
         </div>
-        {product.imageUrls && product.imageUrls.length > 1 && (
-          <div className="bg-neutral-950 p-3">
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:justify-center">
-              {product.imageUrls.map((url, index) => (
-                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-brand-blue-500' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
-                  <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
+        {images.length > 1 && (
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Photos du produit">
+            {images.map((url, index) => (
+              <button
+                key={`${url}-${index}`}
+                type="button"
+                aria-label={`Photo ${index + 1}`}
+                aria-pressed={mainImageUrl === url}
+                onClick={() => setMainImageUrl(url)}
+                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-neutral-50 ${
+                  mainImageUrl === url ? 'border-brand-green-600' : 'border-border'
+                }`}
+              >
+                <ProductImage
+                  src={url}
+                  alt=""
+                  width={600}
+                  sizes="64px"
+                  className="object-contain"
+                  loading="lazy"
+                  originalOnly
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Détails et achat */}
+      <div>
+        {product.category?.trim() && (
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-blue-600">
+            {product.category.trim()}
+          </p>
+        )}
+        <h1 className="mt-1 break-words text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
+          {product.name?.trim()}
+        </h1>
+
+        <p className={`mt-2 text-sm font-semibold ${outOfStock ? 'text-red-600' : 'text-brand-green-700'}`}>
+          {outOfStock
+            ? 'Épuisé pour le moment'
+            : product.stock <= 3
+              ? `Plus que ${product.stock} en stock`
+              : `En stock (${product.stock} disponibles)`}
+        </p>
+
+        {/* Un seul prix ; ancien prix seulement si la promo est réelle */}
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-3xl font-black tracking-tight text-neutral-950">
+            {formatFCFA(displayPrice)}
+          </span>
+          {isPromo && originalPrice !== null && (
+            <>
+              <span className="text-lg text-muted-foreground line-through">
+                {formatFCFA(originalPrice)}
+              </span>
+              <span className="rounded-full bg-brand-blue-600 px-2.5 py-1 text-xs font-bold text-white">
+                -{discountPercent}%
+              </span>
+            </>
+          )}
+        </p>
+
+        {sizes.length > 0 && (
+          <div ref={sizeGroupRef} className="mt-6">
+            <p id="taille-label" className="text-base font-bold text-neutral-950">
+              Taille <span className="font-semibold text-muted-foreground">(obligatoire)</span>
+            </p>
+            <div
+              role="group"
+              aria-labelledby="taille-label"
+              className={`mt-2 flex flex-wrap gap-2 rounded-2xl ${sizeError ? 'outline outline-2 outline-offset-4 outline-red-600' : ''}`}
+            >
+              {sizes.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={selectedSize === size}
+                  disabled={outOfStock}
+                  onClick={() => {
+                    setSelectedSize(size);
+                    setSizeError(false);
+                    setAdded(false);
+                  }}
+                  className={`min-h-12 min-w-12 rounded-full border px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50 ${
+                    selectedSize === size
+                      ? 'border-brand-green-600 bg-brand-green-600 text-white'
+                      : 'border-neutral-300 bg-white text-neutral-900'
+                  }`}
+                >
+                  {size}
                 </button>
               ))}
             </div>
-          </div>
-        )}
-      </Card>
-
-
-      <Card className="glass-card rounded-[2rem]">
-        <CardContent className="space-y-4 p-4 sm:p-6">
-          <div className="mb-4">
-            {isPromo ? (
-              <>
-                <p className="text-xl lg:text-2xl text-muted-foreground line-through">{originalPrice?.toLocaleString('fr-FR')} FCFA</p>
-                <p className="text-2xl lg:text-3xl font-semibold text-destructive">{basePrice.toLocaleString('fr-FR')} FCFA <Badge variant="destructive" className="ml-2 text-sm">PROMO</Badge></p>
-              </>
-            ) : (
-              <p className="text-2xl lg:text-3xl font-semibold text-primary">{basePrice.toLocaleString('fr-FR')} FCFA</p>
+            {sizeError && (
+              <p role="alert" className="mt-2 text-sm font-semibold text-red-600">
+                Choisis d&apos;abord une taille, puis touche à nouveau le bouton.
+              </p>
             )}
           </div>
+        )}
 
-          {product.sizes && product.sizes.length > 0 && (
-            <div className="grid grid-cols-3 items-center gap-4">
-              <Label htmlFor="size" className="text-base font-medium">Taille:</Label>
-              <Select value={selectedSize} onValueChange={setSelectedSize} disabled={product.stock === 0}>
-                <SelectTrigger id="size" className="col-span-2 text-base"><SelectValue placeholder="Choisir une taille" /></SelectTrigger>
-                <SelectContent>{product.sizes.map(size => <SelectItem key={size} value={size} className="text-base">{size}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          )}
-          <div className="grid grid-cols-3 items-center gap-4">
-            <Label htmlFor="quantity" className="text-base font-medium">Quantité:</Label>
-            <div className="flex items-center space-x-1 col-span-2">
-              <Button variant="outline" size="icon" className="h-11 w-11" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
-              <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))} className="h-11 w-16 text-center text-base" min="1" max={product.stock} disabled={product.stock === 0} />
-              <Button variant="outline" size="icon" className="h-11 w-11" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
-            </div>
+        <div className="mt-6 flex items-center gap-3">
+          <p id="quantite-label" className="text-base font-bold text-neutral-950">
+            Quantité
+          </p>
+          <div className="flex items-center gap-2" role="group" aria-labelledby="quantite-label">
+            <button
+              type="button"
+              aria-label="Diminuer la quantité"
+              disabled={outOfStock || quantity <= 1}
+              onClick={() => {
+                setQuantity((q) => Math.max(1, q - 1));
+                setAdded(false);
+              }}
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Minus className="h-5 w-5" aria-hidden />
+            </button>
+            <span aria-live="polite" className="w-10 text-center text-lg font-black text-neutral-950">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              aria-label="Augmenter la quantité"
+              disabled={outOfStock || quantity >= product.stock}
+              onClick={() => {
+                setQuantity((q) => Math.min(product.stock, q + 1));
+                setAdded(false);
+              }}
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus className="h-5 w-5" aria-hidden />
+            </button>
           </div>
+        </div>
 
-          {/* --- Customization Section (maillots uniquement) --- */}
-          {flockable && (
-            <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-semibold">Flocage</h3>
-              <RadioGroup value={customizationEnabled ? "avec" : "sans"} onValueChange={(value) => setCustomizationEnabled(value === "avec")}>
-                <div className="flex min-h-11 items-center space-x-2">
-                  <RadioGroupItem value="sans" id="sans-flocage" />
-                  <Label htmlFor="sans-flocage">Sans flocage</Label>
-                </div>
-                <div className="flex min-h-11 items-center space-x-2">
-                  <RadioGroupItem value="avec" id="avec-flocage" />
-                  <Label htmlFor="avec-flocage">Avec flocage (+{CUSTOMIZATION_COST.toLocaleString('fr-FR')} FCFA)</Label>
-                </div>
-              </RadioGroup>
-
-              {customizationEnabled && (
-                <div className="p-4 bg-muted/50 rounded-lg space-y-4 ">
-                  <div>
-                    <Label htmlFor="flocage-nom">Nom (haut du maillot)</Label>
-                    <Input id="flocage-nom" value={customizationName} onChange={(e) => setCustomizationName(e.target.value.toUpperCase().slice(0, 14))} placeholder="Ex: GASSAMA" maxLength={14} required />
-                  </div>
-                  <div>
-                    <Label htmlFor="flocage-numero">Numéro (centre)</Label>
-                    <Input id="flocage-numero" type="number" min="0" max="99" value={customizationNumber} onChange={(e) => setCustomizationNumber(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder="Ex: 10" required />
-                  </div>
-                  {/* Aperçu propre du flocage : dos de maillot stylisé, sans collage photo. */}
-                  <div className="rounded-xl bg-neutral-950 px-4 py-5 text-center" aria-live="polite">
-                    <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">Aperçu de ton flocage</p>
-                    <svg viewBox="0 0 200 170" className="mx-auto w-40 max-w-full" role="img" aria-label={`Flocage ${customizationName || 'nom'} numéro ${customizationNumber || ''}`}>
-                      <path d="M70 18 L38 30 L18 68 L44 80 L44 152 L156 152 L156 80 L182 68 L162 30 L130 18 Q100 34 70 18 Z" fill="#f8fafc" stroke="#14532d" strokeWidth="3" strokeLinejoin="round" />
-                      <path d="M44 80 L44 152 L156 152 L156 80" fill="none" stroke="#14532d" strokeWidth="1.5" opacity="0.35" />
-                      <defs><path id="flock-arc" d="M45 62 Q100 42 155 62" fill="none" /></defs>
-                      <text className="flock-text" fontSize="17" fontWeight="800" letterSpacing="2">
-                        <textPath href="#flock-arc" startOffset="50%" textAnchor="middle">{customizationName || 'TON NOM'}</textPath>
-                      </text>
-                      <text x="100" y="132" textAnchor="middle" className="flock-text" fontSize="64" fontWeight="900">{customizationNumber || '10'}</text>
-                    </svg>
-                    <p className="mt-3 text-sm font-semibold text-white">
-                      Ton flocage : {(customizationName || 'TON NOM')} — {customizationNumber || '10'}
-                    </p>
-                  </div>
-                </div>
-              )}
+        {flockable && !outOfStock && (
+          <div className="mt-6 rounded-3xl border border-border bg-white p-4">
+            <p className="text-base font-bold text-neutral-950">Flocage du maillot</p>
+            <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Flocage">
+              <button
+                type="button"
+                aria-pressed={!flockingEnabled}
+                onClick={() => {
+                  setFlockingEnabled(false);
+                  setFlockingError(false);
+                  setAdded(false);
+                }}
+                className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+                  !flockingEnabled
+                    ? 'border-brand-green-600 bg-brand-green-600 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-900'
+                }`}
+              >
+                Sans flocage
+              </button>
+              <button
+                type="button"
+                aria-pressed={flockingEnabled}
+                onClick={() => {
+                  setFlockingEnabled(true);
+                  setAdded(false);
+                }}
+                className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+                  flockingEnabled
+                    ? 'border-brand-green-600 bg-brand-green-600 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-900'
+                }`}
+              >
+                Avec flocage (+{formatFCFA(FLOCKING_COST)})
+              </button>
             </div>
-          )}
+            {flockingEnabled && (
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label htmlFor="flocage-nom" className="text-sm font-semibold text-neutral-900">
+                    Nom sur le maillot
+                  </label>
+                  <input
+                    id="flocage-nom"
+                    value={flockingName}
+                    onChange={(e) => {
+                      setFlockingName(e.target.value.toUpperCase().slice(0, 14));
+                      setFlockingError(false);
+                    }}
+                    placeholder="Ex : GASSAMA"
+                    maxLength={14}
+                    className="mt-1 h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 text-base text-neutral-950"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="flocage-numero" className="text-sm font-semibold text-neutral-900">
+                    Numéro
+                  </label>
+                  <input
+                    id="flocage-numero"
+                    inputMode="numeric"
+                    value={flockingNumber}
+                    onChange={(e) => {
+                      setFlockingNumber(e.target.value.replace(/\D/g, '').slice(0, 2));
+                      setFlockingError(false);
+                    }}
+                    placeholder="Ex : 10"
+                    className="mt-1 h-12 w-full rounded-2xl border border-neutral-300 bg-white px-4 text-base text-neutral-950"
+                  />
+                </div>
+                {flockingError && (
+                  <p role="alert" className="text-sm font-semibold text-red-600">
+                    Écris le nom et le numéro du flocage, ou choisis « Sans flocage ».
+                  </p>
+                )}
+                <div className="rounded-2xl bg-brand-green-50 px-4 py-4 text-center" aria-live="polite">
+                  <svg
+                    viewBox="0 0 200 170"
+                    className="mx-auto w-36 max-w-full"
+                    role="img"
+                    aria-label={`Aperçu du flocage ${flockingName || 'nom'} numéro ${flockingNumber || ''}`}
+                  >
+                    <path
+                      d="M70 18 L38 30 L18 68 L44 80 L44 152 L156 152 L156 80 L182 68 L162 30 L130 18 Q100 34 70 18 Z"
+                      fill="#ffffff"
+                      stroke="#256D07"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <defs>
+                      <path id="flock-arc" d="M45 62 Q100 42 155 62" fill="none" />
+                    </defs>
+                    <text fontSize="17" fontWeight="800" letterSpacing="2" fill="#164573">
+                      <textPath href="#flock-arc" startOffset="50%" textAnchor="middle">
+                        {flockingName || 'TON NOM'}
+                      </textPath>
+                    </text>
+                    <text x="100" y="132" textAnchor="middle" fontSize="64" fontWeight="900" fill="#164573">
+                      {flockingNumber || '10'}
+                    </text>
+                  </svg>
+                  <p className="mt-2 text-sm font-semibold text-neutral-900">
+                    Ton flocage : {flockingName || 'TON NOM'} — {flockingNumber || '10'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
-          <Separator />
+        {/* Ligne total seulement quand quantité ou flocage change le montant */}
+        {!outOfStock && lineTotal !== displayPrice && (
+          <p className="mt-5 text-base font-bold text-neutral-950">
+            Total pour {quantity} article{quantity > 1 ? 's' : ''}
+            {flockingCost > 0 ? ' avec flocage' : ''} : {formatFCFA(lineTotal)}
+          </p>
+        )}
 
-          {totalCartPrice !== basePrice && <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>}
+        {outOfStock ? (
+          <a
+            href={stockAlertUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden />
+            Me prévenir sur WhatsApp quand ça revient
+          </a>
+        ) : (
+          <div className="mt-6 space-y-3">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+            >
+              <ShoppingCart className="h-5 w-5" aria-hidden />
+              Ajouter au panier
+            </button>
+            <button
+              type="button"
+              onClick={handleOrderNow}
+              className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-blue-600 px-5 text-base font-bold text-white"
+            >
+              Commander maintenant
+            </button>
+          </div>
+        )}
 
-          <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
-        </CardContent>
-      </Card>
+        {added && (
+          <p
+            role="status"
+            className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-brand-green-50 px-4 py-3 text-sm font-semibold text-brand-green-800"
+          >
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden />
+              Ajouté au panier{selectedSize ? ` (taille ${selectedSize})` : ''}.
+            </span>
+            <Link href="/cart" className="inline-flex min-h-11 items-center font-bold text-brand-blue-600 underline">
+              Voir le panier
+            </Link>
+          </p>
+        )}
 
+        <button
+          type="button"
+          aria-pressed={favorite}
+          onClick={() => toggle(product.id)}
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
+        >
+          <Heart
+            className={`h-5 w-5 ${favorite ? 'fill-brand-blue-600 text-brand-blue-600' : 'text-neutral-700'}`}
+            aria-hidden
+          />
+          {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        </button>
+
+        {product.description?.trim() && (
+          <div className="mt-8">
+            <h2 className="text-lg font-black tracking-tight text-neutral-950">Description</h2>
+            <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-neutral-700">
+              {product.description.trim()}
+            </p>
+          </div>
+        )}
+
+        <div className="mt-8 rounded-3xl border border-border bg-white p-4">
+          <h2 className="text-lg font-black tracking-tight text-neutral-950">Livraison et paiement</h2>
+          <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-neutral-700">
+            <li>
+              <strong className="text-neutral-950">Livraison :</strong> {formatFCFA(SHIPPING_COST)},
+              offerte dès {formatFCFA(FREE_SHIPPING_THRESHOLD)} d&apos;achat.
+            </li>
+            <li>
+              <strong className="text-neutral-950">Retrait en boutique :</strong> gratuit, à
+              choisir au moment de la commande.
+            </li>
+            <li>
+              <strong className="text-neutral-950">Paiement :</strong> Wave si proposé à la
+              commande, ou paiement à la livraison / au retrait.
+            </li>
+            <li>
+              <strong className="text-neutral-950">Retours :</strong> 7 jours après réception,
+              article non porté dans son emballage d&apos;origine (articles floqués : seulement en
+              cas de défaut).{' '}
+              <Link href="/politique-de-retour" className="font-bold text-brand-blue-600 underline">
+                Voir la politique de retour
+              </Link>
+            </li>
+            <li>
+              <strong className="text-neutral-950">Une question ?</strong> WhatsApp{' '}
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-brand-blue-600 underline"
+              >
+                78 451 36 33
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

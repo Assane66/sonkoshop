@@ -1,22 +1,16 @@
 import React, { cache } from 'react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import type { Product } from '@/types';
 import { getProductBySlugServer, getSuggestedProductsServer } from '@/lib/firestore-rest';
-import Link from 'next/link';
-import { Metadata, ResolvingMetadata } from 'next';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { formatFCFA, getProductPricing, productHref } from '@/lib/product-utils';
+import ProductImage from '@/components/ProductImage';
 import ProductInteraction from './ProductInteraction';
-import ProductCard from '@/components/ProductCard';
-import { Separator } from '@/components/ui/separator';
-import { Card, CardContent } from '@/components/ui/card';
-import { CheckCircle, ShieldCheck, Tag } from 'lucide-react';
-import { categoryIcons } from '@/types';
-import { Badge } from '@/components/ui/badge';
-
 
 type Props = {
-  params: Promise<{ slug: string }>
-}
+  params: Promise<{ slug: string }>;
+};
 
 // Lecture serveur via l'API REST Firestore (voir lib/firestore-rest.ts) :
 // le SDK client côté serveur Vercel ne répondait pas et toutes les fiches
@@ -39,98 +33,122 @@ async function getSuggestedProducts(product: Product | null): Promise<Product[]>
   }
 }
 
-
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
 
   if (!product) {
     return {
       title: 'Produit non trouvé - Sonko Shop',
-      description: 'Ce produit n\'est plus disponible ou le lien est incorrect.',
-    }
+      description: "Ce produit n'est plus disponible ou le lien est incorrect.",
+    };
   }
 
-  const previousImages = (await parent).openGraph?.images || []
-  const mainImageUrl = product.imageUrls?.[0] || 'https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg';
-
+  const mainImageUrl = product.imageUrls?.[0];
   return {
     title: `${product.name} - Sonko Shop`,
     description: (product.description || '').substring(0, 155),
     openGraph: {
       title: `${product.name} | Sonko Shop`,
       description: product.description,
-      images: [mainImageUrl, ...previousImages],
+      images: mainImageUrl ? [mainImageUrl] : [],
     },
-  }
+  };
 }
 
-
+/**
+ * Fiche produit (phase 2) : page simple et statique, aucun élément fixe,
+ * aucune animation. Similaires légers : max 4 cartes simples, photo
+ * originale en lazy, aucun bouton imbriqué dans le lien.
+ */
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
 
   if (!product) {
     return (
-      <div className="page-immersive container mx-auto px-4 py-12"><div className="immersive-hero-band mx-auto max-w-2xl px-6 py-14 text-center">
-        <Zap className="mx-auto h-24 w-24 text-destructive mb-4" />
-        <h1 className="text-3xl font-black text-white">Produit non trouvé</h1>
-        <p className="mt-2 text-white/70">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
-        <Button asChild className="mt-6 rounded-full bg-brand-blue-600 font-bold text-white hover:bg-brand-blue-500">
-          <Link href="/products" className="flex items-center"><ArrowLeft className="mr-2 h-4 w-4" />Retour aux produits</Link>
-        </Button>
-      </div></div>
+      <div className="mx-auto w-full max-w-2xl px-4 py-10">
+        <div className="rounded-3xl border border-border bg-white p-6 text-center sm:p-10">
+          <h1 className="text-2xl font-black tracking-tight text-neutral-950">Produit non trouvé</h1>
+          <p className="mt-2 text-neutral-600">
+            Le produit que tu cherches n&apos;existe plus ou le lien est incorrect.
+          </p>
+          <Link
+            href="/products"
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-blue-600 px-6 text-base font-bold text-white"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+            Retour aux produits
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  const suggestedProducts = await getSuggestedProducts(product);
-
-  const CategoryIconComponent = categoryIcons[product.category as keyof typeof categoryIcons] || categoryIcons["Default"];
+  const suggestedProducts = (await getSuggestedProducts(product)).slice(0, 4);
 
   return (
-    <div className="page-immersive container mx-auto px-4 py-6 md:py-12">
-      <Button variant="outline" asChild className="mb-5 rounded-full font-semibold">
-        <Link href="/products" className="flex items-center text-sm"><ArrowLeft className="mr-2 h-4 w-4" />Tous les produits</Link>
-      </Button>
-      <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-start">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:pt-6">
+      <Link
+        href="/products"
+        className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-bold text-neutral-900"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        Tous les produits
+      </Link>
 
-        <ProductInteraction product={product} />
+      <ProductInteraction product={product} />
 
-        <div className="space-y-6">
-          <div className="flex justify-between items-start">
-            <div>
-              {product.category && <Badge variant="secondary" className="mb-2 inline-flex items-center gap-1.5 py-1 px-2.5 text-xs"><CategoryIconComponent className="h-3.5 w-3.5" />{product.category}</Badge>}
-              <h1 className="break-words text-2xl font-black tracking-tight sm:text-3xl lg:text-[2.6rem] lg:leading-[1.05]">{product.name}</h1>
-            </div>
-            <Badge variant={product.stock > 0 ? "default" : "destructive"} className={`text-sm py-1 px-3 ${product.stock > 0 && product.stock <= 10 ? 'bg-yellow-500 text-black' : ''}`}>{product.stock > 0 ? `En Stock (${product.stock})` : "Épuisé"}</Badge>
+      {suggestedProducts.length > 0 && (
+        <section className="mt-12" aria-label="Produits similaires">
+          <h2 className="text-xl font-black tracking-tight text-neutral-950 sm:text-2xl">
+            Produits similaires
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {suggestedProducts.map((similar) => {
+              const pricing = getProductPricing(similar);
+              return (
+                <Link
+                  key={similar.id}
+                  href={productHref(similar)}
+                  className="block overflow-hidden rounded-3xl border border-border bg-white"
+                  aria-label={`Voir ${similar.name?.trim() || 'ce produit'}`}
+                >
+                  <span className="relative block aspect-square w-full overflow-hidden bg-neutral-50">
+                    <ProductImage
+                      src={similar.imageUrls?.[0] || ''}
+                      alt={similar.name?.trim() || 'Produit Sonko Shop'}
+                      width={600}
+                      sizes="(max-width: 640px) 50vw, 300px"
+                      className="object-contain"
+                      loading="lazy"
+                      originalOnly
+                    />
+                  </span>
+                  <span className="block px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+                    <span className="line-clamp-2 block min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
+                      {similar.name?.trim()}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-base font-black text-neutral-950">
+                        {formatFCFA(pricing.displayPrice)}
+                      </span>
+                      {pricing.isPromo && pricing.originalPrice !== null && (
+                        <span className="text-sm text-muted-foreground line-through">
+                          {formatFCFA(pricing.originalPrice)}
+                        </span>
+                      )}
+                    </span>
+                    {!(similar.stock > 0) && (
+                      <span className="mt-1 block text-xs font-bold text-red-600">Épuisé</span>
+                    )}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
-          <p className="text-base text-foreground/80 leading-relaxed">{product.description}</p>
-          <Card className="glass-card rounded-[1.75rem]">
-            <CardContent className="p-6 space-y-3">
-              <div className="flex items-center text-sm text-muted-foreground"><CheckCircle className="h-5 w-5 mr-2 text-brand-green-500" /><span>Produit authentique garanti</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><ShieldCheck className="h-5 w-5 mr-2 text-brand-blue-500" /><span>Paiement sécurisé</span></div>
-              <div className="flex items-center text-sm text-muted-foreground"><Tag className="h-5 w-5 mr-2 text-primary" /><span>Meilleur prix & Qualité</span></div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <Separator className="my-12" />
-      <section>
-        <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
-        {suggestedProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {suggestedProducts.map((p, i) => (
-              <div key={p.id} className="stagger-item" style={{ animationDelay: `${i * 60}ms` }}><ProductCard product={p} /></div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-center text-muted-foreground">Aucun produit similaire trouvé.</p>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

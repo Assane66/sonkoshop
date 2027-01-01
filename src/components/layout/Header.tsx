@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MapPin, ShoppingBag, Menu, Search, ArrowUpRight, Truck, Wallet, Flame, Store, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
@@ -17,6 +18,9 @@ const iconButtonClass =
   'rounded-full text-neutral-800 transition-all duration-300 hover:bg-neutral-950 hover:text-white active:scale-95';
 
 export default function Header() {
+  const pathname = usePathname() || '/';
+  // Fiche produit : aucun élément fixe ni flou (bug des prix en traînées au scroll).
+  const onProductPage = /^\/products\/.+/.test(pathname);
   const { getCartTotalItems } = useCart();
   const totalItems = getCartTotalItems();
   const { toast } = useToast();
@@ -100,7 +104,13 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-neutral-950/10 bg-background/80 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.45)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
+    <header
+      className={
+        onProductPage
+          ? 'w-full border-b border-border bg-white'
+          : 'sticky top-0 z-50 w-full border-b border-neutral-950/10 bg-background/80 shadow-[0_10px_40px_-24px_rgba(0,0,0,0.45)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/70'
+      }
+    >
       <div className="container mx-auto px-4 py-0">
         {/* Main Header */}
         <div className="flex h-16 items-center justify-between gap-1 sm:gap-4">
