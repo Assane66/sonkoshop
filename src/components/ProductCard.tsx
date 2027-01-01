@@ -23,8 +23,10 @@ export default function ProductCard({ product }: { product: Product }) {
   const outOfStock = !(product.stock > 0);
   const sizes = (product.sizes || []).filter(Boolean);
 
+  const hasSizes = sizes.length > 0;
   const handleAddToCart = () => {
-    if (outOfStock) return;
+    // Produit avec tailles : jamais d'ajout sans taille choisie.
+    if (outOfStock || hasSizes) return;
     addToCart(product, 1, undefined);
     toast({
       title: 'Produit ajouté !',
@@ -82,15 +84,24 @@ export default function ProductCard({ product }: { product: Product }) {
         </span>
       </Link>
       <div className="mt-auto px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={outOfStock}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600 sm:text-base"
-        >
-          <ShoppingCart className="h-5 w-5" aria-hidden />
-          {outOfStock ? 'Épuisé' : 'Ajouter au panier'}
-        </button>
+        {hasSizes && !outOfStock ? (
+          <Link
+            href={productHref(product)}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue-600 px-4 text-sm font-bold text-white sm:text-base"
+          >
+            Choisir la taille
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={outOfStock}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600 sm:text-base"
+          >
+            <ShoppingCart className="h-5 w-5" aria-hidden />
+            {outOfStock ? 'Épuisé' : 'Ajouter au panier'}
+          </button>
+        )}
       </div>
     </div>
   );

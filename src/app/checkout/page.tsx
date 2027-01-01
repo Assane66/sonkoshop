@@ -1,518 +1,400 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useCart } from '@/context/CartContext';
-import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import { Input } from '@/components/ui/input';
-import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Loader2, Truck, Store, Edit, Tag } from 'lucide-react';
-import Image from 'next/image';
+/**
+ * Commande sans inscription, courte et claire (mobile d'abord) :
+ * nom, téléphone sénégalais, livraison ou retrait, adresse simple
+ * (région / ville / quartier / adresse) requise seulement en livraison,
+ * paiement Wave manuel existant, à la livraison ou au retrait.
+ * Enregistrement Firestore et forme de commande inchangés (admin compatible).
+ */
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { Loader2, Store, Truck } from 'lucide-react';
+import { useCart, FREE_SHIPPING_THRESHOLD } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
-import { OrderStatus, type Order, type CustomerInfo, type OrderItem, type SiteSettings } from '@/types';
-import { Badge } from '@/components/ui/badge';
+import { OrderStatus, type CustomerInfo, type Order, type OrderItem, type SiteSettings } from '@/types';
 import WaveLogo from '@/components/WaveLogo';
 
+const WHATSAPP_NUMBER = '221784513633';
+const fmt = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
 
-const checkoutFormSchema = z.object({
-  fullName: z.string().min(3, "Le nom complet est requis (minimum 3 caractères).").optional(),
-  phone: z.string().min(9, { message: "Le numéro de téléphone doit contenir au moins 9 chiffres." }).optional(),
-  paymentMethod: z.enum(['cod', 'wave', 'pickup'], {
-    required_error: "Vous devez sélectionner une méthode de paiement."
-  }),
-  address: z.string().optional(),
-}).refine(data => {
-  if (data.paymentMethod === 'cod' || data.paymentMethod === 'wave') {
-    return !!data.fullName && data.fullName.trim().length >= 3 && !!data.phone && data.phone.trim().length >= 9 && !!data.address && data.address.trim().length >= 1;
-  }
-  if (data.paymentMethod === 'pickup') {
-    return !!data.fullName && data.fullName.trim().length >= 3 && !!data.phone && data.phone.trim().length >= 9;
-  }
-  return true;
-}, {
-  message: "Veuillez remplir tous les champs requis pour la méthode sélectionnée.",
-  path: ["fullName"], // This path is somewhat arbitrary, but a path is required.
-});
+/** Téléphone sénégalais raisonnable : 9 chiffres commençant par 7, +221 accepté. */
+export function normalizeSenegalPhone(raw: string): string | null {
+  const digits = raw.replace(/[^\d+]/g, '').replace(/^\+/, '');
+  const local = digits.startsWith('221') ? digits.slice(3) : digits;
+  return /^7\d{8}$/.test(local) ? local : null;
+}
 
+type DeliveryMode = 'livraison' | 'retrait';
+type PayChoice = 'wave' | 'cod' | 'pickup';
 
-type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
+const inputClass =
+  'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900 outline-none focus:border-brand-blue-600';
+const labelClass = 'mb-1 block text-sm font-bold text-neutral-900';
 
-const WHATSAPP_NUMBER = "221784513633";
-
-const generateWhatsAppMessage = (order: Order) => {
-  const itemsText = order.items.map(item => {
-    let itemText = `- ${item.productName} (x${item.quantity}) ${item.selectedSize ? `[${item.selectedSize}]` : ''}`;
-    if (item.customization) {
-      itemText += `\n  FLOCAGE: Nom: ${item.customization.name}, Num: ${item.customization.number}`;
-      if (item.customization.bottomText) itemText += `, Bas: ${item.customization.bottomText}`;
-    }
-    return itemText;
-  }).join('\n');
-
-  const message = `
-*Nouvelle Commande Sonko Shop !* ✅
------------------------------------
-*Commande ID:* ${order.id.substring(0, 8)}
-*Client:* ${order.customerInfo.fullName}
-*Téléphone:* ${order.customerInfo.phone}
-*Adresse:* ${order.shippingAddress}
-*Montant Total:* *${order.totalAmount.toLocaleString('fr-FR')} FCFA*
-*Paiement:* ${order.paymentMethod}
------------------------------------
-*Articles:*
-${itemsText}
-    `;
-  return encodeURIComponent(message.trim());
-};
-
+function whatsAppOrderUrl(order: Order, mode: DeliveryMode) {
+  const items = order.items
+    .map((i) => {
+      let line = `- ${i.productName} x${i.quantity}${i.selectedSize ? ` (taille ${i.selectedSize})` : ''} : ${fmt((i.price + (i.customizationCost || 0)) * i.quantity)}`;
+      if (i.customization) line += `\n  Flocage : ${i.customization.name}, ${i.customization.number}${i.customization.bottomText ? `, ${i.customization.bottomText}` : ''}`;
+      return line;
+    })
+    .join('\n');
+  const pay =
+    order.paymentMethod === 'wave'
+      ? 'Wave (en attente de confirmation du paiement reçu)'
+      : order.paymentMethod === 'pickup'
+        ? 'Paiement au retrait'
+        : 'Paiement à la livraison';
+  const message = [
+    '*Nouvelle commande Sonko Shop*',
+    `Numéro de commande : ${order.id}`,
+    `Nom : ${order.customerInfo.fullName}`,
+    `Téléphone : ${order.customerInfo.phone}`,
+    mode === 'retrait' ? 'Retrait en boutique' : `Livraison : ${order.shippingAddress}`,
+    `Paiement : ${pay}`,
+    '',
+    items,
+    '',
+    `Sous-total : ${fmt(order.subtotal || 0)}`,
+    `Livraison : ${order.shippingCost ? fmt(order.shippingCost) : 'Offerte'}`,
+    `*Total : ${fmt(order.totalAmount)}*`,
+  ].join('\n');
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 export default function CheckoutPage() {
-  const { cartItems, getCartSubtotal, getShippingCost, getCartGrandTotal, clearCart } = useCart();
+  const { cartItems, cartReady, getCartSubtotal, getShippingCost, clearCart } = useCart();
   const { user, userData } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isRedirectingToWave, setIsRedirectingToWave] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [isSettingsLoading, setIsSettingsLoading] = useState(true);
 
-  const form = useForm<CheckoutFormValues>({
-    resolver: zodResolver(checkoutFormSchema),
-    defaultValues: {
-      fullName: '',
-      address: '',
-      phone: '',
-      paymentMethod: 'cod',
-    },
-  });
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [mode, setMode] = useState<DeliveryMode>('livraison');
+  const [region, setRegion] = useState('');
+  const [ville, setVille] = useState('');
+  const [quartier, setQuartier] = useState('');
+  const [adresse, setAdresse] = useState('');
+  const [pay, setPay] = useState<PayChoice>('cod');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isProcessing, setIsProcessing] = useState(false);
+  const submittingRef = useRef(false);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
     if (userData) {
-      form.setValue('fullName', userData.fullName);
-      if (userData.phone) {
-        form.setValue('phone', userData.phone);
-      }
-      if (userData.address) {
-        form.setValue('address', userData.address);
-      }
+      setFullName((v) => v || userData.fullName || '');
+      if (userData.phone) setPhone((v) => v || userData.phone || '');
     }
-  }, [userData, form]);
-
-  const paymentMethod = form.watch('paymentMethod');
-  const subtotal = getCartSubtotal();
-  const baseShippingCost = getShippingCost(subtotal);
-  const shippingCost = paymentMethod === 'pickup' ? 0 : baseShippingCost;
-  const grandTotal = subtotal + shippingCost;
-
+  }, [userData]);
 
   useEffect(() => {
-    setHydrated(true);
+    let cancelled = false;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'site_settings', 'config'));
+        if (!cancelled && snap.exists()) setSettings(snap.data() as SiteSettings);
+      } catch {
+        // Réglages illisibles : on garde les choix par défaut ci-dessous.
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      setIsSettingsLoading(true);
-      try {
-        const settingsDocRef = doc(db, 'site_settings', 'config');
-        const docSnap = await getDoc(settingsDocRef);
-        if (docSnap.exists()) {
-          setSettings(docSnap.data() as SiteSettings);
-        } else {
-          console.error("Site settings document not found. Using default values with Wave disabled.");
-          toast({
-            variant: "destructive",
-            title: "Configuration manquante",
-            description: "Les paramètres du site sont introuvables. Paiement Wave désactivé.",
-          });
-          setSettings({ waveEnabled: false, pickupEnabled: true, wavePaymentUrl: '', codEnabled: true, siteName: 'Sonko Shop', siteDescription: '', contactEmail: '', contactPhone: '' });
-        }
-      } catch (error) {
-        console.error("Error fetching site settings:", error);
-        toast({
-          variant: "destructive",
-          title: "Erreur de configuration",
-          description: "Impossible de charger les options de paiement. Seuls les paiements par défaut sont disponibles.",
-        });
-        setSettings({ waveEnabled: false, pickupEnabled: true, wavePaymentUrl: '', codEnabled: true, siteName: 'Sonko Shop', siteDescription: '', contactEmail: '', contactPhone: '' });
-      } finally {
-        setIsSettingsLoading(false);
-      }
-    };
-    fetchSettings();
-  }, [toast]);
+  const waveEnabled = settings ? settings.waveEnabled && !!settings.wavePaymentUrl : true;
+  const codEnabled = settings ? settings.codEnabled : true;
+  const pickupEnabled = settings ? settings.pickupEnabled : true;
 
-  useEffect(() => {
-    if (!hydrated) return;
+  const subtotal = getCartSubtotal();
+  const shippingCost = mode === 'retrait' ? 0 : getShippingCost(subtotal);
+  const grandTotal = subtotal + shippingCost;
+  const missingSize = cartItems.filter((i) => (i.sizes || []).filter(Boolean).length > 0 && !i.selectedSize);
 
-    if (cartItems.length === 0 && grandTotal === 0 && !isProcessing && !isRedirectingToWave) {
-      if (typeof window !== 'undefined' && !window.location.pathname.includes('/checkout/success')) {
-        router.push('/cart');
-      }
+  // Garde les choix de paiement cohérents avec le mode choisi.
+  useEffect(() => {
+    if (mode === 'retrait' && pay === 'cod') setPay(waveEnabled ? 'wave' : 'pickup');
+    if (mode === 'livraison' && pay === 'pickup') setPay(codEnabled ? 'cod' : 'wave');
+  }, [mode, pay, waveEnabled, codEnabled]);
+
+  const validate = (): string | null => {
+    const e: Record<string, string> = {};
+    if (fullName.trim().length < 3) e.fullName = 'Écris ton nom complet.';
+    const normalized = normalizeSenegalPhone(phone);
+    if (!normalized) e.phone = 'Numéro sénégalais invalide : 9 chiffres commençant par 7 (ex. 78 123 45 67).';
+    if (mode === 'livraison') {
+      if (!region.trim()) e.region = 'Région requise pour la livraison.';
+      if (!ville.trim()) e.ville = 'Ville requise pour la livraison.';
+      if (!quartier.trim()) e.quartier = 'Quartier requis pour la livraison.';
+      if (!adresse.trim()) e.adresse = 'Adresse requise pour la livraison.';
     }
-  }, [cartItems, grandTotal, isProcessing, isRedirectingToWave, router, hydrated]);
+    setErrors(e);
+    return normalized && Object.keys(e).length === 0 ? normalized : null;
+  };
 
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submittingRef.current || isProcessing) return; // anti double-clic
+    if (cartItems.length === 0) return;
+    if (missingSize.length > 0) {
+      toast({ variant: 'destructive', title: 'Taille manquante', description: 'Choisis la taille des produits concernés depuis leur fiche.' });
+      return;
+    }
+    const normalizedPhone = validate();
+    if (!normalizedPhone) return;
 
-  const onSubmit = async (data: CheckoutFormValues) => {
-    if (isProcessing) return;
+    submittingRef.current = true;
     setIsProcessing(true);
 
-    const orderItems: OrderItem[] = cartItems.map(item => ({
+    const orderItems: OrderItem[] = cartItems.map((item) => ({
       productId: item.id,
       productName: item.name,
       quantity: item.quantity,
       price: item.priceInCart,
       selectedSize: item.selectedSize || '',
       imageUrl: item.imageUrls?.[0] || '',
-      customization: item.customization ? {
-        name: item.customization.name,
-        number: item.customization.number,
-        bottomText: item.customization.bottomText || null,
-      } : null,
+      customization: item.customization
+        ? { name: item.customization.name, number: item.customization.number, bottomText: item.customization.bottomText || null }
+        : null,
       customizationCost: item.customizationCost || 0,
     }));
 
+    const fullAddress =
+      mode === 'retrait'
+        ? 'Retrait en boutique'
+        : [adresse.trim(), quartier.trim(), ville.trim(), region.trim()].filter(Boolean).join(', ');
     const customerInfo: CustomerInfo = {
-      fullName: data.fullName!,
-      address: data.address || '',
-      phone: data.phone!,
+      fullName: fullName.trim(),
+      address: mode === 'retrait' ? '' : fullAddress,
+      phone: normalizedPhone,
     };
+    const paymentMethod: PayChoice = mode === 'retrait' && pay === 'cod' ? 'pickup' : pay;
+    const status = paymentMethod === 'wave' ? OrderStatus.WavePending : OrderStatus.Pending;
 
-    const shippingAddress = data.paymentMethod === 'pickup' ? "Retrait en boutique" : data.address!;
-
-    // Wave : commande créée d'abord (invité autorisé), puis session Wave côté serveur.
-    if (data.paymentMethod === 'wave') {
-      setIsRedirectingToWave(true);
-      try {
-        const payload = {
-          customerInfo, items: orderItems, subtotal, shippingCost,
-          totalAmount: grandTotal, status: OrderStatus.WavePending,
-          paymentMethod: 'wave' as const, shippingAddress, orderDate: serverTimestamp(),
-          ...(user ? { userId: user.uid } : {}),
-        };
-        const docRef = await addDoc(collection(db, 'orders'), payload);
-        const res = await fetch('/api/wave/checkout', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId: docRef.id }),
-        });
-        const waveData = await res.json().catch(() => null);
-        if (res.ok && waveData?.checkout_url) { window.location.href = waveData.checkout_url; return; }
-        // Repli manuel sûr : lien marchand Wave + confirmation WhatsApp.
-        // La commande reste « En attente de paiement Wave » tant que Lélé
-        // n'a pas vu l'argent dans son appli Wave Business.
-        const payUrl = settings?.wavePaymentUrl;
-        if (!payUrl) throw new Error(waveData?.error || 'Paiement Wave indisponible pour le moment.');
-        sessionStorage.setItem('lastSuccessfulOrder', JSON.stringify({
-          id: docRef.id, customerInfo, items: orderItems, subtotal, shippingCost,
-          totalAmount: grandTotal, status: OrderStatus.WavePending,
-          paymentMethod: 'wave', shippingAddress, orderDate: new Date().toISOString(),
-        }));
-        const sep = payUrl.includes('?') ? '&' : '?';
-        window.open(`${payUrl}${sep}amount=${Math.round(grandTotal)}`, '_blank');
-        clearCart();
-        router.push('/checkout/success?wave_manual=1');
-      } catch (error: any) {
-        toast({ variant: "destructive", title: "Échec Wave", description: error.message });
-        setIsProcessing(false);
-        setIsRedirectingToWave(false);
-      }
-      return;
-    }
-
-    // --- COD and Pickup Flow ---
-    const orderStatus = OrderStatus.Pending;
-
-    const basePayload: Omit<Order, 'id' | 'orderDate'> = {
+    // Même forme de document qu'avant : règles Firestore et admin inchangés.
+    const payload = {
       customerInfo,
       items: orderItems,
-      subtotal: subtotal,
-      shippingCost: shippingCost,
+      subtotal,
+      shippingCost,
       totalAmount: grandTotal,
-      status: orderStatus,
-      paymentMethod: data.paymentMethod,
-      shippingAddress: shippingAddress,
+      status,
+      paymentMethod,
+      shippingAddress: fullAddress,
+      orderDate: serverTimestamp(),
+      ...(user ? { userId: user.uid } : {}),
     };
 
-    const orderDataPayload = user ? { ...basePayload, userId: user.uid, orderDate: serverTimestamp() } : { ...basePayload, orderDate: serverTimestamp() };
-
     try {
-      const docRef = await addDoc(collection(db, "orders"), orderDataPayload);
-
-      const orderDataForDisplay: Order = {
-        ...basePayload,
+      const docRef = await addDoc(collection(db, 'orders'), payload);
+      const order: Order = {
         id: docRef.id,
+        customerInfo,
+        items: orderItems,
+        subtotal,
+        shippingCost,
+        totalAmount: grandTotal,
+        status,
+        paymentMethod,
+        shippingAddress: fullAddress,
         orderDate: new Date().toISOString(),
       };
+      sessionStorage.setItem('lastSuccessfulOrder', JSON.stringify(order));
 
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('lastSuccessfulOrder', JSON.stringify(orderDataForDisplay));
-
-        // Open WhatsApp - using location.href for better iOS compatibility
-        const message = generateWhatsAppMessage(orderDataForDisplay);
-        const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
-
-        // Try to open in new tab first (works on desktop and some mobile browsers)
-        const whatsappWindow = window.open(whatsappUrl, '_blank');
-
-        // If popup was blocked or on iOS, use direct navigation after a delay
-        if (!whatsappWindow || whatsappWindow.closed || typeof whatsappWindow.closed === 'undefined') {
-          // Save current page to return to
-          setTimeout(() => {
-            window.location.href = whatsappUrl;
-          }, 100);
+      if (paymentMethod === 'wave') {
+        // Session Wave serveur si disponible, sinon lien marchand manuel (admin).
+        let checkoutUrl: string | null = null;
+        try {
+          const res = await fetch('/api/wave/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: docRef.id }),
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data?.checkout_url) checkoutUrl = data.checkout_url;
+        } catch { /* repli manuel ci-dessous */ }
+        clearCart();
+        if (checkoutUrl) { window.location.href = checkoutUrl; return; }
+        const payUrl = settings?.wavePaymentUrl;
+        if (payUrl) {
+          const sep = payUrl.includes('?') ? '&' : '?';
+          window.open(`${payUrl}${sep}amount=${Math.round(grandTotal)}`, '_blank');
         }
+        router.push('/checkout/success?wave_manual=1');
+        return;
       }
 
+      // Notification boutique existante : WhatsApp avec le détail complet.
+      window.open(whatsAppOrderUrl(order, mode), '_blank');
       clearCart();
-
+      router.push('/checkout/success');
+    } catch (error) {
+      console.error('Commande impossible :', error);
       toast({
-        title: "Commande confirmée!",
-        description: "Votre commande a été enregistrée. Notification en cours...",
+        variant: 'destructive',
+        title: 'Commande non enregistrée',
+        description: 'Vérifie ta connexion puis réessaie. Ton panier est toujours là.',
       });
-      router.push(`/checkout/success`);
-
-    } catch (error: any) {
-      console.error("Error during order processing:", error);
-      let errorMessage = "Impossible d'enregistrer votre commande. Veuillez réessayer.";
-      if (error.code) {
-        errorMessage = `Erreur Firestore (${error.code}): ${error.message}. Veuillez contacter le support.`;
-      }
-      toast({ variant: "destructive", title: "Échec de la commande", description: errorMessage });
+      submittingRef.current = false;
       setIsProcessing(false);
     }
   };
 
-  if (!hydrated || isSettingsLoading) {
+  if (!cartReady) {
     return (
-      <div className="page-immersive container mx-auto px-4 py-8">
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-brand-blue-600" />
-        </div>
+      <div className="container mx-auto flex min-h-[50vh] items-center justify-center px-4 py-10">
+        <Loader2 className="h-10 w-10 animate-spin text-brand-blue-600" aria-label="Chargement du panier" />
       </div>
     );
   }
 
-  if (cartItems.length === 0 && grandTotal === 0 && !isProcessing) {
+  if (cartItems.length === 0 && !isProcessing) {
     return (
-      <div className="page-immersive container mx-auto px-4 py-8">
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-          <Loader2 className="h-12 w-12 animate-spin text-brand-blue-600 mb-4" />
-          <p className="text-muted-foreground">Votre panier est vide. Redirection...</p>
-        </div>
+      <div className="container mx-auto max-w-lg px-4 py-12 text-center">
+        <h1 className="text-2xl font-black text-neutral-900">Ton panier est vide</h1>
+        <p className="mt-2 text-neutral-600">Ajoute un produit avant de commander.</p>
+        <Link href="/products" className="mt-6 flex min-h-12 items-center justify-center rounded-full bg-brand-green-600 px-6 font-bold text-white">
+          Voir la boutique
+        </Link>
       </div>
     );
   }
 
+  const payOptions: { value: PayChoice; label: string; hint: string; show: boolean }[] = [
+    { value: 'wave', label: 'Payer avec Wave', hint: 'On confirme dès que l’argent arrive dans notre Wave Business.', show: waveEnabled },
+    { value: 'cod', label: 'Payer à la livraison', hint: 'Tu paies quand tu reçois ta commande.', show: mode === 'livraison' && codEnabled },
+    { value: 'pickup', label: 'Payer au retrait', hint: 'Tu paies en récupérant ta commande à la boutique.', show: mode === 'retrait' && pickupEnabled },
+  ];
 
   return (
-    <div className="page-immersive container mx-auto px-4 py-8 sm:py-10">
-      <div className="immersive-hero-band mb-6 px-6 py-10 sm:px-10">
-        <p aria-hidden className="text-outline pointer-events-none absolute -right-2 top-2 select-none text-7xl font-black leading-none tracking-tighter sm:text-8xl">
-          CAISSE
-        </p>
-        <div className="relative">
-          <p className="band-kicker">Dernière étape</p>
-          <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Finaliser la Commande</h1>
-          <ol className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">1</span>
-              Informations
-            </li>
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">2</span>
-              Paiement &amp; livraison
-            </li>
-            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white/70 backdrop-blur">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs font-black text-white">3</span>
-              Confirmation
-            </li>
-          </ol>
-        </div>
-      </div>
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <Card className="glass-card stagger-item">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">1</span>
-                    Informations Client
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="fullName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Nom Complet</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Ex: Assane Ba" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+    <div className="container mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      <h1 className="text-3xl font-black tracking-tight text-neutral-900">Finaliser la commande</h1>
+      <p className="mt-1 text-neutral-600">Sans inscription. On confirme avec toi sur WhatsApp.</p>
 
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Numéro de Téléphone</FormLabel>
-                        <FormControl>
-                          <Input type="tel" placeholder="Ex: +221781234567" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+      <form onSubmit={onSubmit} className="mt-6 space-y-6" noValidate>
+        <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-black text-neutral-900">1. Tes coordonnées</h2>
+          <div className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="fullName" className={labelClass}>Nom complet</label>
+              <input id="fullName" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Ex. Assane Ba" />
+              {errors.fullName && <p className="mt-1 text-sm font-semibold text-red-600">{errors.fullName}</p>}
+            </div>
+            <div>
+              <label htmlFor="phone" className={labelClass}>Téléphone (WhatsApp)</label>
+              <input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Ex. 78 123 45 67" />
+              {errors.phone && <p className="mt-1 text-sm font-semibold text-red-600">{errors.phone}</p>}
+            </div>
+          </div>
+        </section>
 
-                  {paymentMethod !== 'pickup' && (
-                    <FormField
-                      control={form.control}
-                      name="address"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Adresse de Livraison</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ex: Cité Keur Gorgui, Villa 22B, Dakar" {...field} value={field.value ?? ''} disabled={isProcessing} className="h-11 rounded-xl" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card className="glass-card stagger-item" style={{ animationDelay: '60ms' }}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">2</span>
-                    Méthode de Paiement &amp; Livraison
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={form.control}
-                    name="paymentMethod"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormControl>
-                          <RadioGroup
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            className="flex flex-col space-y-3"
-                            disabled={isProcessing}
-                          >
-                            {settings?.codEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl>
-                                  <RadioGroupItem value="cod" disabled={isProcessing} />
-                                </FormControl>
-                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <Truck className="mr-3 h-6 w-6 text-brand-blue-600" />
-                                  Payer à la livraison
-                                </FormLabel>
-                              </FormItem>
-                            )}
-                            {settings?.pickupEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl>
-                                  <RadioGroupItem value="pickup" disabled={isProcessing} />
-                                </FormControl>
-                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <Store className="mr-3 h-6 w-6 text-brand-blue-600" />
-                                  Récupérer en boutique (Paiement sur place)
-                                </FormLabel>
-                              </FormItem>
-                            )}
-                            {settings?.waveEnabled && (
-                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl>
-                                  <RadioGroupItem value="wave" disabled={isProcessing} />
-                                </FormControl>
-                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
-                                  <WaveLogo className="mr-3 h-10 w-10 shrink-0" />
-                                  <span className="min-w-0">Payer avec <span className="font-black">Wave</span><span className="block text-sm font-normal text-muted-foreground">Paiement mobile rapide et sécurisé</span></span>
-                                </FormLabel>
-                              </FormItem>
-                            )}
-                          </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500"
-                disabled={isProcessing || cartItems.length === 0 || !form.formState.isValid || !hydrated || isSettingsLoading}
-              >
-                {isProcessing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : ''}
-                {isProcessing ? (isRedirectingToWave ? 'Redirection vers Wave...' : 'Traitement...') : 'Confirmer la Commande & Notifier'}
-              </Button>
-            </form>
-          </Form>
-        </div>
-
-        <div className="lg:col-span-1">
-          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
-            <CardHeader>
-              <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
-              <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {cartItems.map((item, index) => (
-                <div key={`${item.id}-${item.selectedSize || 'default'}-${JSON.stringify(item.customization)}-${index}`} className="flex justify-between items-start text-sm">
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words font-semibold leading-snug">{item.name} (x{item.quantity})</p>
-                    {item.selectedSize && <p className="text-xs text-white/60">Taille: {item.selectedSize}</p>}
-                    {item.customization && (
-                      <p className="flex items-center gap-1 text-xs text-sky-300">
-                        <Tag className="h-3 w-3" /> Flocage: {item.customization.name}, {item.customization.number}
-                      </p>
-                    )}
-                  </div>
-                  <p className="ml-4 shrink-0 font-semibold">{((item.priceInCart + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</p>
-                </div>
-              ))}
-              <Separator className="bg-white/15" />
-              <div className="flex justify-between text-white/70">
-                <span>Sous-total</span>
-                <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>
+        <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-black text-neutral-900">2. Livraison ou retrait</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setMode('livraison')} aria-pressed={mode === 'livraison'}
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'livraison' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
+              <Truck className="h-5 w-5" aria-hidden /> Livraison
+            </button>
+            <button type="button" onClick={() => setMode('retrait')} aria-pressed={mode === 'retrait'}
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'retrait' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
+              <Store className="h-5 w-5" aria-hidden /> Retrait
+            </button>
+          </div>
+          {mode === 'retrait' ? (
+            <p className="mt-3 text-sm text-neutral-600">Retrait à Tivaouane Peulh (Rufisque, Dakar). On te confirme sur WhatsApp quand ta commande est prête. Retrait gratuit.</p>
+          ) : (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="region" className={labelClass}>Région</label>
+                <input id="region" value={region} onChange={(e) => setRegion(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Ex. Dakar" />
+                {errors.region && <p className="mt-1 text-sm font-semibold text-red-600">{errors.region}</p>}
               </div>
-              <div className="flex justify-between text-white/70">
-                <span>Livraison</span>
-                <span className={shippingCost === 0 ? "font-semibold text-brand-green-400" : "font-semibold text-white"}>
-                  {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
+              <div>
+                <label htmlFor="ville" className={labelClass}>Ville</label>
+                <input id="ville" value={ville} onChange={(e) => setVille(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Ex. Rufisque" />
+                {errors.ville && <p className="mt-1 text-sm font-semibold text-red-600">{errors.ville}</p>}
+              </div>
+              <div>
+                <label htmlFor="quartier" className={labelClass}>Quartier</label>
+                <input id="quartier" value={quartier} onChange={(e) => setQuartier(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Ex. Tivaouane Peulh" />
+                {errors.quartier && <p className="mt-1 text-sm font-semibold text-red-600">{errors.quartier}</p>}
+              </div>
+              <div>
+                <label htmlFor="adresse" className={labelClass}>Adresse précise</label>
+                <input id="adresse" autoComplete="street-address" value={adresse} onChange={(e) => setAdresse(e.target.value)} disabled={isProcessing} className={inputClass} placeholder="Rue, repère, maison…" />
+                {errors.adresse && <p className="mt-1 text-sm font-semibold text-red-600">{errors.adresse}</p>}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-6">
+          <h2 className="text-lg font-black text-neutral-900">3. Paiement</h2>
+          <div className="mt-4 space-y-3">
+            {payOptions.filter((o) => o.show).map((o) => (
+              <button key={o.value} type="button" onClick={() => setPay(o.value)} aria-pressed={pay === o.value}
+                className={`flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 p-4 text-left ${pay === o.value ? 'border-brand-green-600 bg-brand-green-50' : 'border-neutral-200 bg-white'}`}>
+                {o.value === 'wave' && <WaveLogo className="h-10 w-10 shrink-0" />}
+                <span>
+                  <span className="block font-bold text-neutral-900">{o.label}</span>
+                  <span className="block text-sm text-neutral-600">{o.hint}</span>
                 </span>
-              </div>
-              <Separator className="bg-white/15" />
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-bold">Total Général</span>
-                <span className="text-2xl font-black tracking-tight text-brand-blue-400">{grandTotal.toLocaleString('fr-FR')} FCFA</span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+              </button>
+            ))}
+          </div>
+          {pay === 'wave' && (
+            <p className="mt-3 rounded-2xl bg-brand-blue-50 p-3 text-sm text-neutral-700">
+              Après ton paiement Wave, envoie la confirmation sur WhatsApp avec ton numéro de commande.
+              Ta commande est préparée dès que l’argent est reçu dans notre Wave Business — une capture seule ne suffit pas, c’est notre vérification qui confirme.
+            </p>
+          )}
+        </section>
+
+        <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-6" aria-label="Récapitulatif">
+          <h2 className="text-lg font-black text-neutral-900">Récapitulatif</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {cartItems.map((item, idx) => (
+              <li key={`${item.id}-${item.selectedSize || ''}-${idx}`} className="flex items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="font-semibold text-neutral-900">{item.name}</span> x{item.quantity}
+                  {item.selectedSize && <span className="block text-neutral-600">Taille : {item.selectedSize}</span>}
+                  {item.customization && <span className="block text-neutral-600">Flocage : {item.customization.name}, {item.customization.number}</span>}
+                </span>
+                <span className="shrink-0 font-semibold text-neutral-900">{fmt((item.priceInCart + (item.customizationCost || 0)) * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          {missingSize.length > 0 && (
+            <p className="mt-3 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+              Il manque la taille pour : {missingSize.map((i) => i.name).join(', ')}. Choisis-la depuis la fiche du produit avant de commander.
+            </p>
+          )}
+          <div className="mt-4 space-y-1 border-t border-neutral-200 pt-3 text-sm">
+            <p className="flex justify-between"><span className="text-neutral-600">Sous-total</span><span className="font-semibold">{fmt(subtotal)}</span></p>
+            <p className="flex justify-between">
+              <span className="text-neutral-600">Livraison{mode === 'retrait' ? ' (retrait)' : ''}</span>
+              <span className="font-semibold">{shippingCost > 0 ? fmt(shippingCost) : 'Offerte'}</span>
+            </p>
+            {mode === 'livraison' && shippingCost > 0 && (
+              <p className="text-neutral-600">Livraison offerte dès {fmt(FREE_SHIPPING_THRESHOLD)} d’achat.</p>
+            )}
+            <p className="flex justify-between text-lg font-black text-neutral-900"><span>Total</span><span>{fmt(grandTotal)}</span></p>
+          </div>
+        </section>
+
+        <button type="submit" disabled={isProcessing}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-6 text-base font-bold text-white disabled:opacity-60">
+          {isProcessing && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
+          {isProcessing ? 'Envoi de la commande…' : `Confirmer la commande — ${fmt(grandTotal)}`}
+        </button>
+        <p className="text-center text-sm text-neutral-600">
+          En confirmant, ta commande est enregistrée et la boutique est prévenue sur WhatsApp.
+        </p>
+      </form>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { listDocuments } from '@/lib/firestore-rest';
 import { generateSlug, isProductVisible, productHref } from '@/lib/product-utils';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -31,6 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.5,
     },
+    ...['/categories', '/about', '/contact', '/livraison', '/faq', '/suivi', '/termes-et-conditions', '/politique-de-retour', '/confidentialite'].map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.4,
+    })),
     {
       url: `${baseUrl}/login`,
       lastModified: new Date(),

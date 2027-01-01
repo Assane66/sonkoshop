@@ -153,6 +153,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       toast({ variant: 'destructive', title: 'Produit épuisé' });
       return false;
     }
+    // Garde-fou global : un produit avec tailles ne rentre jamais au
+    // panier sans taille choisie, quelle que soit la page d'ajout.
+    const productSizes = (product.sizes || []).filter(Boolean);
+    if (productSizes.length > 0 && (!size || !productSizes.includes(size))) {
+      toast({ variant: 'destructive', title: 'Choisis d’abord une taille' });
+      return false;
+    }
     const wanted = Math.max(1, Math.floor(quantity) || 1);
     const priceInCart = getProductPricing(product).displayPrice;
     if (!(priceInCart > 0)) {

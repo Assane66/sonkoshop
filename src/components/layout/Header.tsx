@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MapPin, ShoppingBag, Menu, Search, ArrowUpRight, Truck, Wallet, Flame, Store, Mail } from 'lucide-react';
+import { MapPin, ShoppingBag, Menu, Search, ArrowUpRight, Truck, Wallet, Flame, Store, Mail, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
@@ -99,6 +99,7 @@ export default function Header() {
   const secondaryLinks = [
     { href: '/products', label: 'Boutique', icon: Store },
     { href: '/products?promo=1', label: 'Bons plans', icon: Flame },
+    { href: '/suivi', label: 'Suivi de commande', icon: Package },
     { href: '/contact', label: 'Contact', icon: Mail },
     { href: '/cart', label: 'Panier', icon: ShoppingBag },
   ];

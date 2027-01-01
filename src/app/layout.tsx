@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
   preload: true,
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
 const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
 const defaultDescription = 'Boutique en ligne de Sonko Shop: maillots, chaussures, pantalons, équipements sportifs et plus encore au Sénégal.';
 
@@ -33,6 +33,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#256D07',
 };
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export const metadata: Metadata = {
   keywords: ['sonko shop', 'maillots de foot', 'chaussures de sport', 'vêtements sénégal', 'boutique en ligne dakar'],
   authors: [{ name: 'Sonko Shop' }],
   metadataBase: new URL(BASE_URL),
+  manifest: '/site.webmanifest',
   alternates: {
     canonical: '/',
   },
@@ -51,9 +53,9 @@ export const metadata: Metadata = {
     siteName: 'Sonko Shop',
     images: [
       {
-        url: 'https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg', // OG Image
-        width: 1200,
-        height: 630,
+        url: '/icon-512.png',
+        width: 512,
+        height: 512,
         alt: 'Logo de Sonko Shop',
       },
     ],
@@ -66,6 +68,12 @@ export const metadata: Metadata = {
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/apple-touch-icon.png',
+  },
+  twitter: {
+    card: 'summary',
+    title: defaultTitle,
+    description: defaultDescription,
+    images: ['/icon-512.png'],
   },
   robots: {
     index: true,
@@ -90,7 +98,7 @@ export default function RootLayout({
     "@type": "Organization",
     "name": "Sonko Shop",
     "url": BASE_URL,
-    "logo": "https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg",
+    "logo": `${BASE_URL}/icon-512.png`,
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+221-78-451-36-33",

@@ -137,26 +137,12 @@ export default function Footer() {
               Aide
             </h3>
             <ul className="space-y-3">
-              <li>
-                <Link href="/contact" className={linkClass}>
-                  Contactez-nous
-                </Link>
-              </li>
-              <li>
-                <Link href="/politique-de-retour" className={linkClass}>
-                  Retours et échanges
-                </Link>
-              </li>
-              <li>
-                <Link href="/termes-et-conditions" className={linkClass}>
-                  Modes de paiement
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className={linkClass}>
-                  FAQ
-                </Link>
-              </li>
+              <li><Link href="/suivi" className={linkClass}>Suivi de commande</Link></li>
+              <li><Link href="/livraison" className={linkClass}>Livraison et retrait</Link></li>
+              <li><Link href="/politique-de-retour" className={linkClass}>Retours et échanges</Link></li>
+              <li><Link href="/faq" className={linkClass}>Questions fréquentes</Link></li>
+              <li><Link href="/contact" className={linkClass}>Contact</Link></li>
+              <li><Link href="/about" className={linkClass}>À propos</Link></li>
             </ul>
           </div>
 
@@ -168,20 +154,12 @@ export default function Footer() {
             </h3>
             <ul className="space-y-3">
               <li>
-                <Link
-                  href="https://maps.app.goo.gl/vb67yYM6BqKWq6jh7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  Tivaouane Peulh
+                <Link href="https://maps.app.goo.gl/vb67yYM6BqKWq6jh7" target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  Tivaouane Peulh, Rufisque
                 </Link>
               </li>
-              <li>
-                <Link href="/stores" className={linkClass}>
-                  Toutes les boutiques
-                </Link>
-              </li>
+              <li><a href="https://wa.me/221787596518" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp : 78 759 65 18</a></li>
+              <li><a href="https://wa.me/221784513633" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp : 78 451 36 33</a></li>
             </ul>
           </div>
 
@@ -192,21 +170,8 @@ export default function Footer() {
               Légal
             </h3>
             <ul className="space-y-3">
-              <li>
-                <Link href="/termes-et-conditions" className={linkClass}>
-                  Conditions de vente
-                </Link>
-              </li>
-              <li>
-                <Link href="/politique-de-retour" className={linkClass}>
-                  Mentions légales
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className={linkClass}>
-                  Politique de confidentialité
-                </Link>
-              </li>
+              <li><Link href="/termes-et-conditions" className={linkClass}>Conditions de vente</Link></li>
+              <li><Link href="/confidentialite" className={linkClass}>Confidentialité</Link></li>
             </ul>
           </div>
         </div>

@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, Package, Download, Loader2, Hourglass, XCircle, MessageCircle, Tag } from 'lucide-react';
+import { CheckCircle, Package, Download, Loader2, Hourglass, XCircle, MessageCircle, Tag, Copy } from 'lucide-react';
 import Link from 'next/link';
 import type { Order, OrderItem } from '@/types';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ function SuccessPageContent() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'verifying' | 'success' | 'failed' | 'cod'>('verifying');
   const [errorMessage, setErrorMessage] = useState('');
+  const [copied, setCopied] = useState(false);
 
   const invoiceRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -137,6 +138,17 @@ function SuccessPageContent() {
     }
   };
 
+  const copyOrderNumber = async () => {
+    if (!order) return;
+    try {
+      await navigator.clipboard.writeText(order.id);
+      setCopied(true);
+      toast({ title: 'Numéro copié', description: 'Garde-le pour suivre ta commande.' });
+    } catch {
+      toast({ variant: 'destructive', title: 'Copie impossible', description: 'Sélectionne le numéro et copie-le à la main.' });
+    }
+  };
+
   const formatDate = (dateString: string | Date) => {
     return new Date(dateString).toLocaleDateString('fr-FR', {
       day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -232,10 +244,62 @@ function SuccessPageContent() {
           <CardTitle className="text-3xl font-black tracking-tight">{title}</CardTitle>
           <CardDescription className="text-muted-foreground text-base pt-2">
             {description}
-            {order.id && <p className="mt-2">Votre numéro de commande est : <strong>{order.id.substring(0, 8)}...</strong></p>}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 text-left">
+          <div className="rounded-2xl bg-neutral-50 p-4">
+            <p className="text-sm font-bold text-neutral-600">Ton numéro de commande</p>
+            <p className="mt-1 break-all text-lg font-black text-neutral-900">{order.id}</p>
+            <button type="button" onClick={copyOrderNumber}
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-brand-blue-600 px-4 font-bold text-brand-blue-600">
+              <Copy className="h-5 w-5" aria-hidden /> {copied ? 'Numéro copié' : 'Copier le numéro'}
+            </button>
+            <p className="mt-2 text-sm text-neutral-600">Garde-le : il sert pour le suivi et pour nous écrire sur WhatsApp.</p>
+          </div>
+          <div>
+            <p className="font-black text-neutral-900">Résumé</p>
+            <ul className="mt-2 space-y-1 text-sm text-neutral-700">
+              {order.items.map((item, i) => (
+                <li key={i} className="flex justify-between gap-3">
+                  <span className="min-w-0">{item.productName} x{item.quantity}{item.selectedSize ? ` (taille ${item.selectedSize})` : ''}</span>
+                  <span className="shrink-0 font-semibold">{((item.price + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</span>
+                </li>
+              ))}
+              <li className="flex justify-between gap-3"><span>Livraison</span><span className="font-semibold">{order.shippingCost ? `${order.shippingCost.toLocaleString('fr-FR')} FCFA` : 'Offerte'}</span></li>
+              <li className="flex justify-between gap-3 text-base font-black text-neutral-900"><span>Total</span><span>{order.totalAmount.toLocaleString('fr-FR')} FCFA</span></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-black text-neutral-900">Prochaines étapes</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
+              {order.paymentMethod === 'wave' ? (
+                <>
+                  <li>Paie par Wave si ce n’est pas encore fait, puis confirme sur WhatsApp avec ton numéro de commande.</li>
+                  <li>Ta commande est préparée dès que l’argent est reçu dans notre Wave Business.</li>
+                  <li>On te confirme ensuite la livraison ou le retrait sur WhatsApp.</li>
+                </>
+              ) : order.paymentMethod === 'pickup' ? (
+                <>
+                  <li>On prépare ta commande.</li>
+                  <li>On te prévient sur WhatsApp quand elle est prête à récupérer à Tivaouane Peulh.</li>
+                  <li>Tu paies au retrait.</li>
+                </>
+              ) : (
+                <>
+                  <li>On te confirme la commande et la livraison sur WhatsApp.</li>
+                  <li>Tu paies à la livraison, quand tu reçois ta commande.</li>
+                </>
+              )}
+            </ol>
+          </div>
+          <Button asChild className="h-12 w-full rounded-full bg-brand-green-600 text-base font-bold text-white hover:bg-brand-green-700">
+            <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je suis ${order.customerInfo.fullName}. Ma commande : ${order.id} (${order.totalAmount.toLocaleString('fr-FR')} FCFA).`)}`}>
+              <MessageCircle className="mr-2 h-5 w-5" aria-hidden /> Écrire à la boutique sur WhatsApp
+            </a>
+          </Button>
+          <Button asChild variant="outline" className="h-12 w-full rounded-full font-bold">
+            <Link href="/suivi">Suivre ma commande</Link>
+          </Button>
           <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf || !invoiceRef.current} className="h-12 w-full rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500">
             {isGeneratingPdf ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
             {isGeneratingPdf ? 'Génération...' : 'Télécharger la Facture (PDF)'}
