@@ -18,7 +18,7 @@ export default function BottomNav() {
     { href: '/cart', label: 'Panier', Icon: ShoppingCart, badge: getCartTotalItems(), active: pathname.startsWith('/cart') },
   ];
   return (
-    <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-3 z-40 rounded-[1.75rem] border border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_8px_28px_rgba(22,69,115,0.16)] md:hidden">
       <div className="grid grid-cols-4">
         {items.map(({ href, label, Icon, badge, active }) => (
           <Link key={href} href={href} className={`apple-nav-pill relative m-1 flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold ${active ? 'bg-brand-green-50 text-primary' : 'text-neutral-600'}`}>

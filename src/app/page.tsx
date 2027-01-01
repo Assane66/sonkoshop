@@ -5,11 +5,16 @@ import Link from 'next/link';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
   ArrowRight,
+  Layers,
   MessageCircle,
   PackageOpen,
+  PersonStanding,
+  Shirt,
   ShoppingBag,
+  SlidersHorizontal,
   Smartphone,
   Truck,
+  Wind,
 } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import ProductImage from '@/components/ProductImage';
@@ -144,21 +149,33 @@ export default function HomePage() {
     <div className="bg-white text-neutral-950">
       <div className="container mx-auto px-4 pb-16">
         {/* Recherche visible sur mobile (le header garde la sienne) */}
-        <div className="relative z-30 pt-4 md:hidden">
-          <SearchBar />
+        <div className="relative z-30 flex items-stretch gap-2 pt-4 md:hidden">
+          <div className="min-w-0 flex-1"><SearchBar /></div>
+          <Link href="/products" aria-label="Filtrer les produits" className="apple-pressable flex min-h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-blue-600 text-white">
+            <SlidersHorizontal className="h-5 w-5" aria-hidden />
+          </Link>
         </div>
+        {/* Chips catégories genre catalogue */}
+        {categories.length > 0 && (
+          <nav aria-label="Catégories rapides" className="mt-3 flex gap-2 overflow-x-auto pb-1 md:hidden">
+            <Link href="/products" className="apple-pressable flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white">Tout</Link>
+            {categories.map((c) => (
+              <Link key={c.name} href={`/products?category=${encodeURIComponent(c.name)}`} className="apple-pressable flex min-h-11 shrink-0 items-center rounded-full border border-neutral-300 bg-white px-4 text-sm font-bold text-neutral-900">{c.name}</Link>
+            ))}
+          </nav>
+        )}
 
         {/* Bannière simple et statique, produit réel */}
-        <section className="mt-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-green-50 via-white to-brand-blue-50 ring-1 ring-border md:mt-8">
+        <section className="mt-4 overflow-hidden rounded-[2rem] bg-brand-blue-600 text-white md:mt-8">
           <div className="grid items-center gap-5 p-5 sm:p-8 md:grid-cols-2 md:gap-10 md:p-12">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.25em] text-brand-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.25em] text-white/80">
                 Sonko Shop
               </p>
               <h1 className="mt-2 text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-                Des vêtements simples, au bon prix.
+                Nouveautés Sonko Shop
               </h1>
-              <p className="mt-3 max-w-md text-base text-neutral-600">
+              <p className="mt-3 max-w-md text-base text-white/85">
                 T-shirts, ensembles, joggings et sweats. Prix affichés en FCFA,
                 commande facile sans créer de compte.
               </p>
@@ -171,13 +188,13 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href="/categories"
-                  className="apple-pressable flex min-h-12 items-center rounded-full border border-brand-blue-600 bg-white px-6 text-base font-bold text-brand-blue-600"
+                  className="apple-pressable flex min-h-12 items-center rounded-full border border-white/70 bg-transparent px-6 text-base font-bold text-white"
                 >
                   Catégories
                 </Link>
               </div>
               {products.length > 0 && (
-                <p className="mt-4 text-sm font-semibold text-neutral-500">
+                <p className="mt-4 text-sm font-semibold text-white/75">
                   {products.length} produit{products.length > 1 ? 's' : ''} en boutique
                 </p>
               )}
@@ -235,37 +252,17 @@ export default function HomePage() {
             {isLoading && categories.length === 0 ? (
               <LoadingGrid />
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                {categories.map((category) => (
-                  <Link
-                    key={category.name}
-                    href={`/products?category=${encodeURIComponent(category.name)}`}
-                    className="apple-card block overflow-hidden rounded-3xl border border-border bg-white"
-                  >
-                    <span className="relative block aspect-[4/3] w-full bg-neutral-50">
-                      {category.image && (
-                        <ProductImage
-                          src={category.image}
-                          alt={category.name}
-                          width={600}
-                          sizes="(max-width: 640px) 50vw, 300px"
-                          className="object-contain"
-                          loading="lazy"
-                          originalOnly
-                        />
-                      )}
-                    </span>
-                    <span className="flex items-center justify-between gap-2 px-4 py-3">
-                      <span className="min-w-0">
-                        <span className="block truncate font-bold">{category.name}</span>
-                        <span className="block text-sm text-muted-foreground">
-                          {category.count} produit{category.count > 1 ? 's' : ''}
-                        </span>
-                      </span>
-                      <ArrowRight className="h-5 w-5 shrink-0 text-brand-blue-600" aria-hidden />
-                    </span>
+              <div className="grid grid-cols-4 gap-2 sm:gap-4">
+                {categories.map((category) => {
+                  const Icon = category.name === 'T-shirts' ? Shirt : category.name === 'Ensembles' ? Layers : category.name.startsWith('Jogging') ? PersonStanding : Wind;
+                  return (
+                  <Link key={category.name} href={`/products?category=${encodeURIComponent(category.name)}`} className="apple-card flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-3xl bg-neutral-50 px-2 py-4 text-center ring-1 ring-border">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-blue-600 ring-1 ring-border"><Icon className="h-6 w-6" aria-hidden /></span>
+                    <span className="text-xs font-bold leading-tight text-neutral-900 sm:text-sm">{category.name}</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground">{category.count} produit{category.count > 1 ? 's' : ''}</span>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

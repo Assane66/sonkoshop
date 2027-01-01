@@ -31,38 +31,29 @@ export default async function CategoriesPage() {
         </p>
 
         {categories.length > 0 ? (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {categories.map((category) => (
-              <Link
-                key={category.name}
-                href={`/products?category=${encodeURIComponent(category.name)}`}
-                className="block overflow-hidden rounded-3xl border border-border bg-white"
-              >
-                <span className="relative block aspect-[4/3] w-full bg-neutral-50">
-                  {category.image && (
-                    <ProductImage
-                      src={category.image}
-                      alt={category.name}
-                      width={600}
-                      sizes="(max-width: 640px) 50vw, 300px"
-                      className="object-contain"
-                      loading="lazy"
-                      originalOnly
-                    />
-                  )}
+          <>
+          <nav aria-label="Catégories rapides" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+            <Link href="/products" className="apple-pressable flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white">Tout</Link>
+            {categories.map((c) => (
+              <Link key={c.name} href={`/products?category=${encodeURIComponent(c.name)}`} className="apple-pressable flex min-h-11 shrink-0 items-center rounded-full border border-neutral-300 bg-white px-4 text-sm font-bold text-neutral-900">{c.name}</Link>
+            ))}
+          </nav>
+          <div className="mt-5 space-y-3 sm:space-y-4">
+            {categories.map((category, i) => (
+              <Link key={category.name} href={`/products?category=${encodeURIComponent(category.name)}`} className={`apple-card relative flex min-h-[132px] items-center overflow-hidden rounded-[1.75rem] ring-1 ring-border ${i % 2 === 0 ? 'bg-brand-green-50' : 'bg-brand-blue-50'}`}>
+                <span aria-hidden className="pointer-events-none absolute -left-1 top-1/2 -translate-y-1/2 whitespace-nowrap text-6xl font-black uppercase tracking-tight text-neutral-950/5">{category.name}</span>
+                <span className="relative z-10 min-w-0 flex-1 px-5 py-5">
+                  <span className="block break-words text-xl font-black tracking-tight text-neutral-950">{category.name}</span>
+                  <span className="mt-1 block text-sm font-semibold text-neutral-600">{category.count} produit{category.count > 1 ? 's' : ''}</span>
+                  <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-brand-blue-600 ring-1 ring-border">Voir <ArrowRight className="h-4 w-4" aria-hidden /></span>
                 </span>
-                <span className="flex items-center justify-between gap-2 px-4 py-3">
-                  <span className="min-w-0">
-                    <span className="block truncate font-bold">{category.name}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {category.count} produit{category.count > 1 ? 's' : ''}
-                    </span>
-                  </span>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-brand-blue-600" aria-hidden />
+                <span className="relative block h-[132px] w-32 shrink-0 bg-white/60 sm:w-44">
+                  {category.image && <ProductImage src={category.image} alt={category.name} width={600} sizes="176px" className="object-contain" loading="lazy" originalOnly />}
                 </span>
               </Link>
             ))}
           </div>
+          </>
         ) : (
           <div className="py-16 text-center">
             <PackageOpen className="mx-auto mb-3 h-10 w-10 text-muted-foreground" aria-hidden />

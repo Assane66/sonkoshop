@@ -142,7 +142,7 @@ export default function CartPage() {
 
         <section
           aria-label="Résumé du panier"
-          className="rounded-3xl border border-border bg-white p-5"
+          className="rounded-[1.75rem] border border-border bg-neutral-50 p-5"
         >
           <h2 className="text-lg font-black tracking-tight text-neutral-950">Résumé</h2>
 
@@ -287,7 +287,7 @@ function CartLine({
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
-        <div className="flex items-center gap-2" role="group" aria-label={`Quantité de ${item.name?.trim()}`}>
+        <div className="flex items-center gap-1 rounded-full bg-neutral-50 p-1 ring-1 ring-border" role="group" aria-label={`Quantité de ${item.name?.trim()}`}>
           <button
             type="button"
             aria-label="Diminuer la quantité"

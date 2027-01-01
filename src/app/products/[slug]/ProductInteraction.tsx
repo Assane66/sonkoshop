@@ -383,11 +383,11 @@ export default function ProductInteraction({ product }: { product: Product }) {
             Me prévenir sur WhatsApp quand ça revient
           </a>
         ) : (
-          <div className="mt-6 space-y-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={handleAddToCart}
-              className="apple-pressable flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+              className="apple-pressable flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-green-600 px-3 text-sm font-bold text-white sm:text-base"
             >
               <ShoppingCart className="h-5 w-5" aria-hidden />
               Ajouter au panier
@@ -395,7 +395,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
             <button
               type="button"
               onClick={handleOrderNow}
-              className="apple-pressable flex min-h-14 w-full items-center justify-center rounded-full bg-brand-blue-600 px-5 text-base font-bold text-white"
+              className="apple-pressable flex min-h-14 w-full items-center justify-center rounded-2xl bg-brand-blue-600 px-3 text-sm font-bold text-white sm:text-base"
             >
               Commander maintenant
             </button>
@@ -436,17 +436,15 @@ export default function ProductInteraction({ product }: { product: Product }) {
         {shareMsg && <p role="status" className="mt-2 text-center text-sm font-semibold text-brand-green-700">{shareMsg}</p>}
 
         {product.description?.trim() && (
-          <div className="mt-8">
-            <h2 className="text-lg font-black tracking-tight text-neutral-950">Description</h2>
-            <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-neutral-700">
-              {product.description.trim()}
-            </p>
-          </div>
+          <details open className="mt-8 border-t border-border pt-2">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Description <span aria-hidden className="text-brand-blue-600">⌄</span></summary>
+            <p className="whitespace-pre-line pb-3 text-base leading-relaxed text-neutral-700">{product.description.trim()}</p>
+          </details>
         )}
 
-        <div className="mt-8 rounded-3xl border border-border bg-white p-4">
-          <h2 className="text-lg font-black tracking-tight text-neutral-950">Livraison et paiement</h2>
-          <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-neutral-700">
+        <details className="mt-2 border-t border-border pt-2">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Livraison, paiement et retours <span aria-hidden className="text-brand-blue-600">⌄</span></summary>
+          <ul className="space-y-2.5 pb-3 text-sm leading-relaxed text-neutral-700">
             <li>
               <strong className="text-neutral-950">Livraison :</strong> {formatFCFA(SHIPPING_COST)},
               offerte dès {formatFCFA(FREE_SHIPPING_THRESHOLD)} d&apos;achat.
@@ -479,7 +477,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
               </a>
             </li>
           </ul>
-        </div>
+        </details>
       </div>
     </div>
   );

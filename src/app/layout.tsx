@@ -119,7 +119,7 @@ export default function RootLayout({
           <CartProvider>
             <FavoritesProvider>
               <Header />
-              <main className="flex-grow pb-20 md:pb-0">
+              <main className="flex-grow pb-28 md:pb-0">
                 {children}
               </main>
               <Footer />
