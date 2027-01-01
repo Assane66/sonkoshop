@@ -78,7 +78,7 @@ export default function CartPage() {
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
+            className="apple-pressable mt-6 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
           >
             Voir les produits
           </Link>
@@ -151,7 +151,7 @@ export default function CartPage() {
               type="button"
               aria-pressed={choice === 'livraison'}
               onClick={() => choose('livraison')}
-              className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+              className={`apple-pressable min-h-12 rounded-full border px-3 text-sm font-bold ${
                 choice === 'livraison'
                   ? 'border-brand-green-600 bg-brand-green-600 text-white'
                   : 'border-neutral-300 bg-white text-neutral-900'
@@ -163,7 +163,7 @@ export default function CartPage() {
               type="button"
               aria-pressed={choice === 'retrait'}
               onClick={() => choose('retrait')}
-              className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+              className={`apple-pressable min-h-12 rounded-full border px-3 text-sm font-bold ${
                 choice === 'retrait'
                   ? 'border-brand-green-600 bg-brand-green-600 text-white'
                   : 'border-neutral-300 bg-white text-neutral-900'
@@ -206,13 +206,13 @@ export default function CartPage() {
 
           <Link
             href="/checkout"
-            className="mt-5 flex min-h-14 w-full items-center justify-center rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+            className="apple-pressable mt-5 flex min-h-14 w-full items-center justify-center rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
           >
             Commander
           </Link>
           <Link
             href="/products"
-            className="mt-3 flex min-h-12 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
+            className="apple-pressable mt-3 flex min-h-12 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
           >
             Continuer mes achats
           </Link>

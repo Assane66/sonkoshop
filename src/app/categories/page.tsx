@@ -69,7 +69,7 @@ export default async function CategoriesPage() {
             <p className="font-semibold">Aucune catégorie pour le moment.</p>
             <Link
               href="/products"
-              className="mt-4 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 font-bold text-white"
+              className="apple-pressable mt-4 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 font-bold text-white"
             >
               Voir tous les produits
             </Link>

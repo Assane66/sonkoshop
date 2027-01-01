@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Heart, MessageCircle, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { CheckCircle2, Heart, MessageCircle, Minus, Plus, Share2, ShoppingCart } from 'lucide-react';
 import type { CustomizationData, Product } from '@/types';
 import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
@@ -49,6 +49,24 @@ export default function ProductInteraction({ product }: { product: Product }) {
   const flockingCost = flockable && flockingEnabled ? FLOCKING_COST : 0;
   const lineTotal = (displayPrice + flockingCost) * quantity;
   const favorite = isFavorite(product.id);
+  const [shareMsg, setShareMsg] = useState('');
+  useEffect(() => {
+    try {
+      const key = 'sonko-recently-viewed';
+      const prev = JSON.parse(localStorage.getItem(key) || '[]') as string[];
+      const next = [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 8);
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
+  }, [product.id]);
+  const handleShare = async () => {
+    const url = window.location.href;
+    const title = product.name?.trim() || 'Sonko Shop';
+    try {
+      if (navigator.share) { await navigator.share({ title, text: `${title} — ${formatFCFA(displayPrice)} sur Sonko Shop`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setShareMsg('Lien copié !');
+    } catch { setShareMsg(''); }
+  };
 
   /** Valide taille + flocage, ajoute au panier. Retourne vrai si ajouté. */
   const tryAddToCart = (): boolean => {
@@ -183,7 +201,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                     setSizeError(false);
                     setAdded(false);
                   }}
-                  className={`min-h-12 min-w-12 rounded-full border px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`apple-pressable min-h-12 min-w-12 rounded-full border px-4 text-base font-bold disabled:cursor-not-allowed disabled:opacity-50 ${
                     selectedSize === size
                       ? 'border-brand-green-600 bg-brand-green-600 text-white'
                       : 'border-neutral-300 bg-white text-neutral-900'
@@ -214,7 +232,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                 setQuantity((q) => Math.max(1, q - 1));
                 setAdded(false);
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+              className="apple-pressable flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="h-5 w-5" aria-hidden />
             </button>
@@ -229,7 +247,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                 setQuantity((q) => Math.min(product.stock, q + 1));
                 setAdded(false);
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+              className="apple-pressable flex h-12 w-12 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-5 w-5" aria-hidden />
             </button>
@@ -248,7 +266,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                   setFlockingError(false);
                   setAdded(false);
                 }}
-                className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+                className={`apple-pressable min-h-12 rounded-full border px-3 text-sm font-bold ${
                   !flockingEnabled
                     ? 'border-brand-green-600 bg-brand-green-600 text-white'
                     : 'border-neutral-300 bg-white text-neutral-900'
@@ -263,7 +281,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
                   setFlockingEnabled(true);
                   setAdded(false);
                 }}
-                className={`min-h-12 rounded-full border px-3 text-sm font-bold ${
+                className={`apple-pressable min-h-12 rounded-full border px-3 text-sm font-bold ${
                   flockingEnabled
                     ? 'border-brand-green-600 bg-brand-green-600 text-white'
                     : 'border-neutral-300 bg-white text-neutral-900'
@@ -359,7 +377,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
             href={stockAlertUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+            className="apple-pressable mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
           >
             <MessageCircle className="h-5 w-5" aria-hidden />
             Me prévenir sur WhatsApp quand ça revient
@@ -369,7 +387,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
+              className="apple-pressable flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-5 text-base font-bold text-white"
             >
               <ShoppingCart className="h-5 w-5" aria-hidden />
               Ajouter au panier
@@ -377,7 +395,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
             <button
               type="button"
               onClick={handleOrderNow}
-              className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-blue-600 px-5 text-base font-bold text-white"
+              className="apple-pressable flex min-h-14 w-full items-center justify-center rounded-full bg-brand-blue-600 px-5 text-base font-bold text-white"
             >
               Commander maintenant
             </button>
@@ -403,7 +421,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
           type="button"
           aria-pressed={favorite}
           onClick={() => toggle(product.id)}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
+          className="apple-pressable mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900"
         >
           <Heart
             className={`h-5 w-5 ${favorite ? 'fill-brand-blue-600 text-brand-blue-600' : 'text-neutral-700'}`}
@@ -411,6 +429,11 @@ export default function ProductInteraction({ product }: { product: Product }) {
           />
           {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         </button>
+
+        <button type="button" onClick={handleShare} className="apple-pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-base font-bold text-neutral-900">
+          <Share2 className="h-5 w-5" aria-hidden /> Partager ce produit
+        </button>
+        {shareMsg && <p role="status" className="mt-2 text-center text-sm font-semibold text-brand-green-700">{shareMsg}</p>}
 
         {product.description?.trim() && (
           <div className="mt-8">

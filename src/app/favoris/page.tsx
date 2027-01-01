@@ -72,7 +72,7 @@ export default function FavorisPage() {
           <button
             type="button"
             onClick={() => setReloadCount((n) => n + 1)}
-            className="mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-blue-600 px-6 text-base font-bold text-white"
+            className="apple-pressable mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-blue-600 px-6 text-base font-bold text-white"
           >
             Réessayer
           </button>
@@ -86,7 +86,7 @@ export default function FavorisPage() {
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
+            className="apple-pressable mt-6 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
           >
             Voir les produits
           </Link>
@@ -163,14 +163,14 @@ export default function FavorisPage() {
                     {outOfStock ? (
                       <Link
                         href={productHref(product)}
-                        className="flex min-h-12 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-3 text-sm font-bold text-neutral-900"
+                        className="apple-pressable flex min-h-12 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-3 text-sm font-bold text-neutral-900"
                       >
                         Voir la fiche
                       </Link>
                     ) : sizes.length > 0 ? (
                       <Link
                         href={productHref(product)}
-                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-3 text-sm font-bold text-white"
+                        className="apple-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-3 text-sm font-bold text-white"
                       >
                         <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden />
                         Choisir la taille
@@ -181,7 +181,7 @@ export default function FavorisPage() {
                         onClick={() => {
                           if (addToCart(product, 1, undefined)) setAddedId(product.id);
                         }}
-                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-3 text-sm font-bold text-white"
+                        className="apple-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-3 text-sm font-bold text-white"
                       >
                         <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden />
                         Ajouter au panier

@@ -21,10 +21,10 @@ export default function BottomNav() {
     <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="grid grid-cols-4">
         {items.map(({ href, label, Icon, badge, active }) => (
-          <Link key={href} href={href} className={`relative flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'text-primary' : 'text-neutral-600'}`}>
-            <Icon className="h-6 w-6" />
+          <Link key={href} href={href} className={`apple-nav-pill relative m-1 flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold ${active ? 'bg-brand-green-50 text-primary' : 'text-neutral-600'}`}>
+            <Icon className={`h-6 w-6 ${active ? 'scale-110' : ''}`} strokeWidth={active ? 2.4 : 2} />
             {label}
-            {badge > 0 && <span className="absolute right-[calc(50%-22px)] top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">{badge}</span>}
+            {badge > 0 && <span key={badge} className="apple-badge-pop absolute right-[calc(50%-22px)] top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">{badge}</span>}
           </Link>
         ))}
       </div>

@@ -73,7 +73,7 @@ function LoadingGrid() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="aspect-[3/4] rounded-3xl bg-neutral-100" />
+        <div key={i} className="apple-skeleton aspect-[3/4] rounded-3xl bg-neutral-100" />
       ))}
     </div>
   );
@@ -89,6 +89,10 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+  useEffect(() => {
+    try { setRecentIds(JSON.parse(localStorage.getItem('sonko-recently-viewed') || '[]')); } catch {}
+  }, []);
 
   useEffect(() => {
     const q = query(collection(db, 'products'), orderBy('name', 'asc'), limit(300));
@@ -135,6 +139,7 @@ export default function HomePage() {
     [products],
   );
 
+  const recentlyViewed = recentIds.map((id) => products.find((p) => p.id === id)).filter(Boolean) as Product[];
   return (
     <div className="bg-white text-neutral-950">
       <div className="container mx-auto px-4 pb-16">
@@ -160,13 +165,13 @@ export default function HomePage() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href="/products"
-                  className="flex min-h-12 items-center gap-2 rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
+                  className="apple-pressable flex min-h-12 items-center gap-2 rounded-full bg-brand-green-600 px-6 text-base font-bold text-white"
                 >
                   Découvrir <ArrowRight className="h-5 w-5" aria-hidden />
                 </Link>
                 <Link
                   href="/categories"
-                  className="flex min-h-12 items-center rounded-full border border-brand-blue-600 bg-white px-6 text-base font-bold text-brand-blue-600"
+                  className="apple-pressable flex min-h-12 items-center rounded-full border border-brand-blue-600 bg-white px-6 text-base font-bold text-brand-blue-600"
                 >
                   Catégories
                 </Link>
@@ -235,7 +240,7 @@ export default function HomePage() {
                   <Link
                     key={category.name}
                     href={`/products?category=${encodeURIComponent(category.name)}`}
-                    className="block overflow-hidden rounded-3xl border border-border bg-white"
+                    className="apple-card block overflow-hidden rounded-3xl border border-border bg-white"
                   >
                     <span className="relative block aspect-[4/3] w-full bg-neutral-50">
                       {category.image && (
@@ -302,6 +307,13 @@ export default function HomePage() {
               linkLabel="Voir tout"
             />
             <ProductGrid products={promotions} />
+          </section>
+        )}
+
+        {recentlyViewed.length > 0 && (
+          <section className="pt-10 md:pt-14">
+            <SectionHeader title="Récemment vus" text="Les produits que tu as regardés sur ce téléphone." />
+            <ProductGrid products={recentlyViewed.slice(0, 4)} />
           </section>
         )}
 

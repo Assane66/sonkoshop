@@ -212,7 +212,7 @@ export default function ProductsPageContent({
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Rechercher un produit, une catégorie…"
             aria-label="Rechercher un produit ou une catégorie"
-            className="min-h-12 w-full rounded-full border border-border bg-white py-3 pl-12 pr-12 text-base text-neutral-900 outline-none placeholder:text-muted-foreground focus:border-brand-green-600 focus:ring-2 focus:ring-brand-green-600/30"
+            className="apple-pressable min-h-12 w-full rounded-full border border-border bg-white py-3 pl-12 pr-12 text-base text-neutral-900 outline-none placeholder:text-muted-foreground focus:border-brand-green-600 focus:ring-2 focus:ring-brand-green-600/30"
           />
           {search && (
             <button
@@ -293,7 +293,7 @@ export default function ProductsPageContent({
                   value={sortBy}
                   onChange={(event) => setSortBy(event.target.value as SortKey)}
                   aria-label="Trier les produits"
-                  className="min-h-12 rounded-full border border-border bg-white px-4 text-base font-semibold text-neutral-900 outline-none focus:border-brand-blue-600"
+                  className="apple-pressable min-h-12 rounded-full border border-border bg-white px-4 text-base font-semibold text-neutral-900 outline-none focus:border-brand-blue-600"
                 >
                   <option value="relevance">Pertinence</option>
                   <option value="newest">Plus récents</option>
@@ -342,7 +342,7 @@ export default function ProductsPageContent({
                     <button
                       type="button"
                       onClick={clearAll}
-                      className="mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 font-bold text-white"
+                      className="apple-pressable mt-5 inline-flex min-h-12 items-center rounded-full bg-brand-green-600 px-6 font-bold text-white"
                     >
                       Effacer les filtres
                     </button>
@@ -358,7 +358,7 @@ export default function ProductsPageContent({
                     </div>
                     <Link
                       href="/categories"
-                      className="mt-6 flex min-h-12 items-center justify-center rounded-full border border-brand-blue-600 px-6 font-bold text-brand-blue-600"
+                      className="apple-pressable mt-6 flex min-h-12 items-center justify-center rounded-full border border-brand-blue-600 px-6 font-bold text-brand-blue-600"
                     >
                       Voir les catégories
                     </Link>

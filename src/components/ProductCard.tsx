@@ -35,7 +35,7 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white">
+    <div className="apple-card relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-white">
       <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10" />
       <Link href={productHref(product)} className="block" aria-label={`Voir ${product.name?.trim() || 'ce produit'}`}>
         <span className="relative block aspect-square w-full overflow-hidden bg-neutral-50">
@@ -53,11 +53,15 @@ export default function ProductCard({ product }: { product: Product }) {
               -{discountPercent}%
             </span>
           )}
-          {outOfStock && (
+          {outOfStock ? (
             <span className="absolute bottom-2 left-2 rounded-full bg-neutral-900 px-2.5 py-1 text-xs font-bold text-white">
               Épuisé
             </span>
-          )}
+          ) : product.stock <= 3 ? (
+            <span className="absolute bottom-2 left-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-brand-green-700 ring-1 ring-border">
+              Plus que {product.stock}
+            </span>
+          ) : null}
         </span>
         <span className="block px-3 pt-3 sm:px-4">
           <span className="block truncate text-[11px] font-bold uppercase tracking-wider text-brand-blue-600">
@@ -87,7 +91,7 @@ export default function ProductCard({ product }: { product: Product }) {
         {hasSizes && !outOfStock ? (
           <Link
             href={productHref(product)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue-600 px-4 text-sm font-bold text-white sm:text-base"
+            className="apple-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue-600 px-4 text-sm font-bold text-white sm:text-base"
           >
             Choisir la taille
           </Link>
@@ -96,7 +100,7 @@ export default function ProductCard({ product }: { product: Product }) {
             type="button"
             onClick={handleAddToCart}
             disabled={outOfStock}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600 sm:text-base"
+            className="apple-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-600 sm:text-base"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden />
             {outOfStock ? 'Épuisé' : 'Ajouter au panier'}

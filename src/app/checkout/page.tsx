@@ -257,7 +257,7 @@ export default function CheckoutPage() {
       <div className="container mx-auto max-w-lg px-4 py-12 text-center">
         <h1 className="text-2xl font-black text-neutral-900">Ton panier est vide</h1>
         <p className="mt-2 text-neutral-600">Ajoute un produit avant de commander.</p>
-        <Link href="/products" className="mt-6 flex min-h-12 items-center justify-center rounded-full bg-brand-green-600 px-6 font-bold text-white">
+        <Link href="/products" className="apple-pressable mt-6 flex min-h-12 items-center justify-center rounded-full bg-brand-green-600 px-6 font-bold text-white">
           Voir la boutique
         </Link>
       </div>
@@ -296,11 +296,11 @@ export default function CheckoutPage() {
           <h2 className="text-lg font-black text-neutral-900">2. Livraison ou retrait</h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => setMode('livraison')} aria-pressed={mode === 'livraison'}
-              className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'livraison' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
+              className={`apple-pressable flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'livraison' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
               <Truck className="h-5 w-5" aria-hidden /> Livraison
             </button>
             <button type="button" onClick={() => setMode('retrait')} aria-pressed={mode === 'retrait'}
-              className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'retrait' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
+              className={`apple-pressable flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-3 font-bold ${mode === 'retrait' ? 'border-brand-blue-600 bg-brand-blue-600 text-white' : 'border-neutral-300 bg-white text-neutral-900'}`}>
               <Store className="h-5 w-5" aria-hidden /> Retrait
             </button>
           </div>
@@ -387,7 +387,7 @@ export default function CheckoutPage() {
         </section>
 
         <button type="submit" disabled={isProcessing}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-6 text-base font-bold text-white disabled:opacity-60">
+          className="apple-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green-600 px-6 text-base font-bold text-white disabled:opacity-60">
           {isProcessing && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
           {isProcessing ? 'Envoi de la commande…' : `Confirmer la commande — ${fmt(grandTotal)}`}
         </button>
