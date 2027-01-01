@@ -163,7 +163,8 @@ export default function HomePage() {
         )}
 
         {/* Bannière simple et statique, produit réel */}
-        <section className="mt-4 overflow-hidden rounded-[2rem] bg-brand-blue-600 text-white md:mt-8">
+        <section className="apple-hero-glow relative mt-4 overflow-hidden rounded-[2rem] text-white md:mt-8">
+          <span aria-hidden className="pointer-events-none absolute -right-4 top-2 select-none text-[7rem] font-black leading-none tracking-tighter text-white/10 sm:text-[10rem]">SONKO</span>
           <div className="grid items-center gap-5 p-5 sm:p-8 md:grid-cols-2 md:gap-10 md:p-12">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.25em] text-white/80">
@@ -205,6 +206,15 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Bandeau vivant signature */}
+        <div aria-hidden className="mt-5 overflow-hidden rounded-full bg-brand-green-600 py-2.5 text-white">
+          <div className="apple-marquee-track flex w-max whitespace-nowrap text-sm font-black uppercase tracking-[0.2em]">
+            {[0,1].map((n) => (
+              <span key={n} className="pr-2">T-shirts ✦ Ensembles ✦ Jogging et Pantalons ✦ Sweats ✦ Prix en FCFA ✦ Commande sans compte ✦&nbsp;</span>
+            ))}
+          </div>
+        </div>
 
         {hasError && products.length === 0 && (
           <section className="py-14 text-center">

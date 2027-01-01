@@ -85,10 +85,18 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
         key={product.id}
         href={productHref(product)}
         onClick={(e) => { if (swiped.current) { e.preventDefault(); swiped.current = false; } }}
-        className="apple-hero-slide block overflow-hidden rounded-3xl bg-white ring-1 ring-border"
+        className="apple-hero-slide relative block overflow-hidden rounded-[2rem] bg-white ring-1 ring-border"
         aria-label={`Voir ${product.name?.trim() || 'ce produit'}`}
       >
-        <span className="relative block aspect-square w-full product-photo-bg">
+        <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
+          <span aria-hidden className="pointer-events-none absolute left-3 top-3 z-10 flex h-20 w-20 items-center justify-center">
+            <svg viewBox="0 0 100 100" className="apple-spin-slow absolute inset-0 h-full w-full text-brand-blue-600">
+              <defs><path id="sonko-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+              <text fontSize="11.5" fontWeight="800" letterSpacing="2.5" fill="currentColor"><textPath href="#sonko-circle">SONKO SHOP • DAKAR • SONKO SHOP •</textPath></text>
+            </svg>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green-600 text-sm font-black text-white">S</span>
+          </span>
+          <span className="apple-float absolute inset-0 block">
           <ProductImage
             src={product.imageUrls[0]}
             alt={product.name?.trim() || 'Produit Sonko Shop'}
@@ -98,10 +106,11 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
             className="object-contain"
             priority
           />
+          </span>
         </span>
         <span className="flex items-center justify-between gap-3 px-4 py-3">
           <span className="min-w-0 truncate font-semibold text-neutral-950">{product.name?.trim()}</span>
-          <span className="shrink-0 text-lg font-black text-brand-green-700">
+          <span className="shrink-0 rounded-full bg-brand-green-600 px-3 py-1.5 text-base font-black text-white">
             {formatFCFA(getProductPricing(product).displayPrice)}
           </span>
         </span>

@@ -346,7 +346,7 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
     -webkit-backdrop-filter: none !important;
   }
   /* Hors liste blanche, aucune animation mobile heritee. */
-  *:not(.apple-page-enter):not(.apple-rise):not(.apple-heart-pop):not(.apple-badge-pop):not(.apple-skeleton):not(.apple-product-photo):not(.apple-product-rise):not(.apple-size-pop):not(.apple-qty-pop):not(.apple-hero-slide):not(.apple-zoom-open):not(.apple-added-pop):not(.apple-check-pop) {
+  *:not(.apple-page-enter):not(.apple-rise):not(.apple-heart-pop):not(.apple-badge-pop):not(.apple-skeleton):not(.apple-product-photo):not(.apple-product-rise):not(.apple-size-pop):not(.apple-qty-pop):not(.apple-hero-slide):not(.apple-zoom-open):not(.apple-added-pop):not(.apple-check-pop):not(.apple-float):not(.apple-spin-slow):not(.apple-marquee-track) {
     animation: none !important;
   }
   *:not(.apple-pressable):not(.apple-card):not(.apple-nav-pill):not(.apple-thumb):not(.apple-chevron):not(.apple-hero-dot):not(.apple-zoom-img):not(.apple-nav-slider):not(.apple-nav-icon) {
@@ -359,4 +359,18 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
   .apple-accordion[open] > *:not(summary) { animation: none !important; }
   .apple-pressable,.apple-card,.apple-nav-pill,.apple-thumb,.apple-hero-dot,.apple-zoom-img,.apple-nav-slider,.apple-nav-icon,.apple-accordion > summary .apple-chevron { transition: none !important; }
   .apple-pressable:active,.apple-card:active,.apple-nav-pill:active { transform: none !important; }
+}
+
+/* Signature Sonko (carte blanche Lele 2027-01-01) : art vivant mais propre.
+   Transform/opacity seulement, aucun blur mobile, aucune ombre lourde. */
+.apple-float { animation: apple-float 3.4s ease-in-out infinite alternate; }
+@keyframes apple-float { from { transform: translateY(0) rotate(-.4deg); } to { transform: translateY(-9px) rotate(.4deg); } }
+.apple-spin-slow { animation: apple-spin 16s linear infinite; }
+@keyframes apple-spin { to { transform: rotate(360deg); } }
+.apple-marquee-track { animation: apple-marquee 22s linear infinite; }
+@keyframes apple-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.apple-hero-glow { background: radial-gradient(420px 300px at 85% 10%, rgba(37,109,7,.55), transparent 65%), radial-gradient(380px 280px at 5% 95%, rgba(255,255,255,.16), transparent 60%), linear-gradient(135deg, #164573 0%, #123a61 55%, #1d5c06 130%); }
+.apple-price-underline { background-image: linear-gradient(currentColor,currentColor); background-size: 100% 4px; background-repeat: no-repeat; background-position: 0 96%; }
+@media (prefers-reduced-motion: reduce) {
+  .apple-float,.apple-spin-slow,.apple-marquee-track { animation: none !important; }
 }

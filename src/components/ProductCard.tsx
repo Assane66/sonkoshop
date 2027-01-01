@@ -75,7 +75,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           <span className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-base font-black text-neutral-950 sm:text-lg">
+            <span className="rounded-full bg-brand-green-50 px-2.5 py-1 text-base font-black text-brand-green-700 sm:text-lg">
               {formatFCFA(displayPrice)}
             </span>
             {isPromo && originalPrice !== null && (
