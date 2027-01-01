@@ -8,6 +8,8 @@ import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
 import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { FavoritesProvider } from '@/context/FavoritesContext';
+import BottomNav from '@/components/layout/BottomNav';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -107,13 +109,15 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>
         <AuthProvider>
           <CartProvider>
-            <Header />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
-            <WhatsAppFloat />
-            <Toaster />
+            <FavoritesProvider>
+              <Header />
+              <main className="flex-grow pb-20 md:pb-0">
+                {children}
+              </main>
+              <Footer />
+              <BottomNav />
+              <Toaster />
+            </FavoritesProvider>
           </CartProvider>
         </AuthProvider>
       </body>

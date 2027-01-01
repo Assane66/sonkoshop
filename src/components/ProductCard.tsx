@@ -9,6 +9,7 @@ import { ShoppingCart, CheckCircle, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
 import ProductImage from '@/components/ProductImage';
+import FavoriteButton from '@/components/FavoriteButton';
 import { getProductPricing, productHref } from '@/lib/product-utils';
 
 interface ProductCardProps {
@@ -46,8 +47,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   const productLink = productHref(product);
 
   return (
-    <Link href={productLink} className="block group h-full">
-      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-brand-blue-600/40 transition-all duration-300 hover:shadow-2xl">
+    <div className="relative h-full">
+      <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3" />
+      <div className="flex h-full flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border">
+       <Link href={productLink} className="block group">
         {/* Image Container */}
         <div className="product-stage relative w-full aspect-square overflow-hidden">
           <ProductImage
@@ -55,7 +58,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             alt={product.name}
             width={600}
             sizes="(max-width: 640px) 50vw, (max-width: 1200px) 50vw, 33vw"
-            className="product-shadow object-contain transition-transform duration-500 group-hover:scale-105 p-2"
+            className="product-shadow object-contain p-2"
             loading="lazy"
           />
 
@@ -75,7 +78,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Stock Overlay */}
           {product.stock === 0 && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <Badge variant="destructive" className="text-base px-4 py-2 font-semibold">
                 Épuisé
               </Badge>
@@ -113,9 +116,11 @@ export default function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
 
-          {/* Add to Cart Button */}
+        </div>
+       </Link>
+        <div className="px-3 pb-3 sm:px-4 sm:pb-4">
           <Button
-            className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[48px] w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
             disabled={product.stock === 0}
           >
@@ -124,6 +129,6 @@ export default function ProductCard({ product }: ProductCardProps) {
           </Button>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
