@@ -1,0 +1,200 @@
+[
+  {
+    "name": "T-shirt",
+    "description": "T-shirt uni, simple et propre, disponible en plusieurs couleurs : blanc, noir, rouge et violet. Léger et confortable pour tous les jours. Commande vite sur Sonko Shop.",
+    "price": 3000,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771370/browser-download-20270101T023639.536215836Z-18-WhatsApp_Image_2026-12-22_at_10.28.20_gt5es0.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771371/browser-download-20270101T023651.970777644Z-19-WhatsApp_Image_2026-12-22_at_10.28.19_xyjeoc.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771371/browser-download-20270101T023705.221238556Z-20-WhatsApp_Image_2026-12-22_at_10.28.18_jzkefl.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771372/browser-download-20270101T023718.006130898Z-21-WhatsApp_Image_2026-12-22_at_10.28.17_vz6rnd.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "T-shirt Logo",
+    "description": "T-shirt avec petit logo sur la poitrine, disponible en rose, rouge, bleu et noir. Coupe propre et confortable pour tous les jours. Commande vite sur Sonko Shop.",
+    "price": 3500,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771362/browser-download-20270101T023335.027476595Z-10-WhatsApp_Image_2026-12-22_at_15.28.44_htr31j.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771363/browser-download-20270101T023347.555501969Z-11-WhatsApp_Image_2026-12-22_at_15.28.44_o2yjgm.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771364/browser-download-20270101T023359.875303219Z-12-WhatsApp_Image_2026-12-22_at_15.28.43_gnjicl.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771365/browser-download-20270101T023413.887743168Z-13-WhatsApp_Image_2026-12-22_at_15.28.40_jfkmgw.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Sweat à Capuche",
+    "description": "Sweat à capuche avec poche kangourou, disponible en noir, crème, blanc et gris. Chaud et confortable. Commande vite sur Sonko Shop.",
+    "price": 4500,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771358/browser-download-20270101T023245.752843640Z-6-WhatsApp_Image_2026-12-23_at_20.02.08_rjjzcb.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771359/browser-download-20270101T023256.581295919Z-7-WhatsApp_Image_2026-12-23_at_20.02.09_aw8gqt.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771360/browser-download-20270101T023307.914340737Z-8-WhatsApp_Image_2026-12-23_at_20.02.09_l96xk8.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771361/browser-download-20270101T023321.041322308Z-9-WhatsApp_Image_2026-12-23_at_20.02.43_jjdl6i.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Sweat à Capuche Logo",
+    "description": "Sweat à capuche avec logo sur la poitrine, disponible en blanc, noir et bleu marine. Chaud, propre et confortable. Commande vite sur Sonko Shop.",
+    "price": 5000,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771369/browser-download-20270101T023604.960014164Z-17-WhatsApp_Image_2026-12-22_at_12.05.11_npkn2y.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771366/browser-download-20270101T023459.290433755Z-14-WhatsApp_Image_2026-12-22_at_15.00.55_d3bpfh.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771367/browser-download-20270101T023524.709447709Z-15-WhatsApp_Image_2026-12-22_at_15.00.56_gzrtgi.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771368/browser-download-20270101T023541.169087001Z-16-WhatsApp_Image_2026-12-22_at_15.00.53_d2dr8m.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Pantalon Cargo",
+    "description": "Pantalon cargo à cordon avec poches sur les côtés et bandes blanches, disponible en noir, camel, crème et gris. Tailles 30 à 36. Commande vite sur Sonko Shop.",
+    "price": 5500,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "36"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771377/browser-download-20270101T023855.999609437Z-26-WhatsApp_Image_2026-12-30_at_14.54.33_nigrpc.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771378/browser-download-20270101T023913.108302109Z-27-WhatsApp_Image_2026-12-30_at_14.54.32_kj0qhd.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771379/browser-download-20270101T023928.245238562Z-28-WhatsApp_Image_2026-12-30_at_14.54.33_ak1nup.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771380/browser-download-20270101T023943.550299506Z-29-WhatsApp_Image_2026-12-30_at_14.54.36_eesphg.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Pantalon Large",
+    "description": "Pantalon large à cordon avec inscription sur le côté, disponible en crème, camel, noir et violet. Tailles 30 à 36. Commande vite sur Sonko Shop.",
+    "price": 5500,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "36"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771373/browser-download-20270101T023743.453228391Z-22-WhatsApp_Image_2026-12-31_at_11.03.20_zzwpo0.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771374/browser-download-20270101T023757.853689556Z-23-WhatsApp_Image_2026-12-31_at_11.03.20_fpfke7.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771375/browser-download-20270101T023824.812062176Z-24-WhatsApp_Image_2026-12-31_at_11.03.19_qru82v.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771376/browser-download-20270101T023840.516406533Z-25-WhatsApp_Image_2026-12-31_at_11.03.19_dqv1vg.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Ensemble T-shirt et Pantalon",
+    "description": "Ensemble deux pièces : t-shirt et pantalon assortis, disponible en blanc, gris, turquoise et marine. Coupe confortable, style propre au quotidien. Commande vite sur Sonko Shop.",
+    "price": 7000,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "XL",
+      "XXL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771352/browser-download-20270101T023047.943197367Z-0-WhatsApp_Image_2026-12-24_at_12.15.15_tnbrbv.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771353/browser-download-20270101T023104.087732572Z-1-WhatsApp_Image_2026-12-24_at_12.15.16_a66xoe.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771381/browser-download-20270101T024001.745887545Z-30-WhatsApp_Image_2026-12-29_at_18.03.48_n6zww0.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771382/browser-download-20270101T024017.874106716Z-31-WhatsApp_Image_2026-12-29_at_18.03.47_qledui.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Ensemble Jogging Casablanca",
+    "description": "Ensemble jogging deux pièces : sweat à capuche et pantalon assortis, disponible en gris, beige, noir et blanc. Chaud et confortable. Commande vite sur Sonko Shop.",
+    "price": 8000,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "XL",
+      "XXL",
+      "3XL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771384/browser-download-20270101T024050.561065967Z-33-WhatsApp_Image_2026-12-28_at_22.58.44_q0pfsp.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771385/browser-download-20270101T024107.623702624Z-34-WhatsApp_Image_2026-12-28_at_22.58.45_tkk3lr.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771386/browser-download-20270101T024124.786902503Z-35-WhatsApp_Image_2026-12-28_at_22.58.46_nr6c7o.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771383/browser-download-20270101T024034.001947019Z-32-WhatsApp_Image_2026-12-28_at_22.59.01_yfwziy.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  },
+  {
+    "name": "Ensemble Jogging Trapstar",
+    "description": "Ensemble jogging deux pièces : sweat à capuche et pantalon assortis, disponible en blanc, noir et gris. Coton, chaud et confortable. Commande vite sur Sonko Shop.",
+    "price": 9000,
+    "category": "Mode",
+    "stock": 5,
+    "sizes": [
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "imageUrls": [
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771354/browser-download-20270101T023134.684436211Z-2-WhatsApp_Image_2026-12-25_at_11.14.38_afihuz.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771355/browser-download-20270101T023147.814783868Z-3-WhatsApp_Image_2026-12-25_at_11.14.39_ykdyjv.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771356/browser-download-20270101T023207.331172904Z-4-WhatsApp_Image_2026-12-25_at_11.14.42_hl2arm.jpg",
+      "https://res.cloudinary.com/dm6yuokre/image/upload/v1798771357/browser-download-20270101T023222.084274598Z-5-WhatsApp_Image_2026-12-25_at_11.14.42_l1im96.jpg"
+    ],
+    "featured": false,
+    "isBonPlan": false,
+    "isActive": true
+  }
+]
