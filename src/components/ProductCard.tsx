@@ -46,7 +46,6 @@ export default function ProductCard({ product }: { product: Product }) {
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
             className="object-contain"
             loading="lazy"
-            originalOnly
           />
           {isPromo && (
             <span className="absolute left-2 top-2 rounded-full bg-brand-blue-600 px-2.5 py-1 text-xs font-bold text-white">

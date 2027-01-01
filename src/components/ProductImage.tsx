@@ -56,8 +56,6 @@ export default function ProductImage({
     () => hasCutout && cutoutReadyCache.has(cutoutUrl),
   );
   const [originalFailed, setOriginalFailed] = useState(false);
-  // Évite le conflit transition-transform (hover cartes) / opacity (fondu).
-  const baseClass = (className || '').replace('transition-transform', 'transition-[opacity,transform]');
   const wrapRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -125,33 +123,22 @@ export default function ProductImage({
     };
   }, [cutoutUrl, hasCutout, priority, loading]);
 
+  // Une seule couche : bascule directe originale -> détourée quand prête,
+  // aucun fondu double couche (suspect des traînées au scroll mobile).
   return (
     <span ref={wrapRef} className="absolute inset-0 block">
       <Image
-        src={originalFailed ? src : originalUrl}
+        src={hasCutout && cutoutReady ? cutoutUrl : originalFailed ? src : originalUrl}
         alt={alt}
         fill
         sizes={sizes}
-        className={originalOnly ? className : `${baseClass} ${baseClass.includes('transition-[') ? '' : 'transition-opacity'} duration-500 ${cutoutReady ? 'opacity-0' : 'opacity-100'}`}
+        className={className}
         priority={priority}
         loading={priority ? undefined : loading}
         draggable={draggable}
         unoptimized
         onError={() => { if (!originalFailed) setOriginalFailed(true); }}
       />
-      {hasCutout && cutoutReady && (
-        <Image
-          src={cutoutUrl}
-          alt=""
-          aria-hidden
-          fill
-          sizes={sizes}
-          className={`${baseClass} animate-fade-in`}
-          loading="eager"
-          draggable={draggable}
-          unoptimized
-        />
-      )}
     </span>
   );
 }

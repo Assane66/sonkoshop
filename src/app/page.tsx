@@ -216,7 +216,6 @@ export default function HomePage() {
                       sizes="(max-width: 768px) 92vw, 520px"
                       className="object-contain"
                       priority
-                      originalOnly
                     />
                   </span>
                   <span className="flex items-center justify-between gap-3 px-4 py-3">

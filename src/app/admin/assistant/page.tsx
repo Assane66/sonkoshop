@@ -95,6 +95,7 @@ export default function AdminAssistantPage() {
   const [aiStatus, setAiStatus] = useState<'idle' | 'loading' | 'done' | 'not-configured' | 'error'>('idle');
   const [aiMessage, setAiMessage] = useState('');
   const [aiSuggested, setAiSuggested] = useState(false);
+  const [showCutout, setShowCutout] = useState(true);
   /** Champs tapés à la main par Lélé : l'IA ne les écrase jamais. */
   const manualFieldsRef = useRef<Set<string>>(new Set());
   /** Dernière photo déjà analysée automatiquement (évite les boucles). */
@@ -666,6 +667,11 @@ export default function AdminAssistantPage() {
             )}
 
             {/* Aperçu type fiche client : photo détourée sur scène sombre. */}
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Aperçu photo">
+              <button type="button" aria-pressed={showCutout} onClick={() => setShowCutout(true)} className={`min-h-11 rounded-full px-4 text-sm font-bold ${showCutout ? 'bg-brand-green-600 text-white' : 'border border-neutral-300 bg-white text-neutral-900'}`}>Arrière-plan supprimé</button>
+              <button type="button" aria-pressed={!showCutout} onClick={() => setShowCutout(false)} className={`min-h-11 rounded-full px-4 text-sm font-bold ${!showCutout ? 'bg-brand-blue-600 text-white' : 'border border-neutral-300 bg-white text-neutral-900'}`}>Photo originale</button>
+              <span className="text-sm text-muted-foreground">Le détourage peut prendre quelques secondes. Sur la fiche client mobile, la photo originale reste affichée pour éviter les traînées au défilement.</span>
+            </div>
             <div className="overflow-hidden rounded-3xl bg-neutral-950 text-white">
               <div className="product-stage-dark relative aspect-[4/3] sm:aspect-[16/9]">
                 {mainPhoto?.cloudUrl ? (
@@ -676,6 +682,7 @@ export default function AdminAssistantPage() {
                     sizes="(max-width: 640px) 100vw, 720px"
                     className="product-shadow object-contain p-4"
                     loading="eager"
+                    originalOnly={!showCutout}
                   />
                 ) : mainPhoto ? (
                   <Image
