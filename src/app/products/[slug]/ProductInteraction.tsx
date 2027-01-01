@@ -201,9 +201,15 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             </div>
           )}
 
-          <Separator />
-
-          <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
+          {/* Un seul prix sur la fiche (demande de Lélé) : le total ne
+              s'affiche que s'il diffère du prix de base (quantité > 1
+              ou flocage), sinon il répéterait le même montant. */}
+          {totalCartPrice !== basePrice && (
+            <>
+              <Separator />
+              <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
+            </>
+          )}
           <div className="mt-4">
             <StockAlert productName={product.name} stock={product.stock} />
           </div>
