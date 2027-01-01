@@ -11,6 +11,10 @@ export default function FaqPage() {
         <p>Non. Tu donnes seulement ton nom, ton téléphone et, en livraison, ton adresse. On confirme avec toi sur WhatsApp.</p>
       </section>
       <section>
+        <h2>Quels sont les horaires de la boutique ?</h2>
+        <p>La boutique est ouverte tous les jours de 10h à 23h. Tu peux commander sur le site à tout moment, on confirme avec toi sur WhatsApp pendant les horaires d’ouverture.</p>
+      </section>
+      <section>
         <h2>Comment choisir ma taille ?</h2>
         <p>Sur la fiche du produit, touche ta taille avant d’ajouter au panier. Si un produit a des tailles, le bouton de la liste t’envoie d’abord choisir la taille : on ne devine jamais à ta place.</p>
       </section>

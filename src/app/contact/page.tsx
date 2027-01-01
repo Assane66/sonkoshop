@@ -16,6 +16,10 @@ export default function ContactPage() {
         <p>Tivaouane Peulh, Rufisque, Dakar, Sénégal. Pour un retrait, commande d’abord sur le site : on te prévient sur WhatsApp quand ta commande est prête.</p>
       </section>
       <section>
+        <h2>Horaires</h2>
+        <p>Ouvert tous les jours de 10h à 23h.</p>
+      </section>
+      <section>
         <h2>Suivi de commande</h2>
         <p>Avec ton numéro de commande et ton téléphone, sur la page <a className="font-bold text-brand-blue-600" href="/suivi">Suivi de commande</a>.</p>
       </section>

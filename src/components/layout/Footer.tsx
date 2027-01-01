@@ -160,6 +160,7 @@ export default function Footer() {
               </li>
               <li><a href="https://wa.me/221787596518" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp : 78 759 65 18</a></li>
               <li><a href="https://wa.me/221784513633" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp : 78 451 36 33</a></li>
+              <li><span className={linkClass}>Horaires : tous les jours, 10h à 23h</span></li>
             </ul>
           </div>
 

@@ -106,6 +106,7 @@ export default function RootLayout({
     "paymentAccepted": "Wave, espèces",
     "address": { "@type": "PostalAddress", "addressLocality": "Tivaouane Peulh, Rufisque", "addressRegion": "Dakar", "addressCountry": "SN" },
     "areaServed": ["Tivaouane Peulh", "Rufisque", "Dakar", "Sénégal"],
+    "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "23:00" },
     "sameAs": ["https://www.facebook.com/sonkoshop.sn"],
     "contactPoint": [
       { "@type": "ContactPoint", "telephone": "+221 78 759 65 18", "contactType": "sales", "areaServed": "SN", "availableLanguage": ["fr"] },
