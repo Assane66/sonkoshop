@@ -26,15 +26,15 @@ export default function AboutPage() {
               Bien plus qu’une simple boutique : c’est une aventure humaine, née de la passion, de l’amitié et d’une vision commune.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <span className="rounded-2xl bg-neutral-800 px-4 py-3">
+              <span className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
                 <span className="block text-2xl font-black leading-none">2023</span>
                 <span className="mt-1 block text-xs font-semibold uppercase tracking-widest text-white/60">Année de création</span>
               </span>
-              <span className="rounded-2xl bg-neutral-800 px-4 py-3">
+              <span className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
                 <span className="block text-2xl font-black leading-none">Tivaouane Peulh</span>
                 <span className="mt-1 block text-xs font-semibold uppercase tracking-widest text-white/60">Notre boutique</span>
               </span>
-              <span className="rounded-2xl bg-neutral-800 px-4 py-3">
+              <span className="rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
                 <span className="block text-2xl font-black leading-none text-brand-green-400">Partout</span>
                 <span className="mt-1 block text-xs font-semibold uppercase tracking-widest text-white/60">Livraison au Sénégal</span>
               </span>
@@ -71,7 +71,7 @@ export default function AboutPage() {
             {categories.map((category, index) => (
               <div
                 key={category}
-                className="stagger-item rounded-2xl border border-border bg-background px-4 py-5 font-bold shadow-sm"
+                className="stagger-item rounded-2xl border border-border bg-background px-4 py-5 font-bold shadow-sm transition-transform duration-300 hover:-translate-y-1"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
                 {category}
@@ -102,7 +102,7 @@ export default function AboutPage() {
 
         <section className="immersive-hero-band stagger-item px-6 py-10 text-center sm:px-10" style={{ animationDelay: '180ms' }}>
           <div className="relative">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-neutral-800 text-brand-blue-400 ring-8 ring-white/5">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-white/10 text-brand-blue-400 ring-8 ring-white/5">
               <MapPin className="h-7 w-7" />
             </span>
             <h2 className="mb-3 mt-5 text-2xl font-black tracking-tight">Où nous trouver</h2>

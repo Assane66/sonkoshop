@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Loader2, Truck, Store, Banknote, Tag } from 'lucide-react';
+import { Loader2, Truck, Store, Edit, Tag } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
@@ -27,20 +27,18 @@ import WaveLogo from '@/components/WaveLogo';
 const checkoutFormSchema = z.object({
   fullName: z.string().min(3, "Le nom complet est requis (minimum 3 caractères).").optional(),
   phone: z.string().min(9, { message: "Le numéro de téléphone doit contenir au moins 9 chiffres." }).optional(),
-  deliveryMethod: z.enum(['delivery', 'pickup'], {
-    required_error: "Choisis livraison ou retrait en boutique."
-  }),
-  paymentMethod: z.enum(['cod', 'wave', 'onsite'], {
+  paymentMethod: z.enum(['cod', 'wave', 'pickup'], {
     required_error: "Vous devez sélectionner une méthode de paiement."
   }),
   address: z.string().optional(),
 }).refine(data => {
-  const identityOk = !!data.fullName && data.fullName.trim().length >= 3 && !!data.phone && data.phone.trim().length >= 9;
-  if (!identityOk) return false;
-  if (data.deliveryMethod === 'delivery') {
-    return !!data.address && data.address.trim().length >= 1 && data.paymentMethod !== 'onsite';
+  if (data.paymentMethod === 'cod' || data.paymentMethod === 'wave') {
+    return !!data.fullName && data.fullName.trim().length >= 3 && !!data.phone && data.phone.trim().length >= 9 && !!data.address && data.address.trim().length >= 1;
   }
-  return data.paymentMethod !== 'cod';
+  if (data.paymentMethod === 'pickup') {
+    return !!data.fullName && data.fullName.trim().length >= 3 && !!data.phone && data.phone.trim().length >= 9;
+  }
+  return true;
 }, {
   message: "Veuillez remplir tous les champs requis pour la méthode sélectionnée.",
   path: ["fullName"], // This path is somewhat arbitrary, but a path is required.
@@ -49,7 +47,7 @@ const checkoutFormSchema = z.object({
 
 type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
-const WHATSAPP_NUMBER = "221787596518";
+const WHATSAPP_NUMBER = "221784513633";
 
 const generateWhatsAppMessage = (order: Order) => {
   const itemsText = order.items.map(item => {
@@ -67,9 +65,9 @@ const generateWhatsAppMessage = (order: Order) => {
 *Commande ID:* ${order.id.substring(0, 8)}
 *Client:* ${order.customerInfo.fullName}
 *Téléphone:* ${order.customerInfo.phone}
-*Livraison / retrait:* ${order.shippingAddress}
+*Adresse:* ${order.shippingAddress}
 *Montant Total:* *${order.totalAmount.toLocaleString('fr-FR')} FCFA*
-*Paiement:* ${order.paymentMethod === 'wave' ? 'Wave (à confirmer)' : order.paymentMethod === 'pickup' ? 'En boutique au retrait' : 'À la livraison'}
+*Paiement:* ${order.paymentMethod}
 -----------------------------------
 *Articles:*
 ${itemsText}
@@ -95,7 +93,6 @@ export default function CheckoutPage() {
       fullName: '',
       address: '',
       phone: '',
-      deliveryMethod: 'delivery',
       paymentMethod: 'cod',
     },
   });
@@ -113,18 +110,9 @@ export default function CheckoutPage() {
   }, [userData, form]);
 
   const paymentMethod = form.watch('paymentMethod');
-  const deliveryMethod = form.watch('deliveryMethod');
-  const isPickup = deliveryMethod === 'pickup';
   const subtotal = getCartSubtotal();
   const baseShippingCost = getShippingCost(subtotal);
-  const shippingCost = isPickup ? 0 : baseShippingCost;
-
-  // Paiement cohérent avec le mode choisi : pas de « à la livraison »
-  // en retrait, pas de « sur place » en livraison.
-  useEffect(() => {
-    if (isPickup && paymentMethod === 'cod') form.setValue('paymentMethod', 'onsite');
-    if (!isPickup && paymentMethod === 'onsite') form.setValue('paymentMethod', 'cod');
-  }, [isPickup, paymentMethod, form]);
+  const shippingCost = paymentMethod === 'pickup' ? 0 : baseShippingCost;
   const grandTotal = subtotal + shippingCost;
 
 
@@ -200,11 +188,7 @@ export default function CheckoutPage() {
       phone: data.phone!,
     };
 
-    const isPickupOrder = data.deliveryMethod === 'pickup';
-    const shippingAddress = isPickupOrder ? "Retrait en boutique à Tivaouane Peulh (confirmation WhatsApp)" : data.address!;
-    // Valeurs stockées inchangées pour les règles Firestore :
-    // cod = livraison payée à la réception, pickup = retrait payé sur place, wave = Wave.
-    const storedPaymentMethod = data.paymentMethod === 'wave' ? 'wave' : isPickupOrder ? 'pickup' : 'cod';
+    const shippingAddress = data.paymentMethod === 'pickup' ? "Retrait en boutique" : data.address!;
 
     // Wave : commande créée d'abord (invité autorisé), puis session Wave côté serveur.
     if (data.paymentMethod === 'wave') {
@@ -213,7 +197,7 @@ export default function CheckoutPage() {
         const payload = {
           customerInfo, items: orderItems, subtotal, shippingCost,
           totalAmount: grandTotal, status: OrderStatus.WavePending,
-          paymentMethod: storedPaymentMethod, shippingAddress, orderDate: serverTimestamp(),
+          paymentMethod: 'wave' as const, shippingAddress, orderDate: serverTimestamp(),
           ...(user ? { userId: user.uid } : {}),
         };
         const docRef = await addDoc(collection(db, 'orders'), payload);
@@ -231,7 +215,7 @@ export default function CheckoutPage() {
         sessionStorage.setItem('lastSuccessfulOrder', JSON.stringify({
           id: docRef.id, customerInfo, items: orderItems, subtotal, shippingCost,
           totalAmount: grandTotal, status: OrderStatus.WavePending,
-          paymentMethod: storedPaymentMethod, shippingAddress, orderDate: new Date().toISOString(),
+          paymentMethod: 'wave', shippingAddress, orderDate: new Date().toISOString(),
         }));
         const sep = payUrl.includes('?') ? '&' : '?';
         window.open(`${payUrl}${sep}amount=${Math.round(grandTotal)}`, '_blank');
@@ -255,7 +239,7 @@ export default function CheckoutPage() {
       shippingCost: shippingCost,
       totalAmount: grandTotal,
       status: orderStatus,
-      paymentMethod: storedPaymentMethod,
+      paymentMethod: data.paymentMethod,
       shippingAddress: shippingAddress,
     };
 
@@ -340,16 +324,16 @@ export default function CheckoutPage() {
           <p className="band-kicker">Dernière étape</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Finaliser la Commande</h1>
           <ol className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
-            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5">
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">1</span>
               Informations
             </li>
-            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5">
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue-600 text-xs font-black">2</span>
-              Livraison &amp; paiement
+              Paiement &amp; livraison
             </li>
-            <li className="flex items-center gap-2 rounded-full bg-neutral-800 px-3.5 py-1.5 text-white/70">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-700 text-xs font-black text-white">3</span>
+            <li className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-white/70 backdrop-blur">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs font-black text-white">3</span>
               Confirmation
             </li>
           </ol>
@@ -395,7 +379,7 @@ export default function CheckoutPage() {
                     )}
                   />
 
-                  {!isPickup && (
+                  {paymentMethod !== 'pickup' && (
                     <FormField
                       control={form.control}
                       name="address"
@@ -417,53 +401,7 @@ export default function CheckoutPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">2</span>
-                    Livraison ou retrait
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <FormField
-                    control={form.control}
-                    name="deliveryMethod"
-                    render={({ field }) => (
-                      <FormItem className="space-y-3">
-                        <FormControl>
-                          <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-3" disabled={isProcessing}>
-                            <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                              <FormControl><RadioGroupItem value="delivery" disabled={isProcessing} className="mt-1" /></FormControl>
-                              <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
-                                <Truck className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                <span>Livraison
-                                  <span className="block text-sm font-normal text-muted-foreground">
-                                    {baseShippingCost === 0 ? 'Offerte' : '1 000 FCFA'}
-                                  </span>
-                                </span>
-                              </FormLabel>
-                            </FormItem>
-                            {settings?.pickupEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl><RadioGroupItem value="pickup" disabled={isProcessing} className="mt-1" /></FormControl>
-                                <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
-                                  <Store className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                  <span>Retrait en boutique — gratuit
-                                    <span className="block text-sm font-normal text-muted-foreground">À Tivaouane Peulh</span>
-                                  </span>
-                                </FormLabel>
-                              </FormItem>
-                            )}
-                          </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="glass-card stagger-item" style={{ animationDelay: '120ms' }}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-3 text-xl font-black tracking-tight">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-sm font-black text-white">3</span>
-                    Paiement
+                    Méthode de Paiement &amp; Livraison
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -473,32 +411,42 @@ export default function CheckoutPage() {
                     render={({ field }) => (
                       <FormItem className="space-y-3">
                         <FormControl>
-                          <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-3" disabled={isProcessing}>
-                            {!isPickup && settings?.codEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl><RadioGroupItem value="cod" disabled={isProcessing} className="mt-1" /></FormControl>
-                                <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
-                                  <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                  <span>Payer à la livraison</span>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex flex-col space-y-3"
+                            disabled={isProcessing}
+                          >
+                            {settings?.codEnabled && (
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                                <FormControl>
+                                  <RadioGroupItem value="cod" disabled={isProcessing} />
+                                </FormControl>
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
+                                  <Truck className="mr-3 h-6 w-6 text-brand-blue-600" />
+                                  Payer à la livraison
                                 </FormLabel>
                               </FormItem>
                             )}
-                            {isPickup && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl><RadioGroupItem value="onsite" disabled={isProcessing} className="mt-1" /></FormControl>
-                                <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
-                                  <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                  <span>Payer en boutique</span>
+                            {settings?.pickupEnabled && (
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                                <FormControl>
+                                  <RadioGroupItem value="pickup" disabled={isProcessing} />
+                                </FormControl>
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
+                                  <Store className="mr-3 h-6 w-6 text-brand-blue-600" />
+                                  Récupérer en boutique (Paiement sur place)
                                 </FormLabel>
                               </FormItem>
                             )}
                             {settings?.waveEnabled && (
-                              <FormItem className="flex items-start space-x-3 space-y-0 rounded-2xl border-2 p-4 hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
-                                <FormControl><RadioGroupItem value="wave" disabled={isProcessing} className="mt-1" /></FormControl>
-                                <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
+                              <FormItem className="flex items-center space-x-3 space-y-0 rounded-2xl border-2 p-4 transition-colors hover:border-brand-blue-300 has-[:checked]:border-brand-blue-600 has-[:checked]:bg-brand-blue-50/60">
+                                <FormControl>
+                                  <RadioGroupItem value="wave" disabled={isProcessing} />
+                                </FormControl>
+                                <FormLabel className="flex cursor-pointer items-center text-base font-semibold">
                                   <WaveLogo className="mr-3 h-10 w-10 shrink-0" />
-                                  <span className="min-w-0">Payer avec <span className="font-black">Wave</span>
-                                  </span>
+                                  <span className="min-w-0">Payer avec <span className="font-black">Wave</span><span className="block text-sm font-normal text-muted-foreground">Paiement mobile rapide et sécurisé</span></span>
                                 </FormLabel>
                               </FormItem>
                             )}
@@ -518,14 +466,14 @@ export default function CheckoutPage() {
                 disabled={isProcessing || cartItems.length === 0 || !form.formState.isValid || !hydrated || isSettingsLoading}
               >
                 {isProcessing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : ''}
-                {isProcessing ? (isRedirectingToWave ? 'Redirection vers Wave...' : 'Traitement...') : `Confirmer la commande — ${grandTotal.toLocaleString('fr-FR')} FCFA`}
+                {isProcessing ? (isRedirectingToWave ? 'Redirection vers Wave...' : 'Traitement...') : 'Confirmer la Commande & Notifier'}
               </Button>
             </form>
           </Form>
         </div>
 
         <div className="lg:col-span-1">
-          <Card className="overflow-hidden rounded-[1.5rem] border-0 bg-neutral-950 text-white">
+          <Card className="overflow-hidden lg:sticky lg:top-24 rounded-[1.5rem] border-0 bg-neutral-950 text-white shadow-xl">
             <CardHeader>
               <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-400">À régler</p>
               <CardTitle className="text-xl font-black tracking-tight">Résumé de votre commande</CardTitle>
@@ -551,7 +499,7 @@ export default function CheckoutPage() {
                 <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>
               </div>
               <div className="flex justify-between text-white/70">
-                <span>{isPickup ? 'Retrait en boutique' : 'Livraison'}</span>
+                <span>Livraison</span>
                 <span className={shippingCost === 0 ? "font-semibold text-brand-green-400" : "font-semibold text-white"}>
                   {shippingCost > 0 ? `${shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite'}
                 </span>

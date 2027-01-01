@@ -26,7 +26,7 @@ Règles strictes :
 - Identifie le type de produit (maillot de football, pull, t-shirt, tissu/wax, chaussures, ballon, trophée, etc.).
 - Si c'est un maillot et que le club ou l'équipe nationale est reconnaissable avec certitude (logo, couleurs, nom visible), nomme-le. Sinon, décris sans inventer de club.
 - Nom : court, style boutique, par exemple « Maillot FC Barcelone Domicile », « Pull col rond bleu marine », « T-shirt imprimé wax », « Tissu wax motif géométrique orange ». Maximum ${MAX_NAME} caractères.
-- Catégorie : exactement une parmi ${ASSISTANT_CATEGORIES.join(' / ')}. T-shirt seul = T-shirts. Ensemble deux pièces (veste + pantalon, t-shirt + pantalon, jogging complet) = Ensembles. Maillot de sport seul = Maillots. Short seul = Shorts. Pantalon ou jogging seul = Jogging et Pantalons. Sweat, hoodie ou pull seul = Sweats.
+- Catégorie : exactement une parmi ${ASSISTANT_CATEGORIES.join(' / ')}. Pull, t-shirt, tissu, robe, ensemble = Mode. Maillot de sport = Maillots.
 - Description : 2 à 3 phrases vendeuses et honnêtes en français simple : couleurs, style, matière apparente seulement si elle se voit, usage. Ne promets jamais « officiel », « authentique », « original » ni une marque si ce n'est pas certain. N'invente ni prix, ni stock, ni saison si elle n'est pas visible.
 - Tailles suggérées : seulement si c'est évident (ex. tailles de vêtement S à XXL, pointures pour des chaussures) ; sinon liste vide. Le vendeur décidera.
 - Si la photo ne montre pas un produit vendable ou est illisible, mets un nom générique prudent et une description courte qui le signale.
@@ -51,7 +51,7 @@ export function validateAiSuggestion(raw: unknown): AiProductSuggestion | null {
   const categoryRaw = cleanText(data.category, 40);
   const category = (ASSISTANT_CATEGORIES as readonly string[]).includes(categoryRaw)
     ? categoryRaw
-    : 'Ensembles';
+    : 'Mode';
 
   const suggestedSizes = Array.isArray(data.suggestedSizes)
     ? [...new Set(

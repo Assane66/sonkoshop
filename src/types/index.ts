@@ -11,7 +11,6 @@ export type Product = {
   price: number;
   category: string; // This will be the name of the category
   imageUrls: string[];
-  videoUrl?: string; // Vidéo produit optionnelle : lecture auto muette si présente
   stock: number;
   sizes?: string[];
   isActive?: boolean; // undefined = actif (compatibilité anciens produits)
@@ -32,7 +31,6 @@ export type Review = {
   userName: string;
   rating: number; // 1-5
   comment: string;
-  photoUrls?: string[]; // Photos jointes à l'avis, si le client en a mis
   createdAt: Timestamp | string; // Use string for client-side rendering from JSON
 };
 

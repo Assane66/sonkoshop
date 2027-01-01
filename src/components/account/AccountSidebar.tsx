@@ -45,7 +45,7 @@ export default function AccountSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex min-h-11 items-center rounded-md px-3 py-2.5 text-sm font-medium',
+                'flex min-h-11 items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-primary/10 text-primary'
                   : 'hover:bg-muted/50'

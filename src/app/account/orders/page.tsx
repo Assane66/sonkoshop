@@ -100,7 +100,7 @@ export default function UserOrdersPage() {
             </TableHeader>
             <TableBody>
               {orders.length > 0 ? orders.map((order) => (
-                <TableRow key={order.id} className=" hover:bg-muted/40">
+                <TableRow key={order.id} className="transition-colors hover:bg-muted/40">
                   <TableCell className="font-bold">#{order.id.substring(0, 8)}</TableCell>
                   <TableCell>{new Date(order.orderDate as string).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
                   <TableCell className="font-bold">{order.totalAmount.toLocaleString('fr-FR')} FCFA</TableCell>

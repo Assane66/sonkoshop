@@ -216,7 +216,7 @@ function SuccessPageContent() {
           <CardDescription>1. Paie <strong>{order.totalAmount.toLocaleString('fr-FR')} FCFA</strong> sur le lien Wave qui vient de s'ouvrir. 2. Reviens ici et envoie la confirmation sur WhatsApp avec ton numéro de commande. Ta commande part dès que le paiement est vu dans notre Wave Business.</CardDescription></CardHeader>
           <CardContent>
             <Button asChild className="w-full min-h-[48px] bg-brand-green-600 hover:bg-brand-green-700">
-              <a target="_blank" rel="noreferrer" href={`https://wa.me/221787596518?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
+              <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
             </Button>
           </CardContent>
         </Card>

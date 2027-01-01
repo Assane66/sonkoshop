@@ -5,20 +5,19 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShoppingCart, Minus, Plus } from 'lucide-react';
+import { ShoppingCart, Minus, Plus, CheckCircle, X, ZoomIn } from 'lucide-react';
 import type { Product, CustomizationData } from '@/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/context/CartContext';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
+import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { isJerseyProduct } from '@/lib/product-utils';
-import { productImageFallbackUrl } from '@/lib/cloudinary';
-import FavoriteButton from '@/components/FavoriteButton';
-import StockAlert from '@/components/StockAlert';
-import { openCartDrawer } from '@/lib/cart-drawer';
+import ProductImage from '@/components/ProductImage';
 
 interface ProductInteractionProps {
   product: Product;
@@ -31,9 +30,13 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   const { addToCart } = useCart();
 
   const [mainImageUrl, setMainImageUrl] = useState(product.imageUrls?.[0] || 'https://placehold.co/600x600.png');
-  const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
-  const [sizeError, setSizeError] = useState(false);
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(product.sizes?.[0]);
   const [quantity, setQuantity] = useState(1);
+  // Zoom fiche produit : survol desktop (origine suit la souris),
+  // tap mobile = plein écran, double tap = zoom x2 déplaçable.
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxZoom, setLightboxZoom] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState('50% 50%');
 
   // State for customization
   const [customizationEnabled, setCustomizationEnabled] = useState(false);
@@ -55,9 +58,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       return;
     }
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
-      setSizeError(true);
-      toast({ variant: "destructive", title: "Choisis ta taille", description: "Touche une taille (M, L, XL ou 2XL) avant d'ajouter au panier." });
-      document.getElementById('size-selector')?.scrollIntoView();
+      toast({ variant: "destructive", title: "Veuillez sélectionner une taille" });
       return;
     }
 
@@ -74,45 +75,56 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
     }
 
     addToCart(product, quantity, selectedSize, customizationData, customizationCost > 0 ? CUSTOMIZATION_COST : 0);
-    openCartDrawer();
+    toast({ title: "Produit ajouté au panier!", action: <CheckCircle className="text-brand-green-500" /> });
   };
 
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-neutral-200 bg-white">
-        <div className="relative bg-neutral-100">
-          {/* Photo simple comme la page de test propre : img directe,
-              photo originale fond plein, aucune transparence detouree,
-              aucun positionnement absolu de next/image fill. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={productImageFallbackUrl(mainImageUrl, 600)} alt={product.name} width={600} height={600} loading="eager" className="block aspect-square w-full object-contain" />
-          <FavoriteButton
-            productId={product.id}
-            productName={product.name}
-            className="absolute right-3 top-3 z-10"
-          />
+      <Card className="group overflow-hidden rounded-[2rem] border-0 shadow-2xl">
+        <div
+          className="product-stage-dark scene-3d relative aspect-square w-full cursor-zoom-in overflow-hidden"
+          role="button"
+          tabIndex={0}
+          aria-label="Agrandir la photo du produit"
+          onClick={() => { setLightboxOpen(true); setLightboxZoom(false); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { setLightboxOpen(true); setLightboxZoom(false); } }}
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            setZoomOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+          }}
+        >
+          <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap text-6xl font-black leading-none">SONKO</p>
+          <div className="zoom-loop absolute inset-0">
+            <div
+              className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.55]"
+              style={{ transformOrigin: zoomOrigin }}
+            >
+              <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-2" />
+            </div>
+          </div>
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+            <ZoomIn className="h-3.5 w-3.5" /> Touche pour zoomer
+          </span>
           {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
         </div>
         {product.imageUrls && product.imageUrls.length > 1 && (
-          <div className="bg-white p-3">
-            <div className="flex gap-2.5 overflow-x-auto pb-1 sm:justify-center">
+          <div className="bg-neutral-950 p-3">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
-                <button key={index} aria-label={`Voir la photo ${index + 1} de ${product.name}`}
-                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 rounded-2xl border-[3px] ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={productImageFallbackUrl(url, 600)} alt={`Photo ${index + 1} de ${product.name}`} width={72} height={72} loading="lazy" className="block h-full w-full object-contain" />
+                <button key={index} aria-label={`Photo ${index + 1}`} className={`product-stage-dark relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${mainImageUrl === url ? 'border-brand-blue-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
+                  <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
             </div>
           </div>
         )}
-      </div>
+      </Card>
 
 
-      <div className="rounded-2xl border border-neutral-200 bg-white">
-        <div className="space-y-4 p-4 sm:p-6">
+      <Card className="glass-card rounded-[2rem]">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="mb-4">
             {isPromo ? (
               <>
@@ -125,37 +137,20 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           </div>
 
           {product.sizes && product.sizes.length > 0 && (
-            <div id="size-selector" className="scroll-mt-24">
-              <p className="text-base font-bold">
-                Choisis ta taille <span className="text-brand-blue-600">*</span>
-                {selectedSize && <span className="ml-2 rounded-full bg-brand-green-600 px-2.5 py-0.5 text-sm font-black text-white">{selectedSize}</span>}
-              </p>
-              <div className="mt-2.5 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Choisir une taille">
-                {product.sizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    role="radio"
-                    aria-checked={selectedSize === size}
-                    disabled={product.stock === 0}
-                    onClick={() => { setSelectedSize(size); setSizeError(false); }}
-                    className={`flex min-h-14 items-center justify-center rounded-2xl border-2 text-lg font-black disabled:opacity-40 ${selectedSize === size ? 'border-brand-green-600 bg-brand-green-600 text-white' : sizeError ? 'border-red-400 bg-white text-neutral-950' : 'border-neutral-950/15 bg-white text-neutral-950 hover:border-brand-blue-600'}`}
-                  >
-                    {size}
-                  </button>
-                ))}
-              </div>
-              {sizeError && !selectedSize && (
-                <p className="mt-2 text-sm font-semibold text-red-600">Touche une taille pour continuer.</p>
-              )}
+            <div className="grid grid-cols-3 items-center gap-4">
+              <Label htmlFor="size" className="text-base font-medium">Taille:</Label>
+              <Select value={selectedSize} onValueChange={setSelectedSize} disabled={product.stock === 0}>
+                <SelectTrigger id="size" className="col-span-2 text-base"><SelectValue placeholder="Choisir une taille" /></SelectTrigger>
+                <SelectContent>{product.sizes.map(size => <SelectItem key={size} value={size} className="text-base">{size}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
           )}
           <div className="grid grid-cols-3 items-center gap-4">
             <Label htmlFor="quantity" className="text-base font-medium">Quantité:</Label>
             <div className="flex items-center space-x-1 col-span-2">
-              <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Diminuer la quantité" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
               <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))} className="h-11 w-16 text-center text-base" min="1" max={product.stock} disabled={product.stock === 0} />
-              <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Augmenter la quantité" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
             </div>
           </div>
 
@@ -175,7 +170,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
               </RadioGroup>
 
               {customizationEnabled && (
-                <div className="p-4 bg-muted/50 rounded-lg space-y-4 ">
+                <div className="p-4 bg-muted/50 rounded-lg space-y-4 animate-accordion-down">
                   <div>
                     <Label htmlFor="flocage-nom">Nom (haut du maillot)</Label>
                     <Input id="flocage-nom" value={customizationName} onChange={(e) => setCustomizationName(e.target.value.toUpperCase().slice(0, 14))} placeholder="Ex: GASSAMA" maxLength={14} required />
@@ -205,26 +200,61 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             </div>
           )}
 
-          {/* Un seul prix sur la fiche (demande de Lélé) : le total ne
-              s'affiche que s'il diffère du prix de base (quantité > 1
-              ou flocage), sinon il répéterait le même montant. */}
-          {totalCartPrice !== basePrice && (
-            <>
-              <Separator />
-              <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
-            </>
-          )}
-          <div className="mt-4">
-            <StockAlert productName={product.name} stock={product.stock} />
+          <Separator />
+
+          <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
+
+          <Button size="lg" className="mt-8 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
+        </CardContent>
+      </Card>
+
+      {/* Barre d'action sticky mobile : prix + ajout toujours sous le pouce */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-950/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
+            <p className="whitespace-nowrap text-lg font-black leading-none">{totalCartPrice.toLocaleString('fr-FR')} FCFA</p>
           </div>
-          <Button size="lg" className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
+          <Button className="h-12 min-w-0 flex-1 rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}>
+            <ShoppingCart className="mr-2 h-5 w-5 shrink-0" />
+            <span className="truncate">{product.stock === 0 ? 'Épuisé' : 'Ajouter au panier'}</span>
+          </Button>
         </div>
       </div>
+      <div aria-hidden className="h-20 lg:hidden" />
 
-      {/* Pas de barre prix fixe : prix, total et bouton sont dans le flux.
-          Les éléments fixes empilés créaient des traînées au scroll
-          sur le téléphone de Lélé (Quetta / Chrome Android). */}
-
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-[90] flex h-[100dvh] items-center justify-center overflow-hidden bg-black"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo agrandie : ${product.name}`}
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            aria-label="Fermer"
+            className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/25"
+            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); }}
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div
+            className={`relative h-[100dvh] w-full max-w-4xl ${lightboxZoom ? 'cursor-zoom-out overflow-auto' : 'cursor-zoom-in overflow-hidden'}`}
+            onClick={(e) => { e.stopPropagation(); setLightboxZoom((z) => !z); }}
+            onDoubleClick={(e) => e.stopPropagation()}
+          >
+            {/* Non zoomé : produit entier visible, object-contain dans 100dvh.
+                Zoomé : zone 200% déplaçable au doigt/souris (pan par scroll). */}
+            <div className={`relative ${lightboxZoom ? 'h-[200dvh] w-[200%]' : 'h-full w-full'}`}>
+              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="product-shadow object-contain p-4" />
+            </div>
+          </div>
+          <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white">
+            {lightboxZoom ? 'Touche pour revenir' : 'Touche la photo pour zoomer'}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

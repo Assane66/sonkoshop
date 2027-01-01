@@ -4,11 +4,9 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import BottomNav from '@/components/layout/BottomNav';
-import CartDrawer from '@/components/CartDrawer';
+import WhatsAppFloat from '@/components/layout/WhatsAppFloat';
 import { Toaster } from "@/components/ui/toaster";
 import { CartProvider } from '@/context/CartContext';
-import { FavoritesProvider } from '@/context/FavoritesContext';
 import { AuthProvider } from '@/context/AuthContext';
 
 const geistSans = Geist({
@@ -25,18 +23,14 @@ const geistMono = Geist_Mono({
   preload: true,
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
 const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
-const defaultDescription = 'Ensembles, maillots et mode à Dakar. Paiement Wave ou à la livraison à Dakar.';
+const defaultDescription = 'Boutique en ligne de Sonko Shop: maillots, chaussures, pantalons, équipements sportifs et plus encore au Sénégal.';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  // Thème clair uniquement : empêche le mode sombre forcé des navigateurs
-  // (Quetta, Chrome Android) d'inverser le site en fond noir.
-  colorScheme: 'light',
-  themeColor: '#ffffff',
 };
 
 export const metadata: Metadata = {
@@ -55,7 +49,7 @@ export const metadata: Metadata = {
     siteName: 'Sonko Shop',
     images: [
       {
-        url: '/og-sonko-shop.png',
+        url: 'https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg', // OG Image
         width: 1200,
         height: 630,
         alt: 'Logo de Sonko Shop',
@@ -70,12 +64,6 @@ export const metadata: Metadata = {
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/apple-touch-icon.png',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: defaultTitle,
-    description: defaultDescription,
-    images: ['/og-sonko-shop.png'],
   },
   robots: {
     index: true,
@@ -100,7 +88,7 @@ export default function RootLayout({
     "@type": "Organization",
     "name": "Sonko Shop",
     "url": BASE_URL,
-    "logo": `${BASE_URL}/og-sonko-shop.png`,
+    "logo": "https://res.cloudinary.com/dm6yuokre/image/upload/v1751804945/IMG-20250522-WA0007_2_dfvhk0.jpg",
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+221-78-451-36-33",
@@ -109,7 +97,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="fr" style={{ colorScheme: 'light' }}>
+    <html lang="fr">
       <head>
         <script
           type="application/ld+json"
@@ -119,16 +107,13 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>
         <AuthProvider>
           <CartProvider>
-           <FavoritesProvider>
             <Header />
-            <CartDrawer />
-            <main className="flex-grow pb-20 md:pb-0">
+            <main className="flex-grow">
               {children}
             </main>
             <Footer />
-            <BottomNav />
+            <WhatsAppFloat />
             <Toaster />
-           </FavoritesProvider>
           </CartProvider>
         </AuthProvider>
       </body>

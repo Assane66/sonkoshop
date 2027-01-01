@@ -9,7 +9,7 @@ import { Mail, Phone, Clock } from "lucide-react";
 
 export default function ContactPage() {
 
-    const WHATSAPP_NUMBER = "221787596518";
+    const WHATSAPP_NUMBER = "221784513633";
     const WHATSAPP_MESSAGE = "Bonjour Sonko Shop, j'ai une question concernant...";
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
