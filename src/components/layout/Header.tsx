@@ -15,7 +15,7 @@ import { CATEGORY_ORDER } from '@/lib/categories';
 import { isProductVisible } from '@/lib/product-utils';
 
 const iconButtonClass =
-  'rounded-full text-neutral-800 hover:bg-neutral-950 hover:text-white';
+  'min-h-11 min-w-11 rounded-full text-neutral-800 hover:bg-neutral-950 hover:text-white';
 
 export default function Header() {
   const { getCartTotalItems } = useCart();

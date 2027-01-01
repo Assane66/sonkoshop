@@ -153,9 +153,9 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           <div className="grid grid-cols-3 items-center gap-4">
             <Label htmlFor="quantity" className="text-base font-medium">Quantité:</Label>
             <div className="flex items-center space-x-1 col-span-2">
-              <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Diminuer la quantité" onClick={() => setQuantity(q => Math.max(1, q - 1))} disabled={quantity <= 1 || product.stock === 0}><Minus className="h-4 w-4" /></Button>
               <Input id="quantity" type="number" value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, parseInt(e.target.value) || 1)))} className="h-11 w-16 text-center text-base" min="1" max={product.stock} disabled={product.stock === 0} />
-              <Button variant="outline" size="icon" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Augmenter la quantité" onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} disabled={quantity >= product.stock || product.stock === 0}><Plus className="h-4 w-4" /></Button>
             </div>
           </div>
 

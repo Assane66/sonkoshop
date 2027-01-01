@@ -48,9 +48,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const productLink = productHref(product);
 
+  // Aucun bouton imbrique dans un lien (HTML invalide, touches
+  // imprevisibles sur mobile) : le lien couvre photo + nom + prix,
+  // le coeur et le bouton d'ajout sont en dehors.
   return (
-    <Link href={productLink} className="block group h-full">
-      <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white">
+      <Link href={productLink} className="block" aria-label={product.name}>
         {/* Image Container */}
         <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-neutral-100">
           <ProductImage
@@ -71,11 +74,6 @@ export default function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
 
-          <FavoriteButton
-            productId={product.id}
-            productName={product.name}
-            className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3"
-          />
 
           {/* Stock Overlay */}
           {product.stock === 0 && (
@@ -111,8 +109,16 @@ export default function ProductCard({ product }: ProductCardProps) {
               </p>
             )}
           </div>
+        </div>
+      </Link>
 
-          {/* Add to Cart Button */}
+      <FavoriteButton
+        productId={product.id}
+        productName={product.name}
+        className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3"
+      />
+
+      <div className="px-1 pb-1">
           <Button
             className="h-11 w-full bg-primary text-primary-foreground font-semibold rounded-full hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleAddToCart}
@@ -121,8 +127,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <ShoppingCart className="mr-2 h-4 w-4" />
             {product.stock === 0 ? 'Épuisé' : product.sizes && product.sizes.length > 0 ? 'Choisir la taille' : 'Ajouter'}
           </Button>
-        </div>
       </div>
-    </Link>
+    </div>
   );
 }
