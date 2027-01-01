@@ -6,8 +6,6 @@ import { Metadata, ResolvingMetadata } from 'next';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Zap } from 'lucide-react';
 import ProductInteraction from './ProductInteraction';
-import ProductCard from '@/components/ProductCard';
-import { Separator } from '@/components/ui/separator';
 import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle, ShieldCheck, Tag } from 'lucide-react';
 import { categoryIcons } from '@/types';
@@ -111,19 +109,6 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <Separator className="my-12 hidden md:block" />
-      <section className="hidden md:block">
-        <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
-        {suggestedProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {suggestedProducts.map((p) => (
-              <div key={p.id}><ProductCard product={p} /></div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-center text-muted-foreground">Aucun produit similaire trouvé.</p>
-        )}
-      </section>
     </div>
   );
 }
