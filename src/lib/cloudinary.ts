@@ -27,6 +27,40 @@ export async function uploadProductImages(files: File[]): Promise<string[]> {
   return Promise.all(files.map((file) => uploadProductImage(file)));
 }
 
+/**
+ * Même envoi, avec progression 0-100 (import en masse admin).
+ * XMLHttpRequest car fetch ne donne pas la progression d'envoi.
+ */
+export function uploadProductImageWithProgress(
+  file: File,
+  onProgress: (percent: number) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+      }
+    };
+    xhr.onload = () => {
+      let result: { secure_url?: string; error?: { message?: string } } | null = null;
+      try { result = JSON.parse(xhr.responseText); } catch { /* réponse illisible */ }
+      if (xhr.status >= 200 && xhr.status < 300 && result?.secure_url) {
+        onProgress(100);
+        resolve(result.secure_url);
+      } else {
+        reject(new Error(result?.error?.message || "L'envoi de l'image a échoué. Vérifie ta connexion et réessaie."));
+      }
+    };
+    xhr.onerror = () => reject(new Error("L'envoi de l'image a échoué. Vérifie ta connexion et réessaie."));
+    xhr.send(formData);
+  });
+}
+
 // --- Suppression automatique des arrière-plans (photos produit) ---
 // Testé le 2026-12-23 sur le cloud dm6yuokre : la transformation
 // e_background_removal fonctionne (transparence réelle vérifiée), mais la

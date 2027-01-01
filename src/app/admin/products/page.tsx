@@ -214,11 +214,16 @@ export default function AdminProductsPage() {
       </div>
       
       <Dialog open={isFormOpen} onOpenChange={(open) => { setIsFormOpen(open); if (!open) setEditingProduct(null);}}>
+          <div className="flex flex-wrap gap-2">
           <DialogTrigger asChild>
             <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90">
               <PlusCircle className="mr-2 h-5 w-5" /> Ajouter un Produit
             </Button>
           </DialogTrigger>
+          <Button asChild variant="outline">
+            <Link href="/admin/import-masse">Import en masse (photos)</Link>
+          </Button>
+          </div>
           <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingProduct ? 'Modifier le Produit' : 'Ajouter un Nouveau Produit'}</DialogTitle>
