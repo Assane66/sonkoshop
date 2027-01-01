@@ -150,22 +150,6 @@ export default function Header() {
                 </nav>
 
                 <div aria-hidden className="min-h-10 flex-1" />
-                <div className="relative grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
-                    <p className="leading-snug text-white/80">
-                      <span className="block font-black text-white">Livraison dès demain</span>
-                      Partout au Sénégal
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-brand-green-400" />
-                    <p className="leading-snug text-white/80">
-                      <span className="block font-black text-white">Paiement Wave</span>
-                      Ou à la livraison
-                    </p>
-                  </div>
-                </div>
               </div>
             </SheetContent>
           </Sheet>

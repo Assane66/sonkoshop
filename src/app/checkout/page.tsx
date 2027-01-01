@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
-import FreeShippingBar from '@/components/FreeShippingBar';
-import DeliveryEstimate from '@/components/DeliveryEstimate';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
@@ -436,7 +434,7 @@ export default function CheckoutPage() {
                                 <Truck className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
                                 <span>Livraison
                                   <span className="block text-sm font-normal text-muted-foreground">
-                                    {baseShippingCost === 0 ? 'Offerte pour ta commande.' : '1 000 FCFA, offerte dès 50 000 FCFA d\'achat.'} Commandé avant 17h, livré demain à Dakar.
+                                    {baseShippingCost === 0 ? 'Offerte' : '1 000 FCFA'}
                                   </span>
                                 </span>
                               </FormLabel>
@@ -447,7 +445,7 @@ export default function CheckoutPage() {
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Store className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
                                   <span>Retrait en boutique — gratuit
-                                    <span className="block text-sm font-normal text-muted-foreground">À Tivaouane Peulh. On te confirme sur WhatsApp quand ta commande est prête, avant que tu te déplaces.</span>
+                                    <span className="block text-sm font-normal text-muted-foreground">À Tivaouane Peulh</span>
                                   </span>
                                 </FormLabel>
                               </FormItem>
@@ -458,7 +456,6 @@ export default function CheckoutPage() {
                       </FormItem>
                     )}
                   />
-                  {!isPickup && <DeliveryEstimate className="rounded-2xl bg-brand-green-600/10 px-3.5 py-3" />}
                 </CardContent>
               </Card>
 
@@ -482,9 +479,7 @@ export default function CheckoutPage() {
                                 <FormControl><RadioGroupItem value="cod" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                  <span>Payer à la livraison
-                                    <span className="block text-sm font-normal text-muted-foreground">Tu paies en espèces quand tu reçois ton produit.</span>
-                                  </span>
+                                  <span>Payer à la livraison</span>
                                 </FormLabel>
                               </FormItem>
                             )}
@@ -493,9 +488,7 @@ export default function CheckoutPage() {
                                 <FormControl><RadioGroupItem value="onsite" disabled={isProcessing} className="mt-1" /></FormControl>
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <Banknote className="mr-3 mt-0.5 h-6 w-6 shrink-0 text-brand-blue-600" />
-                                  <span>Payer en boutique
-                                    <span className="block text-sm font-normal text-muted-foreground">Tu paies sur place quand tu récupères ta commande.</span>
-                                  </span>
+                                  <span>Payer en boutique</span>
                                 </FormLabel>
                               </FormItem>
                             )}
@@ -505,9 +498,6 @@ export default function CheckoutPage() {
                                 <FormLabel className="flex cursor-pointer items-start text-base font-semibold">
                                   <WaveLogo className="mr-3 h-10 w-10 shrink-0" />
                                   <span className="min-w-0">Payer avec <span className="font-black">Wave</span>
-                                    <span className="block text-sm font-normal text-muted-foreground">
-                                      Après avoir confirmé, un lien Wave s&apos;ouvre avec le montant exact : paie dessus, puis confirme sur WhatsApp avec ton numéro de commande. On prépare ta commande dès que le paiement est vu de notre côté.
-                                    </span>
                                   </span>
                                 </FormLabel>
                               </FormItem>
@@ -556,8 +546,6 @@ export default function CheckoutPage() {
                 </div>
               ))}
               <Separator className="bg-white/15" />
-              {!isPickup && <FreeShippingBar subtotal={subtotal} dark />}
-              {!isPickup && <DeliveryEstimate className="rounded-2xl bg-white/10 px-3.5 py-3 !text-brand-green-300" />}
               <div className="flex justify-between text-white/70">
                 <span>Sous-total</span>
                 <span className="font-semibold text-white">{subtotal.toLocaleString('fr-FR')} FCFA</span>

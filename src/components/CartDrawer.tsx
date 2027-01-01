@@ -6,8 +6,6 @@ import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import ProductImage from '@/components/ProductImage';
-import DeliveryEstimate from '@/components/DeliveryEstimate';
-import FreeShippingBar from '@/components/FreeShippingBar';
 import { useCart, type CartItem } from '@/context/CartContext';
 import { OPEN_CART_DRAWER_EVENT } from '@/lib/fly-to-cart';
 
@@ -154,10 +152,7 @@ export default function CartDrawer() {
                     {grandTotal.toLocaleString('fr-FR')} FCFA
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">Retrait en boutique gratuit : tu pourras le choisir à la commande.</p>
-              </div>
-              <FreeShippingBar subtotal={subtotal} className="mt-3" />
-              <DeliveryEstimate className="mt-3" />
+                </div>
               <Button
                 asChild
                 className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white hover:bg-brand-blue-500"

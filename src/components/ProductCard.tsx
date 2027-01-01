@@ -5,7 +5,7 @@ import type { Product } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShoppingCart, Truck } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
 import ProductImage from '@/components/ProductImage';
@@ -52,9 +52,9 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <Link href={productLink} className="block group h-full">
-      <div className="tilt-card h-full flex flex-col rounded-[1.75rem] overflow-hidden bg-card border border-border hover:border-brand-blue-600/40 transition-all duration-300 hover:shadow-2xl">
+      <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-300 hover:shadow-md">
         {/* Image Container */}
-        <div ref={imageRef} className="product-stage relative w-full aspect-square overflow-hidden">
+        <div ref={imageRef} className="relative aspect-square w-full overflow-hidden rounded-3xl bg-neutral-100">
           {product.videoUrl ? (
             <video
               src={product.videoUrl}
@@ -85,11 +85,6 @@ export default function ProductCard({ product }: ProductCardProps) {
                 -{discountPercent}%
               </Badge>
             )}
-            {product.stock > 0 && (
-              <Badge className="bg-primary text-primary-foreground border-0 font-medium px-3 py-1 text-xs flex items-center gap-1">
-                <Truck className="h-3 w-3" /> Dès demain
-              </Badge>
-            )}
           </div>
 
           <FavoriteButton
@@ -100,7 +95,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Stock Overlay */}
           {product.stock === 0 && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <Badge variant="destructive" className="text-base px-4 py-2 font-semibold">
                 Épuisé
               </Badge>
@@ -109,20 +104,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Content */}
-        <div className="flex flex-grow flex-col p-3 sm:p-4">
-          {/* Category */}
-          <p className="mb-1.5 truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:mb-2 sm:text-xs sm:tracking-widest">
-            {product.category}
-          </p>
+        <div className="flex flex-grow flex-col px-1 pb-1 pt-3">
 
           {/* Product Name */}
-          <h3 className="text-sm font-semibold leading-snug sm:text-base text-foreground group-hover:text-primary transition-colors mb-3 line-clamp-2 flex-grow">
+          <h3 className="mb-2 line-clamp-2 flex-grow text-sm font-medium leading-snug text-neutral-800 sm:text-base">
             {product.name}
           </h3>
-
-          {product.sizes && product.sizes.length > 0 && (
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Tailles : {product.sizes.join(' · ')}</p>
-          )}
           {/* Pricing */}
           <div className="mb-3 mt-auto sm:mb-4">
             {isPromo ? (

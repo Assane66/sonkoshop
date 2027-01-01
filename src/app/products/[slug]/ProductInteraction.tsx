@@ -18,7 +18,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { isJerseyProduct } from '@/lib/product-utils';
 import ProductImage from '@/components/ProductImage';
 import FavoriteButton from '@/components/FavoriteButton';
-import DeliveryEstimate from '@/components/DeliveryEstimate';
 import { flyToCart } from '@/lib/fly-to-cart';
 import StockAlert from '@/components/StockAlert';
 
@@ -95,7 +94,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       <Card className="group overflow-hidden rounded-[2rem] border-0 shadow-2xl">
         <div
           ref={imageRef}
-          className="product-stage-dark scene-3d relative aspect-square w-full cursor-zoom-in overflow-hidden"
+          className="bg-neutral-100 relative aspect-square w-full cursor-zoom-in overflow-hidden"
           role="button"
           tabIndex={0}
           aria-label="Agrandir la photo du produit"
@@ -106,7 +105,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             setZoomOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
           }}
         >
-          <p aria-hidden className="text-outline pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap text-6xl font-black leading-none">SONKO</p>
           {product.videoUrl && (
             <video
               src={product.videoUrl}
@@ -134,20 +132,17 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             className="absolute right-3 top-3 z-10"
           />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white">
-            <ZoomIn className="h-3.5 w-3.5" /> Touche pour zoomer la matière
+            <ZoomIn className="h-3.5 w-3.5" /> Zoom
           </span>
           {isPromo && <Badge className="absolute left-3 top-3 bg-brand-blue-600 px-3 py-1 text-base text-white" variant="destructive">PROMO</Badge>}
           {product.stock === 0 && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Badge variant="destructive" className="px-4 py-2 text-lg">ÉPUISÉ</Badge></div>}
         </div>
         {product.imageUrls && product.imageUrls.length > 1 && (
-          <div className="bg-neutral-950 p-3">
-            <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-white/60">
-              Photos du produit — touche pour changer
-            </p>
+          <div className="bg-white p-3">
             <div className="flex gap-2.5 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
                 <button key={index} aria-label={`Voir la photo ${index + 1} de ${product.name}`}
-                  aria-pressed={mainImageUrl === url} className={`product-stage-dark relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] transition-all ${mainImageUrl === url ? 'border-brand-green-500 scale-105' : 'border-white/15 hover:border-white/50'}`} onClick={() => setMainImageUrl(url)}>
+                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] transition-all ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
                   <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
                 </button>
               ))}
@@ -254,8 +249,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           <Separator />
 
           <div className='text-2xl font-bold mt-4'>Total: {totalCartPrice.toLocaleString('fr-FR')} FCFA</div>
-
-          <DeliveryEstimate className="mt-4" />
           <div className="mt-4">
             <StockAlert productName={product.name} stock={product.stock} />
           </div>

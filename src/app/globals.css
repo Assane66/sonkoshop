@@ -230,24 +230,11 @@ body {
 
 /* Fond de scène produit : dégradé doux + ombre au sol, pensé pour les
    photos détourées (arrière-plan supprimé via Cloudinary). */
-.product-stage {
-  background:
-    radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
-    radial-gradient(55% 40% at 82% 12%, rgba(22,69,115,.14), transparent 65%),
-    radial-gradient(55% 40% at 12% 88%, rgba(37,109,7,.16), transparent 65%),
-    linear-gradient(160deg, #fafafa, #ececec);
-}
-.product-stage-dark {
-  background:
-    radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%),
-    radial-gradient(55% 40% at 82% 12%, rgba(22,69,115,.30), transparent 65%),
-    radial-gradient(55% 40% at 12% 88%, rgba(37,109,7,.24), transparent 65%),
-    #0a0a0a;
-}
-.product-shadow { filter: drop-shadow(0 28px 24px rgba(0,0,0,.35)); }
+.product-stage, .product-stage-dark { background: #f5f5f5; }
+.product-shadow { filter: drop-shadow(0 10px 14px rgba(0,0,0,.12)); }
 
 /* Petit loop doux sur l'image principale de la fiche produit. */
-.zoom-loop { animation: zoom-loop 6s ease-in-out infinite; will-change: transform; }
+.zoom-loop { animation: none; }
 @keyframes zoom-loop {
   0%, 100% { transform: scale(1) translateY(0); }
   50% { transform: scale(1.075) translateY(-10px); }

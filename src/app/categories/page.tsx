@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { collection, onSnapshot, query } from 'firebase/firestore';
-import { ArrowRight, Flame, LayoutGrid } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import ProductImage from '@/components/ProductImage';
 import { db } from '@/lib/firebase';
 import { isProductVisible } from '@/lib/product-utils';
@@ -60,62 +60,33 @@ export default function CategoriesPage() {
   }, [products]);
 
   return (
-    <div className="container mx-auto px-4 py-8 sm:py-10">
-      <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand-blue-600">Sonko Shop</p>
-      <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">Catégories</h1>
-      <p className="mt-2 text-muted-foreground">Choisis une catégorie, les prix sont affichés sur chaque produit.</p>
-
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-        <Link
-          href="/products"
-          className="flex min-h-44 flex-col justify-between rounded-[1.75rem] bg-brand-blue-600 p-5 text-white shadow-sm transition-colors hover:bg-brand-blue-500"
-        >
-          <LayoutGrid className="h-8 w-8" />
+    <div className="mx-auto max-w-3xl bg-white px-4 py-8 text-neutral-900 sm:py-10">
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Catégories</h1>
+      <div className="mt-6 flex flex-col gap-3">
+        <Link href="/products" className="group flex items-center justify-between rounded-3xl bg-neutral-900 p-5 text-white transition-shadow duration-300 hover:shadow-md md:p-7">
           <span>
-            <span className="block text-lg font-black leading-tight">Toute la boutique</span>
-            <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-white/85">
-              {products.length} article{products.length > 1 ? 's' : ''} <ArrowRight className="h-4 w-4" />
-            </span>
+            <span className="block text-xl font-black tracking-tight md:text-2xl">Toute la boutique</span>
+            <span className="mt-1 block text-sm font-medium text-white/70">{products.length} article{products.length > 1 ? 's' : ''}</span>
           </span>
+          <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
-        <Link
-          href="/products?promo=1"
-          className="flex min-h-44 flex-col justify-between rounded-[1.75rem] bg-brand-green-600 p-5 text-white shadow-sm transition-colors hover:bg-brand-green-500"
-        >
-          <Flame className="h-8 w-8" />
+        <Link href="/products?promo=1" className="group flex items-center justify-between rounded-3xl bg-brand-green-600 p-5 text-white transition-shadow duration-300 hover:shadow-md md:p-7">
           <span>
-            <span className="block text-lg font-black leading-tight">Bons plans</span>
-            <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-white/85">
-              Promotions du moment <ArrowRight className="h-4 w-4" />
-            </span>
+            <span className="block text-xl font-black tracking-tight md:text-2xl">Bons plans</span>
+            <span className="mt-1 block text-sm font-medium text-white/80">Promotions</span>
           </span>
+          <ArrowRight className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
-
         {isLoading
-          ? [...Array(4)].map((_, i) => (
-              <div key={i} className="min-h-44 animate-pulse rounded-[1.75rem] bg-secondary" />
-            ))
+          ? [...Array(4)].map((_, i) => <div key={i} className="h-28 animate-pulse rounded-3xl bg-neutral-100" />)
           : categories.map((cat) => (
-              <Link
-                key={cat.name}
-                href={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="group overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-sm transition-shadow hover:shadow-lg"
-              >
-                <span className="product-stage relative block aspect-[4/3] overflow-hidden">
-                  <ProductImage
-                    src={cat.image}
-                    alt={cat.name}
-                    width={600}
-                    sizes="(max-width: 640px) 50vw, 300px"
-                    className="object-contain p-4"
-                    loading="lazy"
-                  />
+              <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`} className="group relative flex items-center justify-between overflow-hidden rounded-3xl bg-neutral-100 transition-shadow duration-300 hover:shadow-md">
+                <span className="relative z-10 p-5 md:p-7">
+                  <span className="block text-xl font-black tracking-tight md:text-2xl">{cat.name}</span>
+                  <span className="mt-1 block text-sm font-medium text-neutral-500">{cat.count} article{cat.count > 1 ? 's' : ''}</span>
                 </span>
-                <span className="block p-4">
-                  <span className="block text-base font-black leading-tight">{cat.name}</span>
-                  <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-brand-blue-600">
-                    {cat.count} article{cat.count > 1 ? 's' : ''} <ArrowRight className="h-4 w-4" />
-                  </span>
+                <span className="relative block h-28 w-32 shrink-0 sm:h-32 sm:w-44">
+                  <ProductImage src={cat.image} alt={cat.name} width={600} sizes="180px" className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105" loading="lazy" />
                 </span>
               </Link>
             ))}
