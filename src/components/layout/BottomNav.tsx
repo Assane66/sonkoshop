@@ -16,6 +16,9 @@ export default function BottomNav() {
   const totalItems = getCartTotalItems();
 
   if (pathname?.startsWith('/admin')) return null;
+  // Fiche produit : aucun element fixe (bug prix en traineees au scroll
+  // mobile, confirme sur Chrome). Acces panier via le header.
+  if (pathname?.startsWith('/products/')) return null;
 
   const items = [
     { href: '/', label: 'Accueil', icon: Home, badge: 0, active: pathname === '/' },

@@ -11,12 +11,11 @@ import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/context/CartContext';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
-import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { isJerseyProduct } from '@/lib/product-utils';
-import ProductImage from '@/components/ProductImage';
+import { productImageFallbackUrl } from '@/lib/cloudinary';
 import FavoriteButton from '@/components/FavoriteButton';
 import StockAlert from '@/components/StockAlert';
 import { openCartDrawer } from '@/lib/cart-drawer';
@@ -81,9 +80,13 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
   return (
     <div className="space-y-6">
-      <Card className="overflow-hidden rounded-[2rem] border border-neutral-950/10 bg-white shadow-none">
-        <div className="bg-neutral-100 relative aspect-square w-full overflow-hidden">
-          <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-2" />
+      <div className="rounded-2xl border border-neutral-200 bg-white">
+        <div className="relative bg-neutral-100">
+          {/* Photo simple comme la page de test propre : img directe,
+              photo originale fond plein, aucune transparence detouree,
+              aucun positionnement absolu de next/image fill. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={productImageFallbackUrl(mainImageUrl, 600)} alt={product.name} width={600} height={600} loading="eager" className="block aspect-square w-full object-contain" />
           <FavoriteButton
             productId={product.id}
             productName={product.name}
@@ -97,18 +100,19 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <div className="flex gap-2.5 overflow-x-auto pb-1 sm:justify-center">
               {product.imageUrls.map((url, index) => (
                 <button key={index} aria-label={`Voir la photo ${index + 1} de ${product.name}`}
-                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl border-[3px] ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
-                  <ProductImage src={url} alt={`Photo ${index + 1} de ${product.name}`} width={600} sizes="64px" className="object-contain p-1" loading="lazy" />
+                  aria-pressed={mainImageUrl === url} className={`bg-neutral-100 relative h-[72px] w-[72px] shrink-0 rounded-2xl border-[3px] ${mainImageUrl === url ? 'border-brand-green-600' : 'border-transparent hover:border-neutral-300'}`} onClick={() => setMainImageUrl(url)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={productImageFallbackUrl(url, 600)} alt={`Photo ${index + 1} de ${product.name}`} width={72} height={72} loading="lazy" className="block h-full w-full object-contain" />
                 </button>
               ))}
             </div>
           </div>
         )}
-      </Card>
+      </div>
 
 
-      <Card className="rounded-[2rem] border border-neutral-950/10 bg-white shadow-none">
-        <CardContent className="space-y-4 p-4 sm:p-6">
+      <div className="rounded-2xl border border-neutral-200 bg-white">
+        <div className="space-y-4 p-4 sm:p-6">
           <div className="mb-4">
             {isPromo ? (
               <>
@@ -214,8 +218,8 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             <StockAlert productName={product.name} stock={product.stock} />
           </div>
           <Button size="lg" className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Pas de barre prix fixe : prix, total et bouton sont dans le flux.
           Les éléments fixes empilés créaient des traînées au scroll

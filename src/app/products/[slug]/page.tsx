@@ -111,8 +111,8 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <Separator className="my-12" />
-      <section>
+      <Separator className="my-12 hidden md:block" />
+      <section className="hidden md:block">
         <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
         {suggestedProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
