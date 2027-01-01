@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Questions fréquentes — Sonko Shop', description: 'Commande sans compte, tailles, paiement Wave, livraison offerte dès 50 000 FCFA, suivi et retours chez Sonko Shop.' };
+export const metadata: Metadata = { title: 'Questions fréquentes — Sonko Shop', description: 'Commande sans compte, tailles, paiement Wave, livraison offerte dès 50 000 FCFA, suivi et retours chez Sonko Shop.', alternates: { canonical: '/faq' } };
 
 export default function FaqPage() {
   return (

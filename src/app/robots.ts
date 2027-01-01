@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
+    const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app').replace(/\/$/, '');
 
     return {
         rules: [
@@ -12,7 +12,13 @@ export default function robots(): MetadataRoute.Robots {
                     '/admin/*',
                     '/account/*',
                     '/api/*',
-                    '/checkout/success/*',
+                    '/checkout/*',
+                    '/cart',
+                    '/favoris',
+                    '/suivi',
+                    '/login',
+                    '/register',
+                    '/forgot-password',
                 ],
             },
         ],

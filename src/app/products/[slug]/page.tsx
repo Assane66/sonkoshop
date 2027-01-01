@@ -7,6 +7,7 @@ import { getProductBySlugServer, getSuggestedProductsServer } from '@/lib/firest
 import { formatFCFA, getProductPricing, productHref } from '@/lib/product-utils';
 import ProductImage from '@/components/ProductImage';
 import ProductInteraction from './ProductInteraction';
+import { absoluteUrl } from '@/lib/seo';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -45,14 +46,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const mainImageUrl = product.imageUrls?.[0];
+  const pricing = getProductPricing(product);
+  const description = `${product.name} chez Sonko Shop à Dakar, Sénégal${product.category ? ` (${product.category})` : ''} : ${formatFCFA(pricing.displayPrice)}. Commande sans compte, paiement Wave, livraison ou retrait à Rufisque. ${(product.description || '').trim()}`.slice(0, 300);
   return {
-    title: `${product.name} - Sonko Shop`,
-    description: (product.description || '').substring(0, 155),
+    title: `${product.name} — ${formatFCFA(pricing.displayPrice)} | Sonko Shop Dakar`,
+    description,
+    alternates: { canonical: productHref(product) },
     openGraph: {
-      title: `${product.name} | Sonko Shop`,
-      description: product.description,
-      images: mainImageUrl ? [mainImageUrl] : [],
+      title: `${product.name} | Sonko Shop Dakar`,
+      description,
+      url: absoluteUrl(productHref(product)),
+      type: 'website',
+      locale: 'fr_SN',
+      images: mainImageUrl ? [{ url: mainImageUrl, alt: `${product.name} chez Sonko Shop à Dakar, Sénégal` }] : [],
     },
+    twitter: { card: 'summary_large_image', title: `${product.name} | Sonko Shop`, description, images: mainImageUrl ? [mainImageUrl] : [] },
   };
 }
 
@@ -86,9 +94,23 @@ export default async function ProductDetailPage({ params }: Props) {
   }
 
   const suggestedProducts = (await getSuggestedProducts(product)).slice(0, 4);
+  const pricing = getProductPricing(product);
+  const productSchema = {
+    '@context': 'https://schema.org', '@type': 'Product', name: product.name,
+    description: (product.description || `${product.name} chez Sonko Shop à Dakar, Sénégal.`).trim(),
+    image: product.imageUrls || [], category: product.category || undefined, sku: product.id,
+    brand: { '@type': 'Brand', name: 'Sonko Shop' },
+    offers: { '@type': 'Offer', url: absoluteUrl(productHref(product)), priceCurrency: 'XOF', price: pricing.displayPrice, availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'ClothingStore', name: 'Sonko Shop' } },
+  };
+  const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: absoluteUrl('/') },
+    { '@type': 'ListItem', position: 2, name: product.category || 'Produits', item: absoluteUrl(product.category ? `/products?category=${encodeURIComponent(product.category)}` : '/products') },
+    { '@type': 'ListItem', position: 3, name: product.name, item: absoluteUrl(productHref(product)) },
+  ] };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:pt-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productSchema, breadcrumbSchema]) }} />
       <Link
         href="/products"
         className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-bold text-neutral-900"
@@ -117,7 +139,7 @@ export default async function ProductDetailPage({ params }: Props) {
                   <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
                     <ProductImage
                       src={similar.imageUrls?.[0] || ''}
-                      alt={similar.name?.trim() || 'Produit Sonko Shop'}
+                      alt={`${similar.name?.trim() || 'Produit'} chez Sonko Shop à Dakar, Sénégal`}
                       width={600}
                       sizes="(max-width: 640px) 50vw, 300px"
                       className="object-contain"

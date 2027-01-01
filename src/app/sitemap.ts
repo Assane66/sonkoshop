@@ -3,7 +3,7 @@ import { listDocuments } from '@/lib/firestore-rest';
 import { generateSlug, isProductVisible, productHref } from '@/lib/product-utils';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app').replace(/\/$/, '');
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -19,36 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 0.9,
     },
-    {
-      url: `${baseUrl}/cart`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/checkout`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
-    ...['/categories', '/about', '/contact', '/livraison', '/faq', '/suivi', '/termes-et-conditions', '/politique-de-retour', '/confidentialite'].map((path) => ({
+    ...['/categories', '/about', '/contact', '/livraison', '/faq', '/termes-et-conditions', '/politique-de-retour', '/confidentialite'].map((path) => ({
       url: `${baseUrl}${path}`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.4,
     })),
-    {
-      url: `${baseUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/register`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.3,
-    },
   ];
 
   try {
@@ -67,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       return {
         url: `${baseUrl}${productHref(data)}`,
-        lastModified: new Date(),
+        lastModified: (() => { const raw = (data as any).updatedAt || data.createdAt; const sec = raw && typeof raw === 'object' ? raw.seconds : undefined; return sec ? new Date(sec * 1000) : new Date(); })(),
         changeFrequency: 'weekly' as const,
         priority: isSenegalJersey ? 0.95 : 0.8,
       };
@@ -85,7 +61,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-    return [...staticPages, ...productPages, ...categoryPages];
+    const all = [...staticPages, ...productPages, ...categoryPages];
+    return [...new Map(all.map((entry) => [entry.url, entry])).values()];
   } catch (error) {
     console.error('Error generating sitemap:', error);
     // Return at least static pages if dynamic fetching fails

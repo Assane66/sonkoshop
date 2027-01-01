@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'À propos — Sonko Shop', description: 'Sonko Shop, boutique de vêtements à Tivaouane Peulh, Rufisque, Dakar. Commande sans compte, livraison ou retrait, paiement Wave.' };
+export const metadata: Metadata = { title: 'À propos — Sonko Shop', description: 'Sonko Shop, boutique de vêtements à Tivaouane Peulh, Rufisque, Dakar. Commande sans compte, livraison ou retrait, paiement Wave.', alternates: { canonical: '/about' } };
 
 export default function AboutPage() {
   return (

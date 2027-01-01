@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Conditions de vente — Sonko Shop', description: 'Conditions de vente Sonko Shop : prix en FCFA, commande sans compte, Wave, livraison 1 000 FCFA offerte dès 50 000 FCFA, retours 7 jours.' };
+export const metadata: Metadata = { title: 'Conditions de vente — Sonko Shop', description: 'Conditions de vente Sonko Shop : prix en FCFA, commande sans compte, Wave, livraison 1 000 FCFA offerte dès 50 000 FCFA, retours 7 jours.', alternates: { canonical: '/termes-et-conditions' } };
 
 export default function TermesPage() {
   return (

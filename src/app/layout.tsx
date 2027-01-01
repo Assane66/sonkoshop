@@ -10,6 +10,7 @@ import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
 import BottomNav from '@/components/layout/BottomNav';
+import { SITE_URL, LOCAL_KEYWORDS, absoluteUrl } from '@/lib/seo';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -22,12 +23,12 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
   display: 'swap',
-  preload: true,
+  preload: false,
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://sonkoshop.vercel.app';
-const defaultTitle = 'Sonko Shop - Vêtements et Équipements Sportifs';
-const defaultDescription = 'Boutique en ligne de Sonko Shop: maillots, chaussures, pantalons, équipements sportifs et plus encore au Sénégal.';
+const BASE_URL = SITE_URL;
+const defaultTitle = 'Sonko Shop — Vêtements, ensembles et maillots à Dakar, Sénégal';
+const defaultDescription = 'Sonko Shop à Tivaouane Peulh, Rufisque, Dakar : t-shirts, ensembles, joggings, pantalons, sweats et maillots. Prix en FCFA, commande sans compte, paiement Wave, livraison ou retrait au Sénégal.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -39,13 +40,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: defaultTitle,
   description: defaultDescription,
-  keywords: ['sonko shop', 'maillots de foot', 'chaussures de sport', 'vêtements sénégal', 'boutique en ligne dakar'],
+  keywords: LOCAL_KEYWORDS,
   authors: [{ name: 'Sonko Shop' }],
   metadataBase: new URL(BASE_URL),
   manifest: '/site.webmanifest',
-  alternates: {
-    canonical: '/',
-  },
+  alternates: { canonical: '/' },
   openGraph: {
     title: defaultTitle,
     description: defaultDescription,
@@ -95,23 +94,32 @@ export default function RootLayout({
 }>) {
   const organizationSchema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "ClothingStore",
     "name": "Sonko Shop",
     "url": BASE_URL,
     "logo": `${BASE_URL}/icon-512.png`,
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+221-78-451-36-33",
-      "contactType": "Customer Service"
-    }
+    "image": `${BASE_URL}/icon-512.png`,
+    "description": defaultDescription,
+    "telephone": "+221 78 759 65 18",
+    "priceRange": "FCFA",
+    "currenciesAccepted": "XOF",
+    "paymentAccepted": "Wave, espèces",
+    "address": { "@type": "PostalAddress", "addressLocality": "Tivaouane Peulh, Rufisque", "addressRegion": "Dakar", "addressCountry": "SN" },
+    "areaServed": ["Tivaouane Peulh", "Rufisque", "Dakar", "Sénégal"],
+    "sameAs": ["https://www.facebook.com/sonkoshop.sn"],
+    "contactPoint": [
+      { "@type": "ContactPoint", "telephone": "+221 78 759 65 18", "contactType": "sales", "areaServed": "SN", "availableLanguage": ["fr"] },
+      { "@type": "ContactPoint", "telephone": "+221 78 451 36 33", "contactType": "customer service", "areaServed": "SN", "availableLanguage": ["fr"] }
+    ]
   };
+  const websiteSchema = { "@context": "https://schema.org", "@type": "WebSite", "name": "Sonko Shop", "url": BASE_URL, "inLanguage": "fr-SN", "potentialAction": { "@type": "SearchAction", "target": { "@type": "EntryPoint", "urlTemplate": absoluteUrl('/products?q={search_term_string}') }, "query-input": "required name=search_term_string" } };
 
   return (
-    <html lang="fr">
+    <html lang="fr-SN">
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, websiteSchema]) }}
         />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}>

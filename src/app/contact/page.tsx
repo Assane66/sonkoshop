@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Contact — Sonko Shop', description: 'Contacte Sonko Shop sur WhatsApp : 78 759 65 18 et 78 451 36 33. Boutique à Tivaouane Peulh, Rufisque, Dakar.' };
+export const metadata: Metadata = { title: 'Contact — Sonko Shop', description: 'Contacte Sonko Shop sur WhatsApp : 78 759 65 18 et 78 451 36 33. Boutique à Tivaouane Peulh, Rufisque, Dakar.', alternates: { canonical: '/contact' } };
 
 export default function ContactPage() {
   return (

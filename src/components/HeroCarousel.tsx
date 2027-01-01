@@ -97,7 +97,7 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
           <span className="apple-float absolute inset-0 block">
           <ProductImage
             src={product.imageUrls[0]}
-            alt={product.name?.trim() || 'Produit Sonko Shop'}
+            alt={`${product.name?.trim() || 'Produit'} chez Sonko Shop à Dakar, Sénégal`}
             width={1000}
             cutoutWidth={600}
             sizes="(max-width: 768px) 92vw, 520px"

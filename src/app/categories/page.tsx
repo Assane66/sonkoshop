@@ -9,7 +9,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Catégories — Sonko Shop',
-  description: 'T-shirts, ensembles, joggings, pantalons et sweats chez Sonko Shop, prix affichés en FCFA.',
+  description: 'Catégories Sonko Shop à Dakar, Sénégal : t-shirts, ensembles, joggings, pantalons, sweats et maillots, prix en FCFA, commande sans compte et paiement Wave.',
+  alternates: { canonical: '/categories' },
 };
 
 /**
@@ -49,7 +50,7 @@ export default async function CategoriesPage() {
                   <span className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-brand-blue-600 ring-1 ring-border">Voir <ArrowRight className="h-4 w-4" aria-hidden /></span>
                 </span>
                 <span className="relative block h-[132px] w-32 shrink-0 product-photo-bg sm:w-44">
-                  {category.image && <ProductImage src={category.image} alt={category.name} width={600} sizes="176px" className="object-contain" loading="lazy" />}
+                  {category.image && <ProductImage src={category.image} alt={`${category.name} chez Sonko Shop à Dakar, Sénégal`} width={600} sizes="176px" className="object-contain" loading="lazy" />}
                 </span>
               </Link>
             ))}

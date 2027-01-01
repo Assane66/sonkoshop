@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Livraison et retrait — Sonko Shop', description: 'Livraison 1 000 FCFA, offerte dès 50 000 FCFA d’achat. Retrait gratuit à Tivaouane Peulh, Rufisque, Dakar.' };
+export const metadata: Metadata = { title: 'Livraison et retrait — Sonko Shop', description: 'Livraison 1 000 FCFA, offerte dès 50 000 FCFA d’achat. Retrait gratuit à Tivaouane Peulh, Rufisque, Dakar.', alternates: { canonical: '/livraison' } };
 
 export default function LivraisonPage() {
   return (

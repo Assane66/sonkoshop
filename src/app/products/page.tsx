@@ -11,15 +11,19 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const categoryName = params?.category;
 
   if (categoryName) {
+    const name = decodeURIComponent(categoryName);
     return {
-      title: `${decodeURIComponent(categoryName)} - Sonko Shop`,
-      description: `Découvrez notre sélection de ${decodeURIComponent(categoryName)} chez Sonko Shop, prix affichés en FCFA.`,
+      title: `${name} à Dakar, Sénégal — Sonko Shop`,
+      description: `${name} chez Sonko Shop, Tivaouane Peulh, Rufisque, Dakar. Prix en FCFA, commande sans compte, paiement Wave, livraison ou retrait au Sénégal.`,
+      alternates: { canonical: `/products?category=${encodeURIComponent(name)}` },
+      openGraph: { title: `${name} — Sonko Shop Dakar`, description: `${name} disponibles chez Sonko Shop au Sénégal, prix en FCFA.`, type: 'website', locale: 'fr_SN' },
     };
   }
 
   return {
-    title: 'Tous nos produits - Sonko Shop',
-    description: 'Parcourez les produits de Sonko Shop : t-shirts, ensembles, joggings, pantalons et sweats, prix affichés en FCFA.',
+    title: 'Vêtements, ensembles et maillots à Dakar — Sonko Shop',
+    description: 'T-shirts, ensembles, joggings, pantalons, sweats et maillots chez Sonko Shop, Tivaouane Peulh, Rufisque, Dakar. Prix en FCFA, commande sans compte, paiement Wave.',
+    alternates: { canonical: '/products' },
   };
 }
 

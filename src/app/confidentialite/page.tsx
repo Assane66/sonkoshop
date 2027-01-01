@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Confidentialité — Sonko Shop', description: 'Quelles informations Sonko Shop utilise pour traiter ta commande, et comment demander leur suppression.' };
+export const metadata: Metadata = { title: 'Confidentialité — Sonko Shop', description: 'Quelles informations Sonko Shop utilise pour traiter ta commande, et comment demander leur suppression.', alternates: { canonical: '/confidentialite' } };
 
 export default function ConfidentialitePage() {
   return (

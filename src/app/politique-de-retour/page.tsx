@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import InfoPage from '@/components/InfoPage';
 
-export const metadata: Metadata = { title: 'Retours et échanges — Sonko Shop', description: 'Retours et échanges Sonko Shop : 7 jours après réception, procédure simple sur WhatsApp avec ton numéro de commande.' };
+export const metadata: Metadata = { title: 'Retours et échanges — Sonko Shop', description: 'Retours et échanges Sonko Shop : 7 jours après réception, procédure simple sur WhatsApp avec ton numéro de commande.', alternates: { canonical: '/politique-de-retour' } };
 
 export default function PolitiqueDeRetourPage() {
   return (

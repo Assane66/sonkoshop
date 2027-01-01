@@ -120,7 +120,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
         >
           <ProductImage
             src={mainImageUrl}
-            alt={product.name?.trim() || 'Produit Sonko Shop'}
+            alt={`${product.name?.trim() || 'Produit'} chez Sonko Shop à Dakar, Sénégal`}
             width={1000}
             cutoutWidth={600}
             priority
@@ -135,7 +135,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
           <ProductZoom
             images={images}
             initialIndex={Math.max(0, images.indexOf(mainImageUrl))}
-            alt={product.name?.trim() || 'Produit Sonko Shop'}
+            alt={`${product.name?.trim() || 'Produit'} chez Sonko Shop à Dakar, Sénégal`}
             onClose={() => setZoomOpen(false)}
           />
         )}
