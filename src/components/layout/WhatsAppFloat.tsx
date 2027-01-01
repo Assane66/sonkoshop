@@ -9,9 +9,8 @@ const WHATSAPP_NUMBER = '221787596518';
 export default function WhatsAppFloat() {
   const pathname = usePathname();
   if (pathname?.startsWith('/admin')) return null;
-  // Sur une fiche produit, la barre sticky « Ajouter au panier » occupe
-  // le bas mobile : le bouton WhatsApp remonte au-dessus d'elle.
-  const onProductPage = pathname?.startsWith('/products/');
+  // Masqué sur la fiche produit : un élément fixe de moins au scroll.
+  if (pathname?.startsWith('/products/')) return null;
 
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     'Bonjour Sonko Shop, je veux des informations sur un produit.',
@@ -23,7 +22,7 @@ export default function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Discuter avec Sonko Shop sur WhatsApp"
-      className={`fixed right-3 z-40 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#25D366]/95 p-2.5 ${onProductPage ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))] md:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-5' : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]'} font-semibold text-white shadow-xl transition-transform duration-300 hover:scale-105 active:scale-95 sm:right-5 sm:px-4 sm:py-3`}
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-40 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#25D366] p-2.5 font-semibold text-white sm:right-5 sm:px-4 sm:py-3 md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
       <span className="hidden sm:inline">WhatsApp</span>

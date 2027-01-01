@@ -68,7 +68,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-neutral-950/10 bg-background shadow-[0_10px_40px_-24px_rgba(0,0,0,0.45)] md:bg-background/80 md:backdrop-blur-xl md:supports-[backdrop-filter]:bg-background/70">
+    <header className="relative z-50 w-full border-b border-neutral-950/10 bg-white md:sticky md:top-0">
       <div className="container mx-auto px-4 py-0">
         {/* Main Header */}
         <div className="flex h-16 items-center justify-between gap-1 sm:gap-4">

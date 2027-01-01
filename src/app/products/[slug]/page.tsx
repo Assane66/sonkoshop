@@ -76,7 +76,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   if (!product) {
     return (
-      <div className="page-immersive container mx-auto px-4 py-12"><div className="immersive-hero-band mx-auto max-w-2xl px-6 py-14 text-center">
+      <div className="container mx-auto bg-white px-4 py-12"><div className="immersive-hero-band mx-auto max-w-2xl px-6 py-14 text-center">
         <Zap className="mx-auto h-24 w-24 text-destructive mb-4" />
         <h1 className="text-3xl font-black text-white">Produit non trouvé</h1>
         <p className="mt-2 text-white/70">Le produit que vous cherchez n'existe pas ou a été déplacé.</p>
@@ -92,7 +92,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const CategoryIconComponent = categoryIcons[product.category as keyof typeof categoryIcons] || categoryIcons["Default"];
 
   return (
-    <div className="page-immersive container mx-auto px-4 py-6 md:py-12">
+    <div className="container mx-auto bg-white px-4 py-6 md:py-12">
       <Button variant="outline" asChild className="mb-5 rounded-full font-semibold">
         <Link href="/products" className="flex items-center text-sm"><ArrowLeft className="mr-2 h-4 w-4" />Tous les produits</Link>
       </Button>
@@ -119,8 +119,8 @@ export default async function ProductDetailPage({ params }: Props) {
         <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.3em] text-brand-blue-600">Continue ton style</p><h2 className="mb-8 text-center text-3xl font-black tracking-tight md:text-4xl">Vous aimerez aussi</h2>
         {suggestedProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {suggestedProducts.map((p, i) => (
-              <div key={p.id} className="stagger-item" style={{ animationDelay: `${i * 60}ms` }}><ProductCard product={p} /></div>
+            {suggestedProducts.map((p) => (
+              <div key={p.id}><ProductCard product={p} /></div>
             ))}
           </div>
         ) : (

@@ -45,7 +45,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-950/10 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_-18px_rgba(0,0,0,0.35)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-950/10 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">
         {items.map(({ href, label, icon: Icon, badge, active }) => (

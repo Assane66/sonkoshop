@@ -1,15 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  overflow-x: clip;
-  max-width: 100%;
-}
+:root { color-scheme: light only; }
+html { background: #ffffff; }
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  background: #ffffff;
+  overflow-x: hidden;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -319,4 +317,19 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-act
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Correctif radical mobile 2027-01-01 (captures Quetta de Lélé, prix en
+   traînées au scroll malgré le premier correctif) : sur mobile, AUCUNE
+   animation ni transition ni filtre ni backdrop, fonds pleins partout.
+   Le design reste simple et propre ; la stabilité passe avant l'effet. */
+@media (max-width: 767px) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .product-shadow { filter: none; }
+  .glass-card, .glass-effect, .glass-effect-dark { box-shadow: none; }
 }

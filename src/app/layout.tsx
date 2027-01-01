@@ -34,6 +34,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  // Thème clair uniquement : empêche le mode sombre forcé des navigateurs
+  // (Quetta, Chrome Android) d'inverser le site en fond noir.
+  colorScheme: 'light',
+  themeColor: '#ffffff',
 };
 
 export const metadata: Metadata = {
@@ -106,7 +110,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="fr">
+    <html lang="fr" style={{ colorScheme: 'light' }}>
       <head>
         <script
           type="application/ld+json"

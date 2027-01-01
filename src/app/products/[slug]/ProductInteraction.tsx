@@ -39,7 +39,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
   // tap mobile = plein écran, double tap = zoom x2 déplaçable.
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxZoom, setLightboxZoom] = useState(false);
-  const [zoomOrigin, setZoomOrigin] = useState('50% 50%');
 
   // State for customization
   const [customizationEnabled, setCustomizationEnabled] = useState(false);
@@ -91,7 +90,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
 
   return (
     <div className="space-y-6">
-      <Card className="group overflow-hidden rounded-[2rem] border-0 shadow-2xl">
+      <Card className="overflow-hidden rounded-[2rem] border border-neutral-950/10 bg-white shadow-none">
         <div
           ref={imageRef}
           className="bg-neutral-100 relative aspect-square w-full cursor-zoom-in overflow-hidden"
@@ -100,10 +99,6 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           aria-label="Agrandir la photo du produit"
           onClick={() => { setLightboxOpen(true); setLightboxZoom(false); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { setLightboxOpen(true); setLightboxZoom(false); } }}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setZoomOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
-          }}
         >
           {product.videoUrl && (
             <video
@@ -118,14 +113,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
               className="absolute inset-0 z-[5] h-full w-full object-contain"
             />
           )}
-          <div className="zoom-loop absolute inset-0">
-            <div
-              className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.55]"
-              style={{ transformOrigin: zoomOrigin }}
-            >
-              <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="product-shadow object-contain p-2" />
-            </div>
-          </div>
+          <ProductImage src={mainImageUrl} alt={product.name} width={1000} priority sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-2" />
           <FavoriteButton
             productId={product.id}
             productName={product.name}
@@ -152,7 +140,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
       </Card>
 
 
-      <Card className="glass-card rounded-[2rem]">
+      <Card className="rounded-[2rem] border border-neutral-950/10 bg-white shadow-none">
         <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="mb-4">
             {isPromo ? (
@@ -180,7 +168,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
                     aria-checked={selectedSize === size}
                     disabled={product.stock === 0}
                     onClick={() => { setSelectedSize(size); setSizeError(false); }}
-                    className={`flex min-h-14 items-center justify-center rounded-2xl border-2 text-lg font-black transition active:scale-95 disabled:opacity-40 ${selectedSize === size ? 'border-brand-green-600 bg-brand-green-600 text-white shadow-lg shadow-brand-green-600/25' : sizeError ? 'border-red-400 bg-white text-neutral-950' : 'border-neutral-950/15 bg-white text-neutral-950 hover:border-brand-blue-600'}`}
+                    className={`flex min-h-14 items-center justify-center rounded-2xl border-2 text-lg font-black disabled:opacity-40 ${selectedSize === size ? 'border-brand-green-600 bg-brand-green-600 text-white' : sizeError ? 'border-red-400 bg-white text-neutral-950' : 'border-neutral-950/15 bg-white text-neutral-950 hover:border-brand-blue-600'}`}
                   >
                     {size}
                   </button>
@@ -252,24 +240,13 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
           <div className="mt-4">
             <StockAlert productName={product.name} stock={product.stock} />
           </div>
-          <Button size="lg" className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white shadow-lg shadow-brand-blue-600/25 transition-transform hover:bg-brand-blue-500 active:scale-[0.98]" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
+          <Button size="lg" className="mt-4 h-14 w-full rounded-full bg-brand-blue-600 text-lg font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="mr-2 h-5 w-5" />Ajouter au Panier</Button>
         </CardContent>
       </Card>
 
-      {/* Barre d'action sticky mobile : prix + ajout toujours sous le pouce */}
-      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 border-t md:bottom-0 border-neutral-950/10 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)]">
-        <div className="mx-auto flex max-w-xl items-center gap-3">
-          <div className="min-w-0 shrink-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total</p>
-            <p className="whitespace-nowrap text-lg font-black leading-none">{totalCartPrice.toLocaleString('fr-FR')} FCFA</p>
-          </div>
-          <Button className="h-12 min-w-0 flex-1 rounded-full bg-brand-blue-600 text-base font-bold text-white hover:bg-brand-blue-500" onClick={handleAddToCart} disabled={product.stock === 0}>
-            <ShoppingCart className="mr-2 h-5 w-5 shrink-0" />
-            <span className="truncate">{product.stock === 0 ? 'Épuisé' : product.sizes && product.sizes.length > 0 && !selectedSize ? 'Choisis ta taille' : `Ajouter au panier${selectedSize ? ` — ${selectedSize}` : ''}`}</span>
-          </Button>
-        </div>
-      </div>
-      <div aria-hidden className="h-36 md:h-20" />
+      {/* Pas de barre prix fixe : prix, total et bouton sont dans le flux.
+          Les éléments fixes empilés créaient des traînées au scroll
+          sur le téléphone de Lélé (Quetta / Chrome Android). */}
 
       {lightboxOpen && (
         <div
@@ -295,7 +272,7 @@ export default function ProductInteraction({ product }: ProductInteractionProps)
             {/* Non zoomé : produit entier visible, object-contain dans 100dvh.
                 Zoomé : zone 200% déplaçable au doigt/souris (pan par scroll). */}
             <div className={`relative ${lightboxZoom ? 'h-[200dvh] w-[200%]' : 'h-full w-full'}`}>
-              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="product-shadow object-contain p-4" />
+              <ProductImage src={mainImageUrl} alt={product.name} width={1000} sizes="100vw" className="object-contain p-4" />
             </div>
           </div>
           <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white">
