@@ -7,7 +7,7 @@ import { useCart } from '@/context/CartContext';
 import { useToast } from '@/hooks/use-toast';
 import ProductImage from '@/components/ProductImage';
 import FavoriteButton from '@/components/FavoriteButton';
-import { formatFCFA, getProductPricing, productHref } from '@/lib/product-utils';
+import { dedupeSizeLabels, formatFCFA, getProductPricing, productHref } from '@/lib/product-utils';
 
 /**
  * Carte produit simple et claire (mobile d'abord) : grande photo
@@ -21,7 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const { toast } = useToast();
   const { isPromo, displayPrice, originalPrice, discountPercent } = getProductPricing(product);
   const outOfStock = !(product.stock > 0);
-  const sizes = (product.sizes || []).filter(Boolean);
+  const sizes = dedupeSizeLabels(product.sizes || []);
 
   const hasSizes = sizes.length > 0;
   const handleAddToCart = () => {
@@ -59,19 +59,19 @@ export default function ProductCard({ product }: { product: Product }) {
           ) : null}
         </span>
         <span className="block px-3 pt-3 sm:px-4">
-          <span className="block truncate text-[11px] font-bold uppercase tracking-wider text-brand-blue-600">
+          <span className="block break-words text-[11px] font-bold uppercase leading-snug tracking-wide text-brand-blue-600">
             {product.category?.trim()}
           </span>
-          <span className="mt-1 line-clamp-2 block min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
+          <span className="mt-1 line-clamp-3 block min-h-[3.75rem] break-words text-sm font-semibold leading-snug text-neutral-900 sm:min-h-[2.5rem] sm:text-base">
             {product.name?.trim()}
           </span>
           {sizes.length > 0 && (
-            <span className="mt-1 block truncate text-xs text-muted-foreground">
-              Tailles : {sizes.join(' · ')}
+            <span className="mt-1 block break-words text-xs leading-relaxed text-muted-foreground">
+              {'Tailles : '}{sizes.join(' · ')}
             </span>
           )}
           <span className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="rounded-full bg-brand-green-50 px-2.5 py-1 text-base font-black text-brand-green-700 sm:text-lg">
+            <span className="whitespace-nowrap rounded-full bg-brand-green-50 px-2.5 py-1 text-base font-black text-brand-green-700 sm:text-lg">
               {formatFCFA(displayPrice)}
             </span>
             {isPromo && originalPrice !== null && (

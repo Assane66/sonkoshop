@@ -170,7 +170,7 @@ export default function SearchBar({ onResultClick, isSheet = false }: SearchBarP
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-neutral-900">{product.name?.trim()}</span>
+        <span className="line-clamp-2 block break-words text-sm font-semibold leading-snug text-neutral-900">{product.name?.trim()}</span>
         <span className="block text-xs text-muted-foreground">{product.category?.trim()}</span>
       </span>
       <span className="shrink-0 text-sm font-black text-brand-green-700">
@@ -285,7 +285,7 @@ export default function SearchBar({ onResultClick, isSheet = false }: SearchBarP
         aria-hidden
       />
       <input
-        type="search"
+        type="text" inputMode="search" enterKeyHint="search"
         value={term}
         onChange={(event) => {
           setTerm(event.target.value);

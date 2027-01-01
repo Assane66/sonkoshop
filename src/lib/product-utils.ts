@@ -61,6 +61,24 @@ export function getProductPricing(
   return { displayPrice: promo, originalPrice: price, discountPercent, isPromo: true };
 }
 
+/** Libellé taille cohérent côté client, sans modifier les données. */
+export function normalizeSizeLabel(size: string): string {
+  const clean = (size || '').trim().toUpperCase().replace(/\s+/g, '');
+  const aliases: Record<string, string> = {
+    XXL: '2XL',
+    XXXL: '3XL',
+    XXXXL: '4XL',
+    '2XL': '2XL',
+    '3XL': '3XL',
+    '4XL': '4XL',
+  };
+  return aliases[clean] || clean;
+}
+
+export function dedupeSizeLabels(sizes: Array<string | null | undefined>): string[] {
+  return [...new Set(sizes.map((size) => normalizeSizeLabel(size || '')).filter(Boolean))];
+}
+
 export function formatFCFA(amount: number): string {
   // Groupement manuel avec une espace normale : l'espace fine insécable de
   // toLocaleString('fr-FR') peut sembler absente selon la police (« 7000 »).

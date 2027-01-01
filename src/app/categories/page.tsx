@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, PackageOpen } from 'lucide-react';
 import ProductImage from '@/components/ProductImage';
@@ -5,6 +6,11 @@ import { listDocuments } from '@/lib/firestore-rest';
 import { isProductVisible, summarizeCategories } from '@/lib/product-utils';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Catégories — Sonko Shop',
+  description: 'T-shirts, ensembles, joggings, pantalons et sweats chez Sonko Shop, prix affichés en FCFA.',
+};
 
 /**
  * Catégories réelles de la boutique : cartes photo, seules
@@ -22,7 +28,7 @@ export default async function CategoriesPage() {
 
   return (
     <div className="bg-white text-neutral-950">
-      <div className="container mx-auto px-4 pb-16 pt-6 md:pt-10">
+      <div className="container mx-auto px-4 pb-36 pt-6 md:pb-16 md:pt-10">
         <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Catégories</h1>
         <p className="mt-1 text-sm text-muted-foreground">Choisis une famille de produits.</p>
 

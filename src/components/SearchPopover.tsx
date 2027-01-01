@@ -11,7 +11,7 @@ import type { Product } from '@/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import ProductImage from '@/components/ProductImage';
 import Link from 'next/link';
-import { getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
+import { formatFCFA, getProductPricing, isProductVisible, productHref } from '@/lib/product-utils';
 import { ScrollArea } from './ui/scroll-area';
 
 interface SearchPopoverProps {
@@ -71,7 +71,7 @@ export default function SearchPopover({ onResultClick, isSheet = false }: Search
   const SearchInput = (
     <div className="relative w-full">
         <Input
-        type="search"
+        type="text" inputMode="search" enterKeyHint="search"
         placeholder="Rechercher un produit, une catégorie..."
         className="w-full rounded-full pl-10"
         value={searchTerm}
@@ -111,9 +111,9 @@ export default function SearchPopover({ onResultClick, isSheet = false }: Search
                   />
                 </div>
                 <div className="flex-grow overflow-hidden">
-                  <p className="text-sm font-medium truncate">{product.name}</p>
+                  <p className="line-clamp-2 break-words text-sm font-medium leading-snug">{product.name}</p>
                   <p className="text-sm text-primary font-semibold">
-                    {displayPrice?.toLocaleString('fr-FR')} FCFA
+                    {displayPrice ? formatFCFA(displayPrice) : ''}
                   </p>
                 </div>
               </Link>

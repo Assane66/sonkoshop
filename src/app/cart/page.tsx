@@ -88,7 +88,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-36 pt-6 md:pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-black tracking-tight text-neutral-950 sm:text-3xl">
           Ton panier{' '}

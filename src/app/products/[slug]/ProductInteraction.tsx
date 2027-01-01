@@ -9,7 +9,7 @@ import { useCart, FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '@/context/CartC
 import { useFavorites } from '@/context/FavoritesContext';
 import ProductImage from '@/components/ProductImage';
 import ProductZoom from '@/components/ProductZoom';
-import { categoryMatches, formatFCFA, getProductPricing } from '@/lib/product-utils';
+import { categoryMatches, dedupeSizeLabels, formatFCFA, getProductPricing, normalizeSizeLabel } from '@/lib/product-utils';
 
 /**
  * Fiche produit mobile simple et statique (phase 2) :
@@ -31,7 +31,7 @@ export default function ProductInteraction({ product }: { product: Product }) {
 
   const images = (product.imageUrls || []).filter(Boolean);
   const [mainImageUrl, setMainImageUrl] = useState(images[0] || '');
-  const sizes = (product.sizes || []).map((s) => s?.trim()).filter(Boolean) as string[];
+  const sizes = dedupeSizeLabels(product.sizes || []);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -453,10 +453,25 @@ export default function ProductInteraction({ product }: { product: Product }) {
         </button>
         {shareMsg && <p role="status" className="mt-2 text-center text-sm font-semibold text-brand-green-700">{shareMsg}</p>}
 
-        {product.description?.trim() && (
-          <details open className="apple-accordion mt-8 border-t border-border pt-2">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Description <span aria-hidden className="apple-chevron text-brand-blue-600">⌄</span></summary>
-            <p className="whitespace-pre-line pb-3 text-base leading-relaxed text-neutral-700">{product.description.trim()}</p>
+        <details open className="apple-accordion mt-8 border-t border-border pt-2">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Description <span aria-hidden className="apple-chevron text-brand-blue-600">⌄</span></summary>
+          <p className="whitespace-pre-line pb-3 text-base leading-relaxed text-neutral-700">
+            {product.description?.trim() || `${product.name?.trim() || 'Ce produit'} est proposé par Sonko Shop${product.category?.trim() ? ` dans la catégorie ${product.category.trim()}` : ''}. La photo montre le modèle et la couleur vendus. Pour la matière exacte ou un détail de coupe, demande-nous sur WhatsApp avant de commander : on te répond sans inventer.`}
+          </p>
+        </details>
+
+        {sizes.length > 0 && (
+          <details className="apple-accordion mt-2 border-t border-border pt-2">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-black tracking-tight text-neutral-950">Guide des tailles <span aria-hidden className="apple-chevron text-brand-blue-600">⌄</span></summary>
+            <div className="space-y-2 pb-3 text-sm leading-relaxed text-neutral-700">
+              <p>Tailles proposées pour ce produit : <strong className="text-neutral-950">{sizes.join(' · ')}</strong>.</p>
+              {sizes.some((size) => /^\d+$/.test(size)) ? (
+                <p>Les tailles en chiffres sont celles indiquées par le fournisseur pour ce modèle. Si tu hésites entre deux tailles, écris-nous sur WhatsApp avec ta taille habituelle : on te conseille avant l’envoi.</p>
+              ) : (
+                <p>Repère général : M correspond à une taille moyenne, L à une taille plus large, XL et 2XL aux grandes tailles. La coupe peut varier selon le modèle : si tu hésites entre deux tailles, écris-nous sur WhatsApp, on te conseille avant l’envoi.</p>
+              )}
+              <p>Choisis toujours ta taille sur cette fiche avant d’ajouter au panier.</p>
+            </div>
           </details>
         )}
 
@@ -465,7 +480,9 @@ export default function ProductInteraction({ product }: { product: Product }) {
           <ul className="space-y-2.5 pb-3 text-sm leading-relaxed text-neutral-700">
             <li>
               <strong className="text-neutral-950">Livraison :</strong> {formatFCFA(SHIPPING_COST)},
-              offerte dès {formatFCFA(FREE_SHIPPING_THRESHOLD)} d&apos;achat.
+              offerte dès {formatFCFA(FREE_SHIPPING_THRESHOLD)} d&apos;achat. Zones et moment de
+              livraison confirmés avec toi sur WhatsApp avant l’envoi, selon ton adresse à
+              Rufisque, Dakar et environs.
             </li>
             <li>
               <strong className="text-neutral-950">Retrait en boutique :</strong> gratuit, à
@@ -476,9 +493,10 @@ export default function ProductInteraction({ product }: { product: Product }) {
               commande, ou paiement à la livraison / au retrait.
             </li>
             <li>
-              <strong className="text-neutral-950">Retours :</strong> 7 jours après réception,
-              article non porté dans son emballage d&apos;origine (articles floqués : seulement en
-              cas de défaut).{' '}
+              <strong className="text-neutral-950">Échange de taille et retours :</strong> 7 jours
+              après réception, article non porté et propre, avec ses étiquettes si elles y étaient
+              (articles floqués : seulement en cas de défaut ou d’erreur de la boutique). Écris-nous
+              sur WhatsApp avec ton numéro de commande pour convenir de l’échange.{' '}
               <Link href="/politique-de-retour" className="font-bold text-brand-blue-600 underline">
                 Voir la politique de retour
               </Link>

@@ -18,12 +18,12 @@ export default function BottomNav() {
     { href: '/favoris', label: 'Favoris', Icon: Heart, badge: favorites.length, active: pathname.startsWith('/favoris') },
     { href: '/cart', label: 'Panier', Icon: ShoppingCart, badge: getCartTotalItems(), active: pathname.startsWith('/cart') },
   ];
-  const activeIndex = Math.max(0, items.findIndex((i) => i.active));
+  const activeIndex = items.findIndex((i) => i.active);
   return (
     <nav aria-label="Navigation principale" className="fixed inset-x-3 bottom-3 z-40 rounded-[1.75rem] border border-border bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_4px_14px_rgba(22,69,115,0.12)] md:hidden">
       <div className="relative grid grid-cols-4">
         {/* Pilule qui glisse vers l'onglet actif, ressort leger genre iPhone */}
-        <span aria-hidden className="apple-nav-slider absolute bottom-1 left-1 top-1 rounded-2xl bg-brand-green-50" style={{ width: 'calc(25% - 8px)', transform: `translateX(calc(${activeIndex} * (100% + 8px)))` }} />
+        {activeIndex >= 0 && <span aria-hidden className="apple-nav-slider absolute bottom-1 left-1 top-1 rounded-2xl bg-brand-green-50" style={{ width: 'calc(25% - 8px)', transform: `translateX(calc(${activeIndex} * (100% + 8px)))` }} />}
         {items.map(({ href, label, Icon, badge, active }) => (
           <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`apple-nav-pill relative z-10 m-1 flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold ${active ? 'text-primary' : 'text-neutral-600'}`}>
             <Icon className={`apple-nav-icon h-6 w-6 ${active ? 'scale-110 -translate-y-0.5' : ''}`} strokeWidth={active ? 2.4 : 2} />

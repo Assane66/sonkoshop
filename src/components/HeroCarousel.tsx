@@ -39,7 +39,7 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % count), 5000);
     return () => clearInterval(timer);
-  }, [count, paused]);
+  }, [count, paused, index]);
 
   // Précharge la prochaine image détourée : la bascule est instantanée.
   useEffect(() => {
@@ -66,10 +66,8 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
   return (
     <div
       onPointerDown={pauseBriefly}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={pauseBriefly}
+      onFocus={pauseBriefly}
       onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; swiped.current = false; }}
       onTouchEnd={(e) => {
         if (touchStartX.current == null) return;
@@ -85,7 +83,7 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
         key={product.id}
         href={productHref(product)}
         onClick={(e) => { if (swiped.current) { e.preventDefault(); swiped.current = false; } }}
-        className="apple-hero-slide relative block overflow-hidden rounded-[2rem] bg-white ring-1 ring-border"
+        className="apple-hero-slide relative block min-w-0 max-w-full overflow-hidden rounded-[2rem] bg-white ring-1 ring-border"
         aria-label={`Voir ${product.name?.trim() || 'ce produit'}`}
       >
         <span className="relative block aspect-square w-full overflow-hidden product-photo-bg">
@@ -108,9 +106,9 @@ export default function HeroCarousel({ products }: { products: Product[] }) {
           />
           </span>
         </span>
-        <span className="flex items-center justify-between gap-3 px-4 py-3">
-          <span className="min-w-0 truncate font-semibold text-neutral-950">{product.name?.trim()}</span>
-          <span className="shrink-0 rounded-full bg-brand-green-600 px-3 py-1.5 text-base font-black text-white">
+        <span className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
+          <span className="line-clamp-2 min-w-0 flex-1 break-words font-semibold leading-snug text-neutral-950">{product.name?.trim()}</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-green-600 px-3 py-1.5 text-base font-black text-white">
             {formatFCFA(getProductPricing(product).displayPrice)}
           </span>
         </span>

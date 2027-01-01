@@ -20,7 +20,7 @@ import { OrderStatus, type CustomerInfo, type Order, type OrderItem, type SiteSe
 import WaveLogo from '@/components/WaveLogo';
 
 const WHATSAPP_NUMBER = '221784513633';
-const fmt = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
+const fmt = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
 
 /** Téléphone sénégalais raisonnable : 9 chiffres commençant par 7, +221 accepté. */
 export function normalizeSenegalPhone(raw: string): string | null {
@@ -265,13 +265,13 @@ export default function CheckoutPage() {
   }
 
   const payOptions: { value: PayChoice; label: string; hint: string; show: boolean }[] = [
-    { value: 'wave', label: 'Payer avec Wave', hint: 'On confirme dès que l’argent arrive dans notre Wave Business.', show: waveEnabled },
-    { value: 'cod', label: 'Payer à la livraison', hint: 'Tu paies quand tu reçois ta commande.', show: mode === 'livraison' && codEnabled },
-    { value: 'pickup', label: 'Payer au retrait', hint: 'Tu paies en récupérant ta commande à la boutique.', show: mode === 'retrait' && pickupEnabled },
+    { value: 'wave', label: 'Payer avec Wave', hint: 'Lien marchand Sonko Shop, puis confirmation WhatsApp.', show: waveEnabled },
+    { value: 'cod', label: 'Payer à la livraison', hint: 'En espèces au livreur quand tu reçois ta commande.', show: mode === 'livraison' && codEnabled },
+    { value: 'pickup', label: 'Payer au retrait', hint: 'En espèces à la boutique, ou Wave avant le retrait.', show: mode === 'retrait' && pickupEnabled },
   ];
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-6 sm:py-10">
+    <div className="container mx-auto max-w-2xl px-4 pb-36 pt-6 sm:py-10 md:pb-10">
       <h1 className="text-3xl font-black tracking-tight text-neutral-900">Finaliser la commande</h1>
       <p className="mt-1 text-neutral-600">Sans inscription. On confirme avec toi sur WhatsApp.</p>
 
@@ -347,9 +347,43 @@ export default function CheckoutPage() {
             ))}
           </div>
           {pay === 'wave' && (
-            <p className="mt-3 rounded-2xl bg-brand-blue-50 p-3 text-sm text-neutral-700">
-              Après ton paiement Wave, envoie la confirmation sur WhatsApp avec ton numéro de commande.
-              Ta commande est préparée dès que l’argent est reçu dans notre Wave Business — une capture seule ne suffit pas, c’est notre vérification qui confirme.
+            <div className="mt-3 rounded-2xl bg-brand-blue-50 p-4 text-sm leading-relaxed text-neutral-700">
+              <p className="font-black text-neutral-950">Comment payer avec Wave</p>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+                <li>Touche « Confirmer la commande » : ta commande est enregistrée et le lien de paiement Wave marchand <strong>Sonko Shop</strong> s’ouvre avec le total <strong>{fmt(grandTotal)}</strong>.</li>
+                <li>Vérifie que le bénéficiaire affiché par Wave est bien <strong>Sonko Shop</strong>, puis paie le montant exact.</li>
+                <li>Reviens sur la page de confirmation et envoie la confirmation sur WhatsApp avec ton numéro de commande.</li>
+              </ol>
+              <p className="mt-2">
+                Ta commande est préparée dès que l’argent est reçu dans notre Wave Business.
+                Une capture d’écran seule ne confirme pas le paiement : c’est notre vérification dans Wave Business qui confirme.
+              </p>
+              {settings?.wavePaymentUrl ? (
+                <p className="mt-2 break-all">
+                  Lien marchand utilisé :{' '}
+                  <a href={settings.wavePaymentUrl} target="_blank" rel="noreferrer" className="font-bold text-brand-blue-600 underline">
+                    {settings.wavePaymentUrl}
+                  </a>
+                </p>
+              ) : (
+                <p className="mt-2 font-semibold">
+                  Si le lien Wave ne s’ouvre pas, confirme ta commande puis écris-nous sur WhatsApp au 78 451 36 33 : on t’enverra le lien marchand Sonko Shop.
+                </p>
+              )}
+            </div>
+          )}
+          {pay === 'cod' && mode === 'livraison' && (
+            <p className="mt-3 rounded-2xl bg-brand-green-50 p-4 text-sm leading-relaxed text-neutral-700">
+              <strong className="text-neutral-950">Paiement à la livraison :</strong> prépare{' '}
+              <strong>{fmt(grandTotal)}</strong> en espèces et paie le livreur quand tu reçois ta commande.
+              On te confirme d’abord le jour et le moment de la livraison sur WhatsApp.
+            </p>
+          )}
+          {pay === 'pickup' && mode === 'retrait' && (
+            <p className="mt-3 rounded-2xl bg-brand-green-50 p-4 text-sm leading-relaxed text-neutral-700">
+              <strong className="text-neutral-950">Paiement au retrait :</strong> paie{' '}
+              <strong>{fmt(grandTotal)}</strong> en espèces à la boutique quand ta commande est prête,
+              ou choisis Wave pour payer avant le retrait. On te prévient sur WhatsApp dès qu’elle est prête.
             </p>
           )}
         </section>

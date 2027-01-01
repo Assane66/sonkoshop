@@ -125,11 +125,11 @@ export default async function ProductDetailPage({ params }: Props) {
                     />
                   </span>
                   <span className="block px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-                    <span className="line-clamp-2 block min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
+                    <span className="line-clamp-3 block min-h-[3.75rem] break-words sm:min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
                       {similar.name?.trim()}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base font-black text-neutral-950">
+                      <span className="whitespace-nowrap text-base font-black text-neutral-950">
                         {formatFCFA(pricing.displayPrice)}
                       </span>
                       {pricing.isPromo && pricing.originalPrice !== null && (

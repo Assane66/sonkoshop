@@ -53,7 +53,7 @@ export default function FavorisPage() {
   const missingCount = loaded && !loadError ? favorites.length - favs.length : 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-36 pt-6 md:pb-10">
       <h1 className="text-2xl font-black tracking-tight text-neutral-950 sm:text-3xl">
         Mes favoris
         {favoritesReady && favorites.length > 0 && (
@@ -136,7 +136,7 @@ export default function FavorisPage() {
                       />
                     </span>
                     <span className="block px-3 pt-3 sm:px-4">
-                      <span className="line-clamp-2 block min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
+                      <span className="line-clamp-3 block min-h-[3.75rem] break-words sm:min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 sm:text-base">
                         {product.name?.trim()}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">

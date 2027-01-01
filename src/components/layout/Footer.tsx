@@ -68,7 +68,7 @@ export default function Footer() {
         SONKO
       </div>
 
-      <div className="container relative mx-auto px-4 pb-28 pt-14 md:pb-36 md:pt-20">
+      <div className="container relative mx-auto px-4 pb-40 pt-14 md:pb-36 md:pt-20">
         {/* Réassurances (sauf accueil, déjà couvert) */}
         {!isHome && (
         <div className="mb-14 grid grid-cols-1 gap-4 border-b border-white/10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -178,7 +178,7 @@ export default function Footer() {
 
         {/* Barre du bas */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 md:flex-row">
-          <p>© {new Date().getFullYear()} Sonko Shop. Tous droits réservés.</p>
+          <p>{'© '}{new Date().getFullYear()}{' Sonko Shop. Tous droits réservés.'}</p>
           <div className="flex gap-6">
             <span>Fait avec ❤️ pour vous</span>
           </div>

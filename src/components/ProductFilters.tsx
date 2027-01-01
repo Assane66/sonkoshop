@@ -49,8 +49,7 @@ const chipClass = (active: boolean) =>
 const sectionTitleClass = 'text-xs font-black uppercase tracking-wider text-neutral-500';
 
 /**
- * Filtres simples et touchables (mobile d'abord) : catégories réelles
- * avec compteurs, prix min/max, tailles présentes en boutique et
+ * Filtres simples et touchables (mobile d'abord) : catégories réelles, prix min/max, tailles présentes en boutique et
  * disponibilité. Panneau replié sur mobile, toujours visible en desktop.
  */
 export default function ProductFilters({

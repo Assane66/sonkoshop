@@ -165,15 +165,15 @@ export default function HomePage() {
         {/* Bannière simple et statique, produit réel */}
         <section className="apple-hero-glow relative mt-4 overflow-hidden rounded-[2rem] text-white md:mt-8">
           <span aria-hidden className="pointer-events-none absolute -right-4 top-2 select-none text-[7rem] font-black leading-none tracking-tighter text-white/10 sm:text-[10rem]">SONKO</span>
-          <div className="grid items-center gap-5 p-5 sm:p-8 md:grid-cols-2 md:gap-10 md:p-12">
-            <div>
+          <div className="grid min-w-0 items-center gap-5 p-5 sm:p-8 md:grid-cols-2 md:gap-10 md:p-12">
+            <div className="min-w-0">
               <p className="text-xs font-black uppercase tracking-[0.25em] text-white/80">
                 Sonko Shop
               </p>
-              <h1 className="mt-2 text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 className="mt-2 max-w-full break-words text-[1.7rem] font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
                 Nouveautés Sonko Shop
               </h1>
-              <p className="mt-3 max-w-md text-base text-white/85">
+              <p className="mt-3 max-w-md break-words text-base leading-relaxed text-white/85">
                 T-shirts, ensembles, joggings et sweats. Prix affichés en FCFA,
                 commande facile sans créer de compte.
               </p>
@@ -192,7 +192,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <div>
+            <div className="min-w-0 max-w-full">
               {isLoading && popular.length === 0 ? (
                 <div className="aspect-square w-full rounded-3xl bg-neutral-100" aria-hidden />
               ) : (
@@ -238,7 +238,7 @@ export default function HomePage() {
                   return (
                   <Link key={category.name} href={`/products?category=${encodeURIComponent(category.name)}`} className="apple-card flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-3xl bg-neutral-50 px-2 py-4 text-center ring-1 ring-border">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-blue-600 ring-1 ring-border"><Icon className="h-6 w-6" aria-hidden /></span>
-                    <span className="text-xs font-bold leading-tight text-neutral-900 sm:text-sm">{category.name}</span>
+                    <span className="max-w-full break-words text-xs font-bold leading-tight text-neutral-900 sm:text-sm">{category.name}</span>
                   </Link>
                   );
                 })}

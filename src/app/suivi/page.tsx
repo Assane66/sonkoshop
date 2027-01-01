@@ -21,7 +21,7 @@ type TrackedOrder = {
   items: { productName: string; quantity: number; selectedSize: string; price: number; customizationCost: number }[];
 };
 
-const fmt = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
+const fmt = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
 const inputClass =
   'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900 outline-none focus:border-brand-blue-600';
 

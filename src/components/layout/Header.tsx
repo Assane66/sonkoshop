@@ -12,7 +12,7 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs, limit, query, orderBy, onSnapshot } from 'firebase/firestore';
 import type { Product, SiteCategory } from '@/types';
 import SearchBar from '@/components/SearchBar';
-import { categoryMatches, categoryOrderIndex, isProductVisible } from '@/lib/product-utils';
+import { categoryMatches, categoryOrderIndex, getProductPricing, isProductVisible } from '@/lib/product-utils';
 
 const iconButtonClass =
   'rounded-full text-neutral-800 transition-all duration-300 hover:bg-neutral-950 hover:text-white active:scale-95';
@@ -25,6 +25,7 @@ export default function Header() {
   const totalItems = getCartTotalItems();
   const { toast } = useToast();
   const [navCategories, setNavCategories] = useState<SiteCategory[]>([]);
+  const [hasPromotions, setHasPromotions] = useState(false);
   const [isMenuSheetOpen, setIsMenuSheetOpen] = useState(false);
   const [isSearchSheetOpen, setIsSearchSheetOpen] = useState(false);
 
@@ -45,6 +46,19 @@ export default function Header() {
         const productsSnap = await getDocs(
           query(collection(db, 'products'), orderBy('name', 'asc'), limit(300)),
         );
+        const visibleProducts = productsSnap.docs
+              .map((docSnap) => {
+                const data = docSnap.data();
+                const imageUrls =
+                  Array.isArray(data.imageUrls) && data.imageUrls.length > 0
+                    ? (data.imageUrls as string[])
+                    : typeof data.imageUrl === 'string' && data.imageUrl
+                      ? [data.imageUrl]
+                      : [];
+                return { id: docSnap.id, ...data, imageUrls } as Product;
+              })
+              .filter(isProductVisible);
+        setHasPromotions(visibleProducts.some((product) => getProductPricing(product).isPromo));
         presentNames = [
           ...new Set(
             productsSnap.docs
@@ -98,7 +112,7 @@ export default function Header() {
 
   const secondaryLinks = [
     { href: '/products', label: 'Boutique', icon: Store },
-    { href: '/products?promo=1', label: 'Bons plans', icon: Flame },
+    ...(hasPromotions ? [{ href: '/products?promo=1', label: 'Bons plans', icon: Flame }] : []),
     { href: '/suivi', label: 'Suivi de commande', icon: Package },
     { href: '/contact', label: 'Contact', icon: Mail },
     { href: '/cart', label: 'Panier', icon: ShoppingBag },
@@ -283,13 +297,15 @@ export default function Header() {
               {category.name.trim()}
             </Link>
           ))}
-          <Link
-            href="/products?promo=1"
-            className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-brand-blue-600 transition-colors hover:text-brand-blue-700 lg:text-[13px]"
-          >
-            <Flame className="h-3.5 w-3.5" />
-            Bons plans
-          </Link>
+          {hasPromotions && (
+            <Link
+              href="/products?promo=1"
+              className="nav-link flex items-center gap-1 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-brand-blue-600 transition-colors hover:text-brand-blue-700 lg:text-[13px]"
+            >
+              <Flame className="h-3.5 w-3.5" />
+              Bons plans
+            </Link>
+          )}
         </nav>
       </div>
     </header>

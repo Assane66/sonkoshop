@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
@@ -14,7 +14,9 @@ import ProductFilters, {
 import { db } from '@/lib/firebase';
 import {
   categoryMatches,
+  dedupeSizeLabels,
   getProductPricing,
+  normalizeSizeLabel,
   isProductVisible,
   pickPopularProducts,
   productMatchesSearch,
@@ -26,7 +28,7 @@ import type { Product, SiteCategory } from '@/types';
 
 type SortKey = 'relevance' | 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 
-const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', '4XL'];
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 
 function sortSizes(sizes: string[]): string[] {
   return [...sizes].sort((a, b) => {
@@ -69,6 +71,7 @@ export default function ProductsPageContent({
   const [sortBy, setSortBy] = useState<SortKey>(() => parseSort(searchParams.get('sort')));
   const [filters, setFilters] = useState<ProductFilterState>(EMPTY_FILTERS);
   const [categoryApplied, setCategoryApplied] = useState(false);
+  const expectedUrlCategory = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const q = query(collection(db, 'products'), orderBy('name', 'asc'), limit(300));
@@ -102,7 +105,14 @@ export default function ProductsPageContent({
   // Catégorie d'URL résolue vers le nom réel en base (espaces, pluriels…),
   // appliquée une seule fois pour ne pas écraser les choix de l'utilisateur.
   useEffect(() => {
-    if (!categoryFromUrl || categoryApplied || allProducts.length === 0) return;
+    if (allProducts.length === 0) return;
+    if (expectedUrlCategory.current !== undefined && categoryFromUrl === expectedUrlCategory.current) return;
+    if (!categoryFromUrl) {
+      if (categoryApplied) {
+        setFilters((prev) => ({ ...prev, categories: [] }));
+      }
+      return;
+    }
     const resolved =
       resolveCategoryName(categoryFromUrl, [
         ...categories.map((c) => c.name),
@@ -112,10 +122,12 @@ export default function ProductsPageContent({
     setCategoryApplied(true);
   }, [categoryFromUrl, categoryApplied, allProducts.length, categories, initialCategories]);
 
-  const availableSizes = useMemo(
-    () => sortSizes([...new Set(allProducts.flatMap((p) => (p.sizes || []).filter(Boolean)))]),
-    [allProducts],
-  );
+  const availableSizes = useMemo(() => {
+    const pool = filters.categories.length > 0
+      ? allProducts.filter((p) => p.category && filters.categories.some((c) => categoryMatches(p.category, c)))
+      : allProducts;
+    return sortSizes(dedupeSizeLabels(pool.flatMap((p) => p.sizes || [])));
+  }, [allProducts, filters.categories]);
   const priceBounds = useMemo(() => {
     if (allProducts.length === 0) return null;
     const prices = allProducts.map((p) => getProductPricing(p).displayPrice);
@@ -132,7 +144,7 @@ export default function ProductsPageContent({
       );
     }
     if (filters.sizes.length > 0) {
-      result = result.filter((p) => (p.sizes || []).some((s) => filters.sizes.includes(s)));
+      result = result.filter((p) => dedupeSizeLabels(p.sizes || []).some((s) => filters.sizes.includes(normalizeSizeLabel(s))));
     }
     const min = filters.priceMin.trim() ? Number(filters.priceMin) : null;
     const max = filters.priceMax.trim() ? Number(filters.priceMax) : null;
@@ -175,10 +187,33 @@ export default function ProductsPageContent({
   const hasActiveCriteria =
     countActiveFilters(filters) > 0 || search.trim().length > 0 || promoOnly;
 
+  const syncCategoryUrl = (categories: string[]) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('promo');
+    if (categories.length === 1) params.set('category', categories[0]);
+    else params.delete('category');
+    expectedUrlCategory.current = categories.length === 1 ? categories[0] : null;
+    const qs = params.toString();
+    router.replace(qs ? `/products?${qs}` : '/products', { scroll: false });
+  };
+
+  const applyFilters = (next: ProductFilterState) => {
+    const normalized = { ...next, sizes: dedupeSizeLabels(next.sizes) };
+    setFilters(normalized);
+    if (JSON.stringify(normalized.categories) !== JSON.stringify(filters.categories)) {
+      syncCategoryUrl(normalized.categories);
+    }
+  };
+
+  const selectCategory = (category: string | null) => {
+    applyFilters({ ...filters, categories: category ? [category] : [] });
+  };
+
   const clearAll = () => {
     setFilters(EMPTY_FILTERS);
     setSearch('');
     setSortBy('relevance');
+    expectedUrlCategory.current = null;
     if (promoOnly || categoryFromUrl || queryFromUrl) router.replace('/products');
   };
 
@@ -192,7 +227,7 @@ export default function ProductsPageContent({
 
   return (
     <div className="bg-white text-neutral-950">
-      <div className="container mx-auto px-4 pb-16 pt-6 md:pt-10">
+      <div className="container mx-auto px-4 pb-36 pt-6 md:pb-16 md:pt-10">
         <h1 className="break-words text-2xl font-black tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {isLoading
@@ -207,7 +242,7 @@ export default function ProductsPageContent({
             aria-hidden
           />
           <input
-            type="search"
+            type="text" inputMode="search" enterKeyHint="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Rechercher un produit, une catégorie…"
@@ -232,7 +267,7 @@ export default function ProductsPageContent({
             <button
               type="button"
               aria-pressed={filters.categories.length === 0}
-              onClick={() => setFilters((prev) => ({ ...prev, categories: [] }))}
+              onClick={() => selectCategory(null)}
               className={`flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-bold ${
                 filters.categories.length === 0
                   ? 'border-brand-green-600 bg-brand-green-600 text-white'
@@ -249,12 +284,7 @@ export default function ProductsPageContent({
                   key={category.name}
                   type="button"
                   aria-pressed={active}
-                  onClick={() =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      categories: active ? [] : [category.name],
-                    }))
-                  }
+                  onClick={() => selectCategory(active ? null : category.name)}
                   className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-bold ${
                     active
                       ? 'border-brand-green-600 bg-brand-green-600 text-white'
@@ -272,7 +302,7 @@ export default function ProductsPageContent({
           <aside className="w-full shrink-0 lg:w-72">
             <ProductFilters
               filters={filters}
-              onChange={setFilters}
+              onChange={applyFilters}
               categories={categories}
               sizes={availableSizes}
               priceBounds={priceBounds}

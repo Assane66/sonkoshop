@@ -10,6 +10,7 @@ import type { Order, OrderItem } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
+import { formatFCFA } from '@/lib/product-utils';
 
 
 function SuccessPageContent() {
@@ -225,7 +226,7 @@ function SuccessPageContent() {
       {waveManual && order && (
         <Card className="mb-6 border-2 border-brand-green-500">
           <CardHeader><CardTitle>Dernière étape : confirme ton paiement Wave</CardTitle>
-          <CardDescription>1. Paie <strong>{order.totalAmount.toLocaleString('fr-FR')} FCFA</strong> sur le lien Wave qui vient de s'ouvrir. 2. Reviens ici et envoie la confirmation sur WhatsApp avec ton numéro de commande. Ta commande part dès que le paiement est vu dans notre Wave Business.</CardDescription></CardHeader>
+          <CardDescription>1. Paie <strong>{formatFCFA(order.totalAmount)}</strong> sur le lien Wave qui vient de s'ouvrir. 2. Reviens ici et envoie la confirmation sur WhatsApp avec ton numéro de commande. Ta commande part dès que le paiement est vu dans notre Wave Business.</CardDescription></CardHeader>
           <CardContent>
             <Button asChild className="w-full min-h-[48px] bg-brand-green-600 hover:bg-brand-green-700">
               <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je viens de payer par Wave. Commande ${order.id}, montant ${order.totalAmount} FCFA, nom ${order.customerInfo.fullName}.`)}`}>Confirmer sur WhatsApp</a>
@@ -262,11 +263,11 @@ function SuccessPageContent() {
               {order.items.map((item, i) => (
                 <li key={i} className="flex justify-between gap-3">
                   <span className="min-w-0">{item.productName} x{item.quantity}{item.selectedSize ? ` (taille ${item.selectedSize})` : ''}</span>
-                  <span className="shrink-0 font-semibold">{((item.price + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</span>
+                  <span className="shrink-0 font-semibold">{formatFCFA((item.price + (item.customizationCost || 0)) * item.quantity)}</span>
                 </li>
               ))}
-              <li className="flex justify-between gap-3"><span>Livraison</span><span className="font-semibold">{order.shippingCost ? `${order.shippingCost.toLocaleString('fr-FR')} FCFA` : 'Offerte'}</span></li>
-              <li className="flex justify-between gap-3 text-base font-black text-neutral-900"><span>Total</span><span>{order.totalAmount.toLocaleString('fr-FR')} FCFA</span></li>
+              <li className="flex justify-between gap-3"><span>Livraison</span><span className="font-semibold">{order.shippingCost ? formatFCFA(order.shippingCost) : 'Offerte'}</span></li>
+              <li className="flex justify-between gap-3 text-base font-black text-neutral-900"><span>Total</span><span>{formatFCFA(order.totalAmount)}</span></li>
             </ul>
           </div>
           <div>
@@ -293,7 +294,7 @@ function SuccessPageContent() {
             </ol>
           </div>
           <Button asChild className="h-12 w-full rounded-full bg-brand-green-600 text-base font-bold text-white hover:bg-brand-green-700">
-            <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je suis ${order.customerInfo.fullName}. Ma commande : ${order.id} (${order.totalAmount.toLocaleString('fr-FR')} FCFA).`)}`}>
+            <a target="_blank" rel="noreferrer" href={`https://wa.me/221784513633?text=${encodeURIComponent(`Bonjour Sonko Shop, je suis ${order.customerInfo.fullName}. Ma commande : ${order.id} (${formatFCFA(order.totalAmount)}).`)}`}>
               <MessageCircle className="mr-2 h-5 w-5" aria-hidden /> Écrire à la boutique sur WhatsApp
             </a>
           </Button>
@@ -372,8 +373,8 @@ function SuccessPageContent() {
                       </td>
                       <td className="px-3 py-3 text-center font-semibold">{item.selectedSize || '-'}</td>
                       <td className="px-3 py-3 text-center font-semibold">{item.quantity}</td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right">{(item.price + (item.customizationCost || 0)).toLocaleString('fr-FR')} FCFA</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-black">{((item.price + (item.customizationCost || 0)) * item.quantity).toLocaleString('fr-FR')} FCFA</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-right">{formatFCFA(item.price + (item.customizationCost || 0))}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-black">{formatFCFA((item.price + (item.customizationCost || 0)) * item.quantity)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -385,15 +386,15 @@ function SuccessPageContent() {
               <div className="w-full max-w-sm space-y-2">
                 <div className="flex justify-between gap-3 text-sm text-neutral-600">
                   <span>Sous-total</span>
-                  <span className="whitespace-nowrap font-semibold text-black">{order.subtotal?.toLocaleString('fr-FR') || 0} FCFA</span>
+                  <span className="whitespace-nowrap font-semibold text-black">{formatFCFA(order.subtotal || 0)}</span>
                 </div>
                 <div className="flex justify-between gap-3 text-sm text-neutral-600">
                   <span className="min-w-0 break-words">Livraison{order.shippingAddress ? ` (${order.shippingAddress})` : ''}</span>
-                  <span className="whitespace-nowrap font-semibold text-black">{order.shippingCost !== undefined ? (order.shippingCost > 0 ? `${order.shippingCost.toLocaleString('fr-FR')} FCFA` : 'Gratuite') : 'N/A'}</span>
+                  <span className="whitespace-nowrap font-semibold text-black">{order.shippingCost !== undefined ? (order.shippingCost > 0 ? formatFCFA(order.shippingCost) : 'Gratuite') : 'N/A'}</span>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-neutral-950 px-4 py-3.5 text-white">
                   <span className="text-sm font-black uppercase tracking-wider">Total</span>
-                  <span className="whitespace-nowrap text-2xl font-black tracking-tight text-brand-blue-400">{order.totalAmount.toLocaleString('fr-FR')} FCFA</span>
+                  <span className="whitespace-nowrap text-2xl font-black tracking-tight text-brand-blue-400">{formatFCFA(order.totalAmount)}</span>
                 </div>
                 <p className="text-right text-xs font-semibold text-neutral-500">
                   Paiement : {order.paymentMethod === 'wave' ? 'Wave' : order.paymentMethod === 'pickup' ? 'Retrait en boutique' : 'À la livraison'}
